@@ -1,15 +1,14 @@
-import React, { useState, useEffect } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import React, { useState } from "react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -18,187 +17,56 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { ArrowRight, Wallet, Plus, Star, TrendingUp } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { TrendingUp, ArrowRight, Plus, Star, Wallet } from "lucide-react";
 import { useAgoric } from "@agoric/react-components";
 import WalletConnection from "@/components/WalletConnection";
-import { usePortfolioStore } from "@/store";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { usePortfolioStore, Position } from "@/store";
 import EnterStrategyModal from "@/components/EnterStrategyModal";
-import { BASE_STRATEGIES, BaseStrategy } from "@/constants/strategies";
-import { useStrategyMetrics } from "@/hooks/useStrategyMetrics";
+import { BASE_STRATEGIES } from "@/constants/strategies";
+import { useApy } from "@/hooks/useStrategyMetrics";
 import { formatApy } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-
-interface Strategy {
-  id: string;
-  allocationKey: string;
-  protocol: string;
-  name: string;
-  apy: number;
-  tvl: string;
-  riskLevel: "Low" | "Medium" | "High";
-  chain: string;
-  description: string;
-  minDeposit: number;
-}
+import type { BaseStrategy } from "@/types/portfolio";
+import type { StrategyKey } from "@/constants/strategies";
+import { protocolIcons, chainIcons } from "@/constants/icons";
+import { depositSourceChains } from "@/constants/chains";
+import { useUSDCBalance } from "@/hooks/useUSDCBalance";
+import {
+  usePortfolioPositions,
+  type UnifiedPosition,
+} from "@/hooks/usePortfolioPositions";
 
 interface StrategyDashboardProps {
-  onSelectStrategy: (strategy: Strategy) => void;
-  onSelectPresetStrategies: (strategies: Strategy[]) => void;
+  onSelectStrategy: (strategy: BaseStrategy) => void;
+  onSelectPresetStrategies: (strategies: BaseStrategy[]) => void;
   onNavigateToDeposit: () => void;
   onNavigateToOpportunities: () => void;
 }
 
-export const PoolPlaces = {
-  USDN: { protocol: "USDN", vault: null, chainName: "noble" }, // MsgSwap only
-  USDNVault: { protocol: "USDN", vault: 1, chainName: "noble" }, // MsgSwap, MsgLock
-  Aave_Ethereum: { protocol: "Aave", chainName: "Ethereum" },
-  Aave_Avalanche: { protocol: "Aave", chainName: "Avalanche" },
-  Aave_Optimism: { protocol: "Aave", chainName: "Optimism" },
-  Aave_Arbitrum: { protocol: "Aave", chainName: "Arbitrum" },
-  Aave_Polygon: { protocol: "Aave", chainName: "Polygon" },
-  Aave_Fantom: { protocol: "Aave", chainName: "Fantom" },
-  Aave_Binance: { protocol: "Aave", chainName: "Binance" },
-  Compound_Ethereum: { protocol: "Compound", chainName: "Ethereum" },
-  Compound_Avalanche: { protocol: "Compound", chainName: "Avalanche" },
-  Compound_Optimism: { protocol: "Compound", chainName: "Optimism" },
-  Compound_Arbitrum: { protocol: "Compound", chainName: "Arbitrum" },
-  Compound_Polygon: { protocol: "Compound", chainName: "Polygon" },
-  Compound_Fantom: { protocol: "Compound", chainName: "Fantom" },
-  Compound_Binance: { protocol: "Compound", chainName: "Binance" },
-};
-
-const strategies: Strategy[] = [
-  {
-    id: "Aave_Ethereum",
-    allocationKey: "Aave_Ethereum",
-    protocol: "AAVE",
-    name: "USAV",
-    apy: 14.0,
-    tvl: "$1.2B",
-    riskLevel: "Low",
-    chain: "Ethereum",
-    description: "Aave's USDC vault with automated yield optimization",
-    minDeposit: 100,
-  },
-  {
-    id: "beefy-polygon",
-    allocationKey: "Beefy_Polygon",
-    protocol: "Beefy",
-    name: "USDC",
-    apy: 10.0,
-    tvl: "$850M",
-    riskLevel: "Low",
-    chain: "Polygon",
-    description: "Beefy Finance USDC yield farming on Polygon",
-    minDeposit: 50,
-  },
-  {
-    id: "compound-eth",
-    allocationKey: "Compound_Ethereum",
-    protocol: "Compound",
-    name: "USDC",
-    apy: 4.0,
-    tvl: "$2.1B",
-    riskLevel: "Low",
-    chain: "Ethereum",
-    description: "Compound's USDC lending protocol",
-    minDeposit: 100,
-  },
-  {
-    id: "yearn-eth",
-    allocationKey: "Yearn_Ethereum",
-    protocol: "Yearn",
-    name: "USDC Vault",
-    apy: 8.5,
-    tvl: "$650M",
-    riskLevel: "Medium",
-    chain: "Ethereum",
-    description: "Yearn Finance USDC vault with automated strategies",
-    minDeposit: 1000,
-  },
-  {
-    id: "curve-eth",
-    allocationKey: "Curve_Ethereum",
-    protocol: "Curve",
-    name: "3Pool",
-    apy: 6.2,
-    tvl: "$3.2B",
-    riskLevel: "Low",
-    chain: "Ethereum",
-    description: "Curve's 3Pool stablecoin liquidity pool",
-    minDeposit: 100,
-  },
-  {
-    id: "convex-eth",
-    allocationKey: "Convex_Ethereum",
-    protocol: "Convex",
-    name: "USDC",
-    apy: 12.5,
-    tvl: "$1.8B",
-    riskLevel: "Medium",
-    chain: "Ethereum",
-    description: "Convex Finance Curve LP staking",
-    minDeposit: 500,
-  },
-];
-
-// export strategies so other pages (e.g. Opportunities) can reuse the same source of truth
-export const YIELD_STRATEGIES = strategies;
-
-const protocolIcons: Record<string, string> = {
-  AAVE: "/icons/aave.png",
-  Beefy: "/icons/beefy.png",
-  Compound: "/icons/compound.png",
-  Yearn: "/icons/yearn.jpg",
-  Curve: "/icons/curve.png",
-  Convex: "/icons/convex.png",
-  Noble: "/icons/USDN.svg",
-  Boost: "", // placeholder
-};
-
-const chainIcons: Record<string, string> = {
-  Ethereum: "/icons/ethereum.png",
-  Polygon: "/icons/polygon.png",
-  Noble: "/icons/noble.png",
-};
-
 const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
-  onSelectStrategy,
-  onSelectPresetStrategies,
   onNavigateToDeposit,
   onNavigateToOpportunities,
 }) => {
   const { toast } = useToast();
   const { walletConnection, purses } = useAgoric();
-  const {
-    currentBalance,
-    totalDeposits,
-    positions,
-    dataMode,
-    portfolioOfferId,
-  } = usePortfolioStore();
-  const gainsValue = currentBalance - totalDeposits;
+  const { positions, data } = usePortfolioStore();
+  const unifiedPositions = usePortfolioPositions();
+
+  // TODO: calculate gains
+  const gainsValue = 0;
   const [showDepositDialog, setShowDepositDialog] = useState(false);
   const [depositAmount, setDepositAmount] = useState("");
 
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState("");
+  const usdcBalance = useUSDCBalance();
 
   // enter opportunity modal
   const [enterOpen, setEnterOpen] = useState(false);
-  const [selectedEnterStrategy, setSelectedEnterStrategy] = useState<
-    Strategy | BaseStrategy | null
-  >(null);
-
-  const availableStrategies: (Strategy | BaseStrategy)[] =
-    dataMode === "real-data" ? [...BASE_STRATEGIES] : strategies;
+  const [selectedEnterStrategy, setSelectedEnterStrategy] =
+    useState<BaseStrategy | null>(null);
 
   const handleQuickWithdraw = () => {
     console.log(`Withdrawing $${withdrawAmount} USDC`);
@@ -227,7 +95,7 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
       });
       return;
     }
-    if (!portfolioOfferId) {
+    if (!data?.portfolioOfferId) {
       toast({
         title: "Portfolio Not Found",
         description:
@@ -256,7 +124,7 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
       {
         source: "continuing",
         invitationMakerName: "Rebalance",
-        previousOffer: portfolioOfferId,
+        previousOffer: data.portfolioOfferId,
       },
       {
         give: {
@@ -295,17 +163,12 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
     );
   };
 
-  // Derive the top 3 strategies with the highest APY
-  const topStrategies = availableStrategies.slice(0, 3);
+  // Hard-coded Top Opportunities until live APYs are available
+  const topAllocationKeys = ["Compound_Ethereum", "Aave_Arbitrum", "USDN"];
 
-  // --------------------- Deposit source selection ---------------------
-  const supportedChains = [
-    { id: "agoric", name: "Agoric", available: true },
-    { id: "1", name: "Ethereum", available: false },
-    { id: "137", name: "Polygon", available: false },
-    { id: "42161", name: "Arbitrum", available: false },
-    { id: "10", name: "Optimism", available: false },
-  ];
+  const topStrategies = topAllocationKeys.map((key) =>
+    BASE_STRATEGIES.find((s) => s.key === key)
+  );
 
   const [selectedChain, setSelectedChain] = useState("agoric");
 
@@ -327,12 +190,12 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
     title: string;
     subtitle: string;
     gain: number;
-    sourceId: string;
-    targetId: string;
+    sourceKey: StrategyKey;
+    targetKey: StrategyKey;
     percent: number;
   };
 
-  const suggestions: Suggestion[] = positions.length
+  const suggestions: Suggestion[] = unifiedPositions.some((p) => p.hasPosition)
     ? [
         {
           id: "s1",
@@ -340,18 +203,19 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
           subtitle:
             "Aave currently offers higher APY than your Compound position",
           gain: 1234,
-          sourceId:
-            dataMode === "real-data" ? "compound-eth-real" : "compound-eth",
-          targetId: dataMode === "real-data" ? "aave-eth-real" : "aave-eth",
+          sourceKey: "Compound_Ethereum" as StrategyKey,
+          targetKey: "Aave_Ethereum" as StrategyKey,
           percent: 15,
         },
-      ].filter((s) => positions.find((p) => p.id === s.sourceId))
+      ].filter((s) =>
+        unifiedPositions.find((p) => p.key === s.sourceKey && p.hasPosition)
+      )
     : [];
 
   const [optOpen, setOptOpen] = useState(false);
   const [optSelected, setOptSelected] = useState<{
     suggestion: Suggestion;
-    targetStrat: Strategy;
+    targetStrat: BaseStrategy;
     defaultAmt: number;
   } | null>(null);
 
@@ -360,6 +224,69 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
     return actual === target
       ? "bg-green-500/20 text-green-400 border-green-500/30"
       : "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
+  };
+
+  // Table row component to display a position with live APY fetched via useStrategyMetrics
+  const PositionRow: React.FC<{
+    position: UnifiedPosition;
+    onClick: () => void;
+  }> = ({ position, onClick }) => {
+    const { data: apy, isLoading } = useApy(position.key);
+    const apyDisplay = isLoading || apy === undefined ? "—" : formatApy(apy);
+
+    return (
+      <tr
+        key={position.key}
+        className="border-b border-slate-700 hover:bg-slate-700/50 cursor-pointer"
+        onClick={onClick}
+      >
+        <td className="py-3 pr-4">
+          <div className="flex items-center space-x-2">
+            {protocolIcons[position.strategy.protocol] ? (
+              <img
+                src={protocolIcons[position.strategy.protocol]}
+                alt={position.strategy.protocol}
+                className="w-5 h-5 object-contain"
+              />
+            ) : (
+              <Badge>{position.strategy.protocol.charAt(0)}</Badge>
+            )}
+            <span>{position.strategy.protocol}</span>
+          </div>
+        </td>
+        <td className="py-3 pr-4">{position.strategy.name}</td>
+        <td className="py-3 pr-4">
+          <div className="flex items-center space-x-2">
+            {chainIcons[position.strategy.chain] && (
+              <img
+                src={chainIcons[position.strategy.chain]}
+                alt={position.strategy.chain}
+                className="w-5 h-5 object-contain"
+              />
+            )}
+            <span>{position.strategy.chain}</span>
+          </div>
+        </td>
+        <td className="py-3 pr-4 font-semibold text-green-400">{apyDisplay}</td>
+        <td className="py-3 pr-4 font-semibold text-white">
+          {position.targetAllocation.toFixed(0)}%
+        </td>
+        <td className="py-3 pr-4">
+          <Badge
+            variant="secondary"
+            className={`${getPercentageBadgeColor(
+              position.actualAllocation,
+              position.targetAllocation
+            )} text-xs`}
+          >
+            {position.actualAllocation.toFixed(2)}%
+          </Badge>
+        </td>
+        <td className="py-3 pr-4 font-semibold text-white">
+          ${position.netTransfers.toLocaleString()}
+        </td>
+      </tr>
+    );
   };
 
   return (
@@ -379,7 +306,7 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
                     !walletConnection ? "blur-sm" : ""
                   }`}
                 >
-                  ${currentBalance.toLocaleString()}
+                  ${usdcBalance.toLocaleString()}
                 </div>
                 <div
                   className={`text-green-400 ${
@@ -426,7 +353,7 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
                               <SelectValue placeholder="Select" />
                             </SelectTrigger>
                             <SelectContent className="bg-slate-800 border-slate-600 text-white">
-                              {supportedChains.map((chain) => (
+                              {depositSourceChains.map((chain) => (
                                 <SelectItem
                                   key={chain.id}
                                   value={chain.id}
@@ -479,11 +406,10 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
                         <div className="text-sm text-slate-300 bg-slate-800/50 p-3 rounded-lg">
                           <p className="mb-2">Current allocation:</p>
                           <ul className="space-y-1">
-                            {positions.map((position) => (
-                              <li key={position.id}>
-                                • {position.protocol} {position.name}:{" "}
-                                {position.percentage}% ($
-                                {position.value.toLocaleString()})
+                            {Object.values(positions).map((position) => (
+                              <li key={position.key}>
+                                • {position.data?.protocol}: $
+                                {position.data?.netTransfers.toLocaleString()}
                               </li>
                             ))}
                           </ul>
@@ -544,11 +470,10 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
                         <div className="text-sm text-slate-300 bg-slate-800/50 p-3 rounded-lg">
                           <p className="mb-2">Current allocation:</p>
                           <ul className="space-y-1">
-                            {positions.map((position) => (
-                              <li key={position.id}>
-                                • {position.protocol} {position.name}:{" "}
-                                {position.percentage}% ($
-                                {position.value.toLocaleString()})
+                            {unifiedPositions.map((position) => (
+                              <li key={position.key}>
+                                • {position.strategy.protocol}:{" "}
+                                {position.targetAllocation.toFixed(0)}%
                               </li>
                             ))}
                           </ul>
@@ -556,7 +481,7 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
 
                         <p className="text-xs text-slate-400">
                           Total available to withdraw: $
-                          {currentBalance.toLocaleString()} USDC
+                          {usdcBalance.toLocaleString()} USDC
                         </p>
                         <Button
                           onClick={handleQuickWithdraw}
@@ -596,7 +521,7 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {topStrategies.map((strategy) => (
             <StrategyCard
-              key={strategy.id}
+              key={strategy.key}
               strategy={strategy}
               onEnter={() => {
                 setSelectedEnterStrategy(strategy);
@@ -618,12 +543,16 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
           </div>
 
           {suggestions.map((sugg) => {
-            const targetStrat = availableStrategies.find(
-              (st) => st.id === sugg.targetId
+            const targetStrat = BASE_STRATEGIES.find(
+              (st) => st.key === sugg.targetKey
             );
-            const sourcePos = positions.find((p) => p.id === sugg.sourceId);
+            const sourcePos = unifiedPositions.find(
+              (p) => p.key === sugg.sourceKey
+            );
             const defaultAmt = sourcePos
-              ? Number(((sugg.percent / 100) * sourcePos.value).toFixed(2))
+              ? Number(
+                  ((sugg.percent / 100) * sourcePos.netTransfers).toFixed(2)
+                )
               : 0;
             return (
               <Card key={sugg.id} className="bg-slate-800/60 border-slate-700">
@@ -644,7 +573,7 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
                     onClick={() => {
                       setOptSelected({
                         suggestion: sugg,
-                        targetStrat: targetStrat! as Strategy,
+                        targetStrat: targetStrat!,
                         defaultAmt,
                       });
                       setOptOpen(true);
@@ -661,10 +590,10 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
 
       {optSelected && (
         <EnterStrategyModal
-          strategy={optSelected.targetStrat as Strategy}
+          strategy={optSelected.targetStrat}
           open={optOpen}
           onOpenChange={setOptOpen}
-          defaultSourceId={optSelected.suggestion.sourceId}
+          defaultSourceId={optSelected.suggestion.sourceKey}
           defaultAmount={optSelected.defaultAmt}
         />
       )}
@@ -673,12 +602,6 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
       <div>
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold text-white">Current Portfolio</h2>
-          <Button
-            onClick={onNavigateToDeposit}
-            className="bg-blue-600 hover:bg-blue-700 text-white border-0"
-          >
-            Manage
-          </Button>
         </div>
 
         {!walletConnection ? (
@@ -710,60 +633,12 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {positions.map((position) => (
-                    <tr
-                      key={position.id}
-                      className="border-b border-slate-700 hover:bg-slate-700/50 cursor-pointer"
+                  {unifiedPositions.map((position) => (
+                    <PositionRow
+                      key={position.key}
+                      position={position}
                       onClick={() => onNavigateToDeposit()}
-                    >
-                      <td className="py-3 pr-4">
-                        <div className="flex items-center space-x-2">
-                          {protocolIcons[position.protocol] ? (
-                            <img
-                              src={protocolIcons[position.protocol]}
-                              alt={position.protocol}
-                              className="w-5 h-5 object-contain"
-                            />
-                          ) : (
-                            <Badge>{position.protocol.charAt(0)}</Badge>
-                          )}
-                          <span>{position.protocol}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 pr-4">{position.name}</td>
-                      <td className="py-3 pr-4">
-                        <div className="flex items-center space-x-2">
-                          {chainIcons[position.chain] && (
-                            <img
-                              src={chainIcons[position.chain]}
-                              alt={position.chain}
-                              className="w-5 h-5 object-contain"
-                            />
-                          )}
-                          <span>{position.chain}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 pr-4 font-semibold text-green-400">
-                        {formatApy(position.apy)}
-                      </td>
-                      <td className="py-3 pr-4 font-semibold text-white">
-                        {position.targetPercentage.toFixed(0)}%
-                      </td>
-                      <td className="py-3 pr-4">
-                        <Badge
-                          variant="secondary"
-                          className={`${getPercentageBadgeColor(
-                            position.percentage,
-                            position.targetPercentage
-                          )} text-xs`}
-                        >
-                          {position.percentage.toFixed(2)}%
-                        </Badge>
-                      </td>
-                      <td className="py-3 pr-4 font-semibold text-white">
-                        ${position.value.toLocaleString()}
-                      </td>
-                    </tr>
+                    />
                   ))}
                 </tbody>
               </table>
@@ -775,12 +650,12 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
       <EnterStrategyModal
         strategy={
           selectedEnterStrategy
-            ? ({
-                ...YIELD_STRATEGIES.find(
-                  (s) => s.id === selectedEnterStrategy.id
+            ? {
+                ...BASE_STRATEGIES.find(
+                  (s) => s.key === selectedEnterStrategy.key
                 ),
                 ...selectedEnterStrategy,
-              } as Strategy)
+              }
             : null
         }
         open={enterOpen}
@@ -791,13 +666,11 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
 };
 
 const StrategyCard: React.FC<{
-  strategy: Strategy | BaseStrategy;
+  strategy: BaseStrategy;
   onEnter: () => void;
 }> = ({ strategy, onEnter }) => {
-  const { dataMode } = usePortfolioStore();
-  const { data, isLoading } = useStrategyMetrics(strategy.id);
+  const { data: apy, isLoading } = useApy(strategy.key);
 
-  const apy = dataMode === "real-data" ? data?.apy : (strategy as Strategy).apy;
   const displayApy =
     isLoading || apy === undefined ? (
       <div className="flex items-center">
@@ -809,7 +682,7 @@ const StrategyCard: React.FC<{
 
   return (
     <Card
-      key={strategy.id}
+      key={strategy.key}
       className="bg-slate-800/60 border-slate-700 hover:bg-slate-700/60 transition-all cursor-pointer"
     >
       <CardContent className="p-4 flex flex-col h-full">

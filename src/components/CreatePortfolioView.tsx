@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import React, { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,6 @@ import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -22,144 +21,119 @@ import {
 import { Target, Trash2, Plus, ArrowRight, Info } from "lucide-react";
 import { useAgoric } from "@agoric/react-components";
 import WalletConnection from "@/components/WalletConnection";
-import { YIELD_STRATEGIES } from "@/components/StrategyDashboard";
-import { usePortfolioStore } from "@/store";
-import { fetchRealStrategies } from "@/queries/portfolioQueries";
-import { formatApy } from "@/lib/utils";
+import { formatApy, formatUsdCompact } from "@/lib/utils";
+import { BASE_STRATEGIES } from "@/constants/strategies";
+import { depositSourceChains } from "@/constants/chains";
+import { protocolIcons, chainIcons } from "@/constants/icons";
+import { useUSDCBalance } from "@/hooks/useUSDCBalance";
+import { useApy, useTvl } from "@/hooks/useStrategyMetrics";
+import type { BaseStrategy, SelectedStrategy } from "@/types/portfolio";
+import type { StrategyKey } from "@/constants/strategies";
 
-interface SelectedOpportunity {
-  id: string;
-  allocationKey: string;
-  protocol: string;
-  name: string;
-  apy: number;
-  tvl: string;
-  chain: string;
-  allocation: number;
-}
+// Component for displaying APY with loading state
+const ApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
+  strategyKey,
+}) => {
+  const { data: apy, isLoading } = useApy(strategyKey);
 
-const protocolIcons: Record<string, string> = {
-  AAVE: "/icons/aave.png",
-  Beefy: "/icons/beefy.png",
-  Compound: "/icons/compound.png",
-  Yearn: "/icons/yearn.jpg",
-  Curve: "/icons/curve.png",
-  Convex: "/icons/convex.png",
-  Noble: "/icons/USDN.svg",
-  Boost: "",
+  if (isLoading) {
+    return <span className="text-slate-400">Loading...</span>;
+  }
+
+  return <span className="text-green-400">{formatApy(apy)}</span>;
 };
 
-const chainIcons: Record<string, string> = {
-  Ethereum: "/icons/ethereum.png",
-  Polygon: "/icons/polygon.png",
-  Noble: "/icons/noble.png",
+// Component for displaying TVL with loading state
+const TvlDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
+  strategyKey,
+}) => {
+  const { data: tvl, isLoading } = useTvl(strategyKey);
+
+  if (isLoading) {
+    return <span className="text-slate-400">Loading...</span>;
+  }
+
+  return <span>{formatUsdCompact(tvl)}</span>;
+};
+
+// Component for displaying strategy APY in cards
+const StrategyApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
+  strategyKey,
+}) => {
+  const { data: apy, isLoading } = useApy(strategyKey);
+
+  if (isLoading) {
+    return <span className="text-slate-400">Loading...</span>;
+  }
+
+  return (
+    <span className="text-2xl font-bold text-green-400">{formatApy(apy)}</span>
+  );
 };
 
 const CreatePortfolioView: React.FC = () => {
-  const {
-    walletConnection,
-    purses,
-    chainStorageWatcher: watcher,
-  } = useAgoric();
-  const { dataMode, isLoadingAprs, setLoadingAprs } = usePortfolioStore();
-  const [selectedOpportunities, setSelectedOpportunities] = useState<
-    SelectedOpportunity[]
+  const { walletConnection, chainStorageWatcher: watcher } = useAgoric();
+  const [selectedStrategies, setSelectedStrategies] = useState<
+    SelectedStrategy[]
   >([]);
   const [initialFunding, setInitialFunding] = useState<string>("");
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [selectedChain, setSelectedChain] = useState("agoric");
 
-  // Real data strategies
-  const [realStrategies, setRealStrategies] = useState<
-    (typeof YIELD_STRATEGIES)[number][]
-  >([]);
-
-  // Fetch real strategies when in real data mode
-  useEffect(() => {
-    if (dataMode === "real-data") {
-      setLoadingAprs(true);
-      fetchRealStrategies()
-        .then(setRealStrategies)
-        .finally(() => setLoadingAprs(false));
-    }
-  }, [dataMode, setLoadingAprs]);
-
-  // Use appropriate strategies based on dataMode
-  const availableStrategies =
-    dataMode === "real-data" ? realStrategies : YIELD_STRATEGIES;
-
-  // Get top 3 strategies by APY from available strategies
-  const topStrategies = [...availableStrategies]
-    .sort((a, b) => b.apy - a.apy)
-    .slice(0, 3);
+  // Get top 3 strategies from available strategies
+  // XXX: Hardcode for now before AI/Algo determines top
+  const topStrategies = [...BASE_STRATEGIES].slice(0, 3);
 
   // Calculate total allocation
-  const totalAllocation = selectedOpportunities.reduce(
-    (sum, opp) => sum + opp.allocation,
+  const totalAllocation = selectedStrategies.reduce(
+    (sum, strategy) => sum + strategy.allocation,
     0
   );
 
-  const handleAddOpportunity = (strategy: (typeof availableStrategies)[0]) => {
-    const newOpportunity: SelectedOpportunity = {
-      id: strategy.id,
-      allocationKey: strategy.allocationKey,
-      protocol: strategy.protocol,
-      name: strategy.name,
-      apy: strategy.apy,
-      tvl: strategy.tvl,
-      chain: strategy.chain,
-      allocation: selectedOpportunities.length === 0 ? 100 : 0,
+  const handleAddStrategy = (strategy: BaseStrategy) => {
+    const newStrategy: SelectedStrategy = {
+      strategy,
+      allocation: selectedStrategies.length === 0 ? 100 : 0,
     };
 
-    setSelectedOpportunities([...selectedOpportunities, newOpportunity]);
+    setSelectedStrategies([...selectedStrategies, newStrategy]);
   };
 
-  const handleRemoveOpportunity = (id: string) => {
-    setSelectedOpportunities(
-      selectedOpportunities.filter((opp) => opp.id !== id)
-    );
-  };
-
-  const handleAllocationChange = (id: string, allocation: number) => {
-    setSelectedOpportunities(
-      selectedOpportunities.map((opp) =>
-        opp.id === id ? { ...opp, allocation } : opp
+  const handleRemoveStrategy = (strategy: BaseStrategy) => {
+    setSelectedStrategies(
+      selectedStrategies.filter(
+        (selected) => selected.strategy.key !== strategy.key
       )
     );
   };
 
-  const isOpportunitySelected = (id: string) => {
-    return selectedOpportunities.some((opp) => opp.id === id);
+  const handleAllocationChange = (
+    strategy: BaseStrategy,
+    allocation: number
+  ) => {
+    setSelectedStrategies(
+      selectedStrategies.map((selected) =>
+        selected.strategy.key === strategy.key
+          ? { ...selected, allocation }
+          : selected
+      )
+    );
   };
 
-  const isTopOpportunity = (id: string) => {
-    return topStrategies.some((strategy) => strategy.id === id);
+  const isStrategySelected = (strategy: BaseStrategy) => {
+    return selectedStrategies.some(
+      (selected) => selected.strategy.key === strategy.key
+    );
+  };
+
+  const isTopStrategy = (strategy: BaseStrategy) => {
+    return topStrategies.some((top) => top.key === strategy.key);
   };
 
   const canCreatePortfolio =
-    selectedOpportunities.length > 0 &&
-    totalAllocation === 100 &&
-    initialFunding;
+    selectedStrategies.length > 0 && totalAllocation === 100 && initialFunding;
 
-  // Supported chains for funding
-  const supportedChains = [
-    { id: "agoric", name: "Agoric", available: true },
-    { id: "ethereum", name: "Ethereum", available: false },
-    { id: "polygon", name: "Polygon", available: false },
-    { id: "arbitrum", name: "Arbitrum", available: false },
-    { id: "optimism", name: "Optimism", available: false },
-  ];
-
-  // Get USDC balance from purses
-  const getUSDCBalance = () => {
-    if (!purses) return 0;
-    const usdcPurse = purses.find(
-      (p) => p.brandPetname?.toLowerCase() === "usdc"
-    );
-    return usdcPurse ? Number(usdcPurse.currentAmount.value) / 1_000_000 : 0;
-  };
-
-  const availableBalance = getUSDCBalance();
+  const availableBalance = useUSDCBalance();
 
   return (
     <div className="space-y-8">
@@ -192,7 +166,7 @@ const CreatePortfolioView: React.FC = () => {
                   </p>
                   <WalletConnection />
                 </div>
-              ) : selectedOpportunities.length === 0 ? (
+              ) : selectedStrategies.length === 0 ? (
                 <div className="text-center py-8">
                   <div className="w-12 h-12 bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Target className="w-6 h-6 text-slate-400" />
@@ -206,38 +180,33 @@ const CreatePortfolioView: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {selectedOpportunities.map((opportunity) => (
+                  {selectedStrategies.map((selected) => (
                     <div
-                      key={opportunity.id}
+                      key={selected.strategy.key}
                       className="flex items-center justify-between p-4 bg-slate-900/50 border border-slate-700 rounded-lg"
                     >
                       <div className="flex items-center space-x-3">
                         <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
                           <span className="text-white font-semibold text-sm">
-                            {opportunity.protocol.charAt(0)}
+                            {selected.strategy.protocol.charAt(0)}
                           </span>
                         </div>
                         <div>
                           <div className="flex items-center space-x-2">
                             <span className="text-white font-medium">
-                              {opportunity.protocol} {opportunity.name}
+                              {selected.strategy.protocol}{" "}
+                              {selected.strategy.name}
                             </span>
                             <Badge
                               variant="secondary"
                               className="bg-slate-700 text-slate-300"
                             >
-                              {dataMode === "real-data" && isLoadingAprs ? (
-                                <div className="flex items-center space-x-1">
-                                  <div className="animate-spin h-2 w-2 border border-slate-300 border-t-transparent rounded-full"></div>
-                                  <span className="text-xs">Loading...</span>
-                                </div>
-                              ) : (
-                                formatApy(opportunity.apy)
-                              )}
+                              <ApyDisplay strategyKey={selected.strategy.key} />
                             </Badge>
                           </div>
                           <div className="text-sm text-slate-400">
-                            {opportunity.chain} • {opportunity.tvl}
+                            {selected.strategy.chain} •{" "}
+                            <TvlDisplay strategyKey={selected.strategy.key} />
                           </div>
                         </div>
                       </div>
@@ -248,10 +217,10 @@ const CreatePortfolioView: React.FC = () => {
                           </span>
                           <Input
                             type="number"
-                            value={opportunity.allocation}
+                            value={selected.allocation}
                             onChange={(e) =>
                               handleAllocationChange(
-                                opportunity.id,
+                                selected.strategy,
                                 Number(e.target.value)
                               )
                             }
@@ -263,7 +232,7 @@ const CreatePortfolioView: React.FC = () => {
                         </div>
                         <Button
                           onClick={() =>
-                            handleRemoveOpportunity(opportunity.id)
+                            handleRemoveStrategy(selected.strategy)
                           }
                           variant="ghost"
                           size="sm"
@@ -278,7 +247,7 @@ const CreatePortfolioView: React.FC = () => {
               )}
 
               {/* Total Allocation */}
-              {selectedOpportunities.length > 0 && (
+              {selectedStrategies.length > 0 && (
                 <div className="mt-6 pt-4 border-t border-slate-700">
                   <div className="flex justify-between items-center text-lg font-semibold">
                     <span className="text-white">Total Allocation:</span>
@@ -315,7 +284,7 @@ const CreatePortfolioView: React.FC = () => {
                     <SelectValue placeholder="Select chain" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-600 text-white">
-                    {supportedChains.map((chain) => (
+                    {depositSourceChains.map((chain) => (
                       <SelectItem
                         key={chain.id}
                         value={chain.id}
@@ -361,7 +330,7 @@ const CreatePortfolioView: React.FC = () => {
                 Create Portfolio
               </Button>
 
-              {selectedOpportunities.length === 0 && (
+              {selectedStrategies.length === 0 && (
                 <p className="text-slate-400 text-sm text-center">
                   Add pools to enable creation
                 </p>
@@ -380,11 +349,9 @@ const CreatePortfolioView: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {topStrategies.map((strategy) => (
             <Card
-              key={strategy.id}
+              key={strategy.key}
               className={`bg-slate-800/60 border-slate-700 hover:bg-slate-700/60 transition-all ${
-                isOpportunitySelected(strategy.id)
-                  ? "ring-2 ring-orange-500"
-                  : ""
+                isStrategySelected(strategy) ? "ring-2 ring-orange-500" : ""
               }`}
             >
               <CardContent className="p-4 flex flex-col h-full">
@@ -409,32 +376,23 @@ const CreatePortfolioView: React.FC = () => {
                     </span>
                   </div>
                   <div className="text-2xl font-bold text-green-400">
-                    {dataMode === "real-data" && isLoadingAprs ? (
-                      <div className="flex items-center space-x-1">
-                        <div className="animate-spin h-4 w-4 border-2 border-green-400 border-t-transparent rounded-full"></div>
-                        <span className="text-sm">Loading...</span>
-                      </div>
-                    ) : (
-                      formatApy(strategy.apy)
-                    )}
+                    <StrategyApyDisplay strategyKey={strategy.key} />
                   </div>
                 </div>
                 <div className="flex-1" />
                 <Button
                   size="sm"
                   className={`rounded-full px-5 py-1 self-center mt-4 ${
-                    !walletConnection || isOpportunitySelected(strategy.id)
+                    !walletConnection || isStrategySelected(strategy)
                       ? "bg-slate-600 text-slate-300 cursor-not-allowed"
                       : "bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white"
                   }`}
-                  onClick={() => handleAddOpportunity(strategy)}
-                  disabled={
-                    !walletConnection || isOpportunitySelected(strategy.id)
-                  }
+                  onClick={() => handleAddStrategy(strategy)}
+                  disabled={!walletConnection || isStrategySelected(strategy)}
                 >
                   {!walletConnection ? (
                     "Connect Wallet"
-                  ) : isOpportunitySelected(strategy.id) ? (
+                  ) : isStrategySelected(strategy) ? (
                     "Added to Portfolio"
                   ) : (
                     <>
@@ -470,89 +428,82 @@ const CreatePortfolioView: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {availableStrategies
-                  .sort((a, b) => b.apy - a.apy)
-                  .map((strategy) => (
-                    <tr
-                      key={strategy.id}
-                      className={`border-b border-slate-700 hover:bg-slate-700/50 ${
-                        isTopOpportunity(strategy.id)
-                          ? "bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-amber-500/10"
-                          : ""
-                      }`}
-                    >
-                      <td className="py-3 pl-6 pr-2">
-                        <div className="flex items-center space-x-2">
-                          {protocolIcons[strategy.protocol] ? (
-                            <img
-                              src={protocolIcons[strategy.protocol]}
-                              alt={strategy.protocol}
-                              className="w-5 h-5 object-contain"
-                            />
-                          ) : (
-                            <Badge>{strategy.protocol.charAt(0)}</Badge>
-                          )}
-                          <span>{strategy.protocol}</span>
-                          {isTopOpportunity(strategy.id) && (
-                            <Badge className="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs">
-                              Top
-                            </Badge>
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-3 px-2">{strategy.name}</td>
-                      <td className="py-3 px-2">
-                        <div className="flex items-center space-x-2">
-                          {chainIcons[strategy.chain] && (
-                            <img
-                              src={chainIcons[strategy.chain]}
-                              alt={strategy.chain}
-                              className="w-5 h-5 object-contain"
-                            />
-                          )}
-                          <span>{strategy.chain}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 px-2 font-semibold text-green-400">
-                        {dataMode === "real-data" && isLoadingAprs ? (
-                          <div className="flex items-center space-x-1">
-                            <div className="animate-spin h-3 w-3 border-2 border-green-400 border-t-transparent rounded-full"></div>
-                            <span className="text-xs">Loading...</span>
-                          </div>
+                {BASE_STRATEGIES.map((strategy) => (
+                  <tr
+                    key={strategy.key}
+                    className={`border-b border-slate-700 hover:bg-slate-700/50 ${
+                      isTopStrategy(strategy)
+                        ? "bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-amber-500/10"
+                        : ""
+                    }`}
+                  >
+                    <td className="py-3 pl-6 pr-2">
+                      <div className="flex items-center space-x-2">
+                        {protocolIcons[strategy.protocol] ? (
+                          <img
+                            src={protocolIcons[strategy.protocol]}
+                            alt={strategy.protocol}
+                            className="w-5 h-5 object-contain"
+                          />
                         ) : (
-                          formatApy(strategy.apy)
+                          <Badge>{strategy.protocol.charAt(0)}</Badge>
                         )}
-                      </td>
-                      <td className="py-3 px-2">{strategy.tvl}</td>
-                      <td className="py-3 px-2">${strategy.minDeposit}</td>
-                      <td className="py-3 pl-2 pr-6">
-                        <Button
-                          className={`py-1 px-3 text-xs ${
-                            !walletConnection ||
-                            isOpportunitySelected(strategy.id)
-                              ? "bg-slate-600 text-slate-300 cursor-not-allowed border-0"
-                              : "bg-orange-600 hover:bg-orange-700 text-white border-0"
-                          }`}
-                          onClick={() => handleAddOpportunity(strategy)}
-                          disabled={
-                            !walletConnection ||
-                            isOpportunitySelected(strategy.id)
-                          }
-                        >
-                          {!walletConnection ? (
-                            "Connect Wallet"
-                          ) : isOpportunitySelected(strategy.id) ? (
-                            "Added"
-                          ) : (
-                            <>
-                              <Plus className="w-3 h-3 mr-1" />
-                              Add
-                            </>
-                          )}
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
+                        <span>{strategy.protocol}</span>
+                        {isTopStrategy(strategy) && (
+                          <Badge className="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs">
+                            Top
+                          </Badge>
+                        )}
+                      </div>
+                    </td>
+                    <td className="py-3 px-2">{strategy.name}</td>
+                    <td className="py-3 px-2">
+                      <div className="flex items-center space-x-2">
+                        {chainIcons[strategy.chain] && (
+                          <img
+                            src={chainIcons[strategy.chain]}
+                            alt={strategy.chain}
+                            className="w-5 h-5 object-contain"
+                          />
+                        )}
+                        <span>{strategy.chain}</span>
+                      </div>
+                    </td>
+                    <td className="py-3 px-2 font-semibold text-green-400">
+                      <ApyDisplay strategyKey={strategy.key} />
+                    </td>
+                    <td className="py-3 px-2">
+                      <TvlDisplay strategyKey={strategy.key} />
+                    </td>
+                    <td className="py-3 px-2">
+                      <span className="text-slate-400">TBD</span>
+                    </td>
+                    <td className="py-3 pl-2 pr-6">
+                      <Button
+                        className={`py-1 px-3 text-xs ${
+                          !walletConnection || isStrategySelected(strategy)
+                            ? "bg-slate-600 text-slate-300 cursor-not-allowed border-0"
+                            : "bg-orange-600 hover:bg-orange-700 text-white border-0"
+                        }`}
+                        onClick={() => handleAddStrategy(strategy)}
+                        disabled={
+                          !walletConnection || isStrategySelected(strategy)
+                        }
+                      >
+                        {!walletConnection ? (
+                          "Connect Wallet"
+                        ) : isStrategySelected(strategy) ? (
+                          "Added"
+                        ) : (
+                          <>
+                            <Plus className="w-3 h-3 mr-1" />
+                            Add
+                          </>
+                        )}
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </CardContent>
@@ -579,7 +530,7 @@ const CreatePortfolioView: React.FC = () => {
             <div className="flex justify-between items-center">
               <span className="text-slate-300">Pools Selected:</span>
               <span className="text-white font-semibold">
-                {selectedOpportunities.length}
+                {selectedStrategies.length}
               </span>
             </div>
 
@@ -587,8 +538,9 @@ const CreatePortfolioView: React.FC = () => {
               <span className="text-slate-300">Funding Source:</span>
               <span className="text-white font-semibold">
                 {
-                  supportedChains.find((chain) => chain.id === selectedChain)
-                    ?.name
+                  depositSourceChains.find(
+                    (chain) => chain.id === selectedChain
+                  )?.name
                 }{" "}
                 Wallet
               </span>
@@ -598,7 +550,7 @@ const CreatePortfolioView: React.FC = () => {
           <Button
             className="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white mt-6"
             onClick={async () => {
-              console.log("Creating portfolio...", selectedOpportunities);
+              console.log("Creating portfolio...", selectedStrategies);
 
               if (!walletConnection) {
                 console.error("Wallet not connected");
@@ -607,8 +559,10 @@ const CreatePortfolioView: React.FC = () => {
 
               // Build the target allocation map expected by the contract
               const targetAllocation: Record<string, bigint> = {};
-              for (const opp of selectedOpportunities) {
-                targetAllocation[opp.allocationKey] = BigInt(opp.allocation);
+              for (const selected of selectedStrategies) {
+                targetAllocation[selected.strategy.key] = BigInt(
+                  selected.allocation
+                );
               }
 
               const args = { targetAllocation };

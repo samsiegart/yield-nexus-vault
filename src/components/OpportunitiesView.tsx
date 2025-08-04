@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   Card,
   CardContent,
@@ -7,141 +7,55 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { YIELD_STRATEGIES as strategies } from "@/components/StrategyDashboard";
 import EnterStrategyModal from "@/components/EnterStrategyModal";
-import { usePortfolioStore } from "@/store";
-import { useRealStrategies } from "@/hooks/useRealStrategies";
 import { formatApy, formatUsdCompact } from "@/lib/utils";
 import { BASE_STRATEGIES } from "@/constants/strategies";
-import { useStrategyMetrics } from "@/hooks/useStrategyMetrics";
-
-// Remote icon URLs (fallback to text if not available)
-const protocolIcons: Record<string, string> = {
-  AAVE: "/icons/aave.png",
-  Beefy: "/icons/beefy.png",
-  Compound: "/icons/compound.png",
-  Yearn: "/icons/yearn.jpg",
-  Curve: "/icons/curve.png",
-  Convex: "/icons/convex.png",
-  Noble: "/icons/USDN.svg",
-  Boost: "",
-};
-
-const chainIcons: Record<string, string> = {
-  Ethereum: "/icons/ethereum.png",
-  Polygon: "/icons/polygon.png",
-  Noble: "/icons/noble.png",
-};
-
-type StrategyType = (typeof strategies)[number];
+import type { BaseStrategy } from "@/types/portfolio";
+import { chainIcons, protocolIcons } from "@/constants/icons";
+import { useApy, useTvl } from "@/hooks/useStrategyMetrics";
 
 const OpportunitiesView: React.FC = () => {
   const [enterOpen, setEnterOpen] = useState(false);
-  const [selectedStrategy, setSelectedStrategy] = useState<StrategyType | null>(
+  const [selectedStrategy, setSelectedStrategy] = useState<BaseStrategy | null>(
     null
   );
 
-  const { dataMode } = usePortfolioStore();
-
-  const { data: realStrategies = [], isLoading: isQueryLoading } =
-    useRealStrategies();
-  const isLoadingAprs = isQueryLoading;
-
-  // Use appropriate strategies based on dataMode
-  const availableStrategies: StrategyType[] =
-    dataMode === "real-data" ? (BASE_STRATEGIES as any) : strategies;
-
-  const OpportunityRow: React.FC<{ strat: StrategyType }> = ({ strat }) => {
-    if (dataMode !== "real-data") {
-      return (
-        <tr className="border-b border-slate-700 hover:bg-slate-700/50">
-          <td className="py-3 pr-4 flex items-center space-x-2 align-middle">
-            {protocolIcons[strat.protocol] ? (
-              <img
-                src={protocolIcons[strat.protocol]}
-                alt="p"
-                className="w-5 h-5"
-              />
-            ) : null}
-            <span>{strat.protocol}</span>
-          </td>
-          <td className="py-3 pr-4">{strat.name}</td>
-          <td className="py-3 pr-4 flex items-center space-x-2 align-middle">
-            {chainIcons[strat.chain] && (
-              <img src={chainIcons[strat.chain]} alt="c" className="w-5 h-5" />
-            )}
-            <span>{strat.chain}</span>
-          </td>
-          <td className="py-3 pr-4 font-semibold text-green-400">
-            {formatApy((strat as any).apy)}
-          </td>
-          <td className="py-3 pr-4 align-middle">
-            {(strat as any).tvl ?? "TBD"}
-          </td>
-          <td className="py-3 pr-4">${(strat as any).minDeposit ?? 0}</td>
-          <td className="py-3 pr-4">
-            <Button
-              className="bg-orange-600 hover:bg-orange-700 text-white border-0 py-1 px-3 text-xs"
-              onClick={() => {
-                setSelectedStrategy(strat as any);
-                setEnterOpen(true);
-              }}
-            >
-              Enter
-            </Button>
-          </td>
-        </tr>
-      );
-    }
-
-    const { data, isLoading } = useStrategyMetrics(strat.id);
+  const OpportunityRow: React.FC<{ strat: BaseStrategy }> = ({ strat }) => {
+    const { data: apy, isLoading: apyLoading } = useApy(strat.key);
+    const { data: tvl, isLoading: tvlLoading } = useTvl(strat.key);
 
     return (
       <tr className="border-b border-slate-700 hover:bg-slate-700/50">
-        <td className="py-3 pr-4 align-middle whitespace-nowrap">
-          <div className="inline-flex items-center space-x-2">
-            {protocolIcons[strat.protocol] && (
-              <img
-                src={protocolIcons[strat.protocol]}
-                alt="p"
-                className="w-5 h-5"
-              />
-            )}
-            <span>{strat.protocol}</span>
-          </div>
+        <td className="py-3 pr-4 flex items-center space-x-2 align-middle">
+          {protocolIcons[strat.protocol] ? (
+            <img
+              src={protocolIcons[strat.protocol]}
+              alt="p"
+              className="w-5 h-5"
+            />
+          ) : null}
+          <span>{strat.protocol}</span>
         </td>
         <td className="py-3 pr-4">{strat.name}</td>
-        <td className="py-3 pr-4 align-middle whitespace-nowrap">
-          <div className="inline-flex items-center space-x-2">
-            {chainIcons[strat.chain] && (
-              <img src={chainIcons[strat.chain]} alt="c" className="w-5 h-5" />
-            )}
-            <span>{strat.chain}</span>
-          </div>
+        <td className="py-3 pr-4 flex items-center space-x-2 align-middle">
+          {chainIcons[strat.chain] && (
+            <img src={chainIcons[strat.chain]} alt="c" className="w-5 h-5" />
+          )}
+          <span>{strat.chain}</span>
         </td>
         <td className="py-3 pr-4 font-semibold text-green-400">
-          {isLoading || data?.apy === undefined ? (
-            <div className="animate-spin h-3 w-3 border-2 border-green-400/60 border-t-transparent rounded-full" />
-          ) : (
-            formatApy(data.apy)
-          )}
+          {apyLoading ? "Loading..." : formatApy(apy)}
         </td>
         <td className="py-3 pr-4 align-middle">
-          {isLoading ? (
-            <div className="animate-pulse h-4 w-16 bg-slate-700/50 rounded" />
-          ) : typeof data?.tvl === "number" ? (
-            formatUsdCompact(data.tvl)
-          ) : (
-            "TBD"
-          )}
+          {tvlLoading ? "Loading..." : formatUsdCompact(tvl)}
         </td>
-        <td className="py-3 pr-4">$0</td>
+        {/* TODO: add min deposit */}
+        <td className="py-3 pr-4">0</td>
         <td className="py-3 pr-4">
           <Button
             className="bg-orange-600 hover:bg-orange-700 text-white border-0 py-1 px-3 text-xs"
             onClick={() => {
-              setSelectedStrategy(strat as any);
+              setSelectedStrategy(strat);
               setEnterOpen(true);
             }}
           >
@@ -177,8 +91,8 @@ const OpportunitiesView: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {availableStrategies.map((s) => (
-                <OpportunityRow key={s.id} strat={s} />
+              {BASE_STRATEGIES.map((s) => (
+                <OpportunityRow key={s.key} strat={s} />
               ))}
             </tbody>
           </table>
