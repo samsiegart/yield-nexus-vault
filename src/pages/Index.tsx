@@ -1,40 +1,20 @@
-import React, { useState, useRef, useEffect } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import WalletConnection from "@/components/WalletConnection";
 import StrategyDashboard from "@/components/StrategyDashboard";
-import DepositInterface from "@/components/DepositInterface";
 import PerformanceView from "@/components/PerformanceView";
 import OpportunitiesView from "@/components/OpportunitiesView";
 import ActivityView from "@/components/ActivityView";
 import CreatePortfolioView from "@/components/CreatePortfolioView";
 import { useAgoric } from "@agoric/react-components";
-import { usePortfolioStore, DataMode } from "@/store";
-import {
-  Wallet,
-  TrendingUp,
-  Shield,
-  Zap,
-  MessageCircle,
-  X,
-  Code,
-  ChevronDown,
-} from "lucide-react";
+import { TrendingUp, MessageCircle, X, Code, ChevronDown } from "lucide-react";
 import { useLocation } from "react-router-dom";
 
 const Index = () => {
@@ -43,8 +23,7 @@ const Index = () => {
   const [showChatbot, setShowChatbot] = useState(false);
   const chatIframeRef = useRef(null);
   const location = useLocation();
-  const { address, offerIdsToPublicSubscribers } = useAgoric();
-  const { positions, dataMode, setDataMode } = usePortfolioStore();
+  const { address, offerIdsToPublicSubscribers, chainName } = useAgoric();
 
   const hasPortfolio = (() => {
     if (!offerIdsToPublicSubscribers) return false;
@@ -61,11 +40,7 @@ const Index = () => {
     return false;
   })();
 
-  // Determine if we should show onboarding view
-  const shouldShowOnboarding =
-    !address ||
-    dataMode === "no-positions" ||
-    (dataMode === "real-data" && !hasPortfolio);
+  const shouldShowOnboarding = !hasPortfolio;
 
   let queryParams = `?title=${encodeURIComponent("Max Chat")}`;
   queryParams += `&theme=${encodeURIComponent("dark-blue")}`;
@@ -114,9 +89,8 @@ const Index = () => {
                     size="sm"
                   >
                     <Code className="w-4 h-4 mr-2" />
-                    {dataMode === "no-positions" && "Mock Create Portfolio"}
-                    {dataMode === "has-positions" && "Mock Portfolio"}
-                    {dataMode === "real-data" && "Devnet"}
+                    {chainName === "agoric-devnet" && "Devnet"}
+                    {chainName === "agoric" && "Mainnet"}
                     <ChevronDown className="w-4 h-4 ml-2" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -125,21 +99,11 @@ const Index = () => {
                   align="end"
                 >
                   <DropdownMenuRadioGroup
-                    value={dataMode}
-                    onValueChange={(value) => setDataMode(value as DataMode)}
+                    value={chainName}
+                    onValueChange={(value) => {
+                      console.log("Toggle network change");
+                    }}
                   >
-                    <DropdownMenuRadioItem
-                      value="no-positions"
-                      className="text-white focus:bg-slate-700 focus:text-white"
-                    >
-                      Mock Create Portfolio
-                    </DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem
-                      value="has-positions"
-                      className="text-white focus:bg-slate-700 focus:text-white"
-                    >
-                      Mock Portfolio
-                    </DropdownMenuRadioItem>
                     <DropdownMenuRadioItem
                       value="real-data"
                       className="text-white focus:bg-slate-700 focus:text-white"
@@ -183,17 +147,6 @@ const Index = () => {
                 Strategies
               </Button>
               <Button
-                variant={currentView === "deposit" ? "default" : "outline"}
-                onClick={() => setCurrentView("deposit")}
-                className={
-                  currentView === "deposit"
-                    ? "bg-purple-600 hover:bg-purple-700 text-white border-0"
-                    : "bg-slate-800/50 border-slate-600 text-white hover:bg-slate-700/50 hover:text-white"
-                }
-              >
-                Manage Positions
-              </Button>
-              <Button
                 variant={
                   currentView === "opportunities" ? "default" : "outline"
                 }
@@ -234,13 +187,6 @@ const Index = () => {
                 onNavigateToOpportunities={() =>
                   setCurrentView("opportunities")
                 }
-              />
-            )}
-
-            {currentView === "deposit" && (
-              <DepositInterface
-                selectedStrategies={selectedStrategies}
-                onUpdateStrategies={setSelectedStrategies}
               />
             )}
 

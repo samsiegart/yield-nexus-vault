@@ -18,18 +18,11 @@ import {
 } from "@/components/ui/select";
 import { ArrowRight } from "lucide-react";
 import { usePortfolioStore } from "@/store";
-import { useAgoric } from "@agoric/react-components";
-import { formatApy } from "@/lib/utils";
-
-interface Strategy {
-  id: string;
-  protocol: string;
-  name: string;
-  apy: number;
-}
+import { BaseStrategy } from "@/types/portfolio";
+import { useUSDCBalance } from "@/hooks/useUSDCBalance";
 
 interface EnterStrategyModalProps {
-  strategy: Strategy | null;
+  strategy: BaseStrategy | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   defaultSourceId?: string;
@@ -44,26 +37,17 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
   defaultAmount,
 }) => {
   const { positions } = usePortfolioStore();
-  const { purses } = useAgoric();
   const [selectedPositionId, setSelectedPositionId] = useState<string | null>(
     null
   );
   const [amount, setAmount] = useState<string>("");
 
-  // USDN/USDC purse balance helper (assume 6 decimals)
-  const getWalletBalance = () => {
-    if (!purses) return 0;
-    const usdc = purses.find((p) => p.brandPetname?.toLowerCase() === "usdc");
-    return usdc ? Number(usdc.currentAmount.value) / 1_000_000 : 0;
-  };
+  const usdcBalance = useUSDCBalance();
 
   useEffect(() => {
     if (!open) return;
     if (defaultSourceId) {
       setSelectedPositionId(defaultSourceId);
-    } else if (positions.length > 0) {
-      const lowest = positions.reduce((low, p) => (p.apy < low.apy ? p : low));
-      setSelectedPositionId(lowest.id);
     } else {
       setSelectedPositionId("wallet");
     }
@@ -73,20 +57,22 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
     }
   }, [positions, open, defaultSourceId, defaultAmount]);
 
-  const selectedPosition = positions.find((p) => p.id === selectedPositionId);
+  const selectedPosition = Object.values(positions).find(
+    (p) => p.key === selectedPositionId
+  );
   const isWallet = selectedPositionId === "wallet";
   const available = isWallet
-    ? getWalletBalance()
-    : selectedPosition?.value ?? 0;
+    ? usdcBalance
+    : selectedPosition?.data?.netTransfers ?? 0;
 
   const handleConfirm = () => {
     console.log(
       "Reallocating",
       amount,
       "from",
-      selectedPosition?.id,
+      selectedPosition?.key,
       "to",
-      strategy?.id
+      strategy?.key
     );
     onOpenChange(false);
     setAmount("");
@@ -104,7 +90,7 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
           </DialogDescription>
         </DialogHeader>
 
-        {positions.length === 0 && getWalletBalance() === 0 ? (
+        {Object.keys(positions).length === 0 && usdcBalance === 0 ? (
           <p className="text-slate-300 text-sm">
             No funding sources available.
           </p>
@@ -127,23 +113,21 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
                   >
                     <span className="mr-2">Agoric Wallet</span>
                     <span className="text-sm text-slate-400">
-                      Balance: {getWalletBalance().toLocaleString()} USDC
+                      Balance: {usdcBalance.toLocaleString()} USDC
                     </span>
                   </SelectItem>
                   <div className="h-px bg-slate-700 my-1" />
                   {/* Positions Section */}
-                  {positions.map((pos) => (
+                  {Object.values(positions).map((pos) => (
                     <SelectItem
-                      key={pos.id}
-                      value={pos.id}
+                      key={pos.key}
+                      value={pos.key}
                       className="flex flex-col text-left py-2"
                     >
-                      <span className="mr-2">
-                        {pos.protocol} {pos.name}
-                      </span>
+                      <span className="mr-2">{pos.data?.protocol}</span>
                       <span className="text-sm text-slate-400">
-                        APY: {formatApy(pos.apy)} • Balance: $
-                        {pos.value.toLocaleString()}
+                        Balance: $
+                        {Number(pos.data?.netTransfers).toLocaleString()}
                       </span>
                     </SelectItem>
                   ))}

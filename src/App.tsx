@@ -11,8 +11,6 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { useAgoric } from "@agoric/react-components";
 import { setupPortfolioWatcher } from "./portfolioWatcher";
-import { usePortfolioStore } from "./store";
-import { fetchPortfolioData } from "./queries/portfolioQueries";
 import { FeedbackButton } from "./components/FeedbackButton";
 import "@agoric/react-components/dist/style.css";
 
@@ -29,69 +27,14 @@ const InnerApp = () => {
       | Record<string, Record<string, string>>;
   }
 
-  const { walletConnection, chainStorageWatcher, offerIdsToPublicSubscribers } =
+  const { chainStorageWatcher, offerIdsToPublicSubscribers } =
     useAgoric() as AgoricExtended;
-  const {
-    setLoading,
-    setError,
-    setPortfolioData,
-    reset,
-    resetData,
-    isLoaded,
-    dataMode,
-  } = usePortfolioStore();
-
-  // Force reload when dataMode changes
-  useEffect(() => {
-    // Reset only data but preserve dataMode when dataMode changes to force reload
-    resetData();
-  }, [dataMode, resetData]);
-
-  useEffect(() => {
-    const loadPortfolioData = async () => {
-      // In real-data mode, we'll rely on the portfolioWatcher for data instead of mock fetches.
-      if (dataMode === "real-data") {
-        return;
-      }
-
-      // Don't reload if already loaded
-      if (isLoaded) {
-        return;
-      }
-
-      try {
-        setLoading(true);
-        const data = await fetchPortfolioData(dataMode);
-        setPortfolioData(data);
-      } catch (error) {
-        setError(
-          error instanceof Error
-            ? error.message
-            : "Failed to load portfolio data"
-        );
-      }
-    };
-
-    loadPortfolioData();
-  }, [
-    walletConnection,
-    setLoading,
-    setError,
-    setPortfolioData,
-    resetData,
-    isLoaded,
-    dataMode,
-  ]);
 
   // --------------------------------------------------
   // On wallet connection (real-data mode) set up portfolio watchers
   // --------------------------------------------------
   useEffect(() => {
-    if (
-      dataMode !== "real-data" ||
-      !offerIdsToPublicSubscribers ||
-      !chainStorageWatcher
-    ) {
+    if (!offerIdsToPublicSubscribers || !chainStorageWatcher) {
       return;
     }
     console.debug("[App] Setting up portfolio watcher");
@@ -105,7 +48,7 @@ const InnerApp = () => {
         stop();
       }
     };
-  }, [dataMode, offerIdsToPublicSubscribers, chainStorageWatcher]);
+  }, [offerIdsToPublicSubscribers, chainStorageWatcher]);
 
   return (
     <div className={themeClass}>
@@ -140,6 +83,12 @@ const App = () => (
           apis: {
             rest: ["https://devnet.api.agoric.net"],
             rpc: ["https://devnet.rpc.agoric.net"],
+          },
+        },
+        {
+          apis: {
+            rest: ["https://main.api.agoric.net"],
+            rpc: ["https://main.rpc.agoric.net"],
           },
         },
       ]}

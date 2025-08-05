@@ -72,22 +72,3 @@ export async function fetchPoolBalance(
     return "0"; // Return 0 as fallback
   }
 }
-
-/**
- * Fetch real APR data for all supported protocols
- */
-export async function fetchRealAprs(): Promise<Record<string, number>> {
-  const aprPromises = [
-    fetchApr("ethereum", "aave"),
-    fetchApr("ethereum", "compound"),
-  ];
-
-  const results = await Promise.allSettled(aprPromises);
-
-  return {
-    "aave-ethereum": results[0].status === "fulfilled" ? results[0].value : 0,
-    "compound-ethereum":
-      results[1].status === "fulfilled" ? results[1].value : 0,
-    "usdn-noble": 0, // Not supported by Spectrum API yet
-  };
-}

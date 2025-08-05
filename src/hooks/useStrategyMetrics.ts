@@ -1,39 +1,59 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchRealAprs } from "@/services/spectrumApi";
+import { fetchApr } from "@/services/spectrumApi";
+import type { StrategyKey } from "@/constants/strategies";
 
-async function fetchNobleMetrics() {
-  const [apyRes, tvlRes] = await Promise.all([
-    fetch("https://worker.dollar.noble.xyz/"),
-    fetch(
-      "https://noble-api.polkachu.com/cosmos/bank/v1beta1/supply/by_denom?denom=uusdn"
-    ),
-  ]);
-  const apyJson = await apyRes.json();
+async function fetchNobleApy() {
+  const aprRes = await fetch("https://worker.dollar.noble.xyz/");
+  const aprJson = await aprRes.json();
+  const apr = Number(aprJson.earner_rate) / 100;
+  return apr;
+}
+
+async function fetchNobleTvl() {
+  const tvlRes = await fetch(
+    "https://noble-api.polkachu.com/cosmos/bank/v1beta1/supply/by_denom?denom=uusdn"
+  );
   const tvlJson = await tvlRes.json();
-  const apy = Number(apyJson.earner_rate) / 100;
   const tvl = Number(tvlJson.amount.amount) / 1_000_000;
-  return { apy, tvl };
+  return tvl;
 }
 
-async function fetchEvmMetrics(protocolKey: string) {
-  const aprs = await fetchRealAprs();
-  const apy = aprs[protocolKey] ?? 0;
-  return { apy, tvl: undefined };
-}
-
-export const useStrategyMetrics = (id: string) => {
+export const useApy = (key: StrategyKey) => {
   return useQuery({
-    queryKey: ["strategyMetrics", id],
+    queryKey: ["strategyApy", key],
     queryFn: async () => {
-      switch (id) {
-        case "usdn-noble":
-          return fetchNobleMetrics();
-        case "aave-eth-real":
-          return fetchEvmMetrics("aave-ethereum");
-        case "compound-eth-real":
-          return fetchEvmMetrics("compound-ethereum");
+      switch (key) {
+        case "USDN":
+          return fetchNobleApy();
+        case "Aave_Ethereum":
+          return fetchApr("ethereum", "aave");
+        case "Aave_Arbitrum":
+          return fetchApr("arbitrum", "aave");
+        case "Compound_Ethereum":
+          return fetchApr("ethereum", "compound");
         default:
-          return { apy: 0, tvl: undefined };
+          return 0;
+      }
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+};
+
+export const useTvl = (key: StrategyKey) => {
+  return useQuery({
+    queryKey: ["strategyTvl", key],
+    queryFn: async () => {
+      switch (key) {
+        case "USDN":
+          return fetchNobleTvl();
+        case "Aave_Ethereum":
+          return 1250000000; // $1.25B placeholder
+        case "Aave_Arbitrum":
+          return 850000000; // $850M placeholder
+        case "Compound_Ethereum":
+          return 950000000; // $950M placeholder
+        default:
+          return 0;
       }
     },
     staleTime: 5 * 60 * 1000,
