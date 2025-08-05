@@ -16,6 +16,7 @@ import CreatePortfolioView from "@/components/CreatePortfolioView";
 import { useAgoric } from "@agoric/react-components";
 import { TrendingUp, MessageCircle, X, Code, ChevronDown } from "lucide-react";
 import { useLocation } from "react-router-dom";
+import { useUIStore } from "@/store/ui";
 
 const Index = () => {
   const [selectedStrategies, setSelectedStrategies] = useState([]);
@@ -23,7 +24,8 @@ const Index = () => {
   const [showChatbot, setShowChatbot] = useState(false);
   const chatIframeRef = useRef(null);
   const location = useLocation();
-  const { address, offerIdsToPublicSubscribers, chainName } = useAgoric();
+  const { address, offerIdsToPublicSubscribers } = useAgoric();
+  const { chainName, setChainName } = useUIStore();
 
   const hasPortfolio = (() => {
     if (!offerIdsToPublicSubscribers) return false;
@@ -86,7 +88,6 @@ const Index = () => {
                   <Button
                     className="bg-slate-800/50 border-slate-600 text-white hover:bg-slate-700/50 hover:text-white"
                     variant="outline"
-                    size="sm"
                   >
                     <Code className="w-4 h-4 mr-2" />
                     {chainName === "agoric-devnet" && "Devnet"}
@@ -101,14 +102,21 @@ const Index = () => {
                   <DropdownMenuRadioGroup
                     value={chainName}
                     onValueChange={(value) => {
-                      console.log("Toggle network change");
+                      setChainName(value);
+                      window.location.reload();
                     }}
                   >
                     <DropdownMenuRadioItem
-                      value="real-data"
+                      value="agoric-devnet"
                       className="text-white focus:bg-slate-700 focus:text-white"
                     >
                       Devnet
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem
+                      value="agoric"
+                      className="text-white focus:bg-slate-700 focus:text-white"
+                    >
+                      Mainnet
                     </DropdownMenuRadioItem>
                   </DropdownMenuRadioGroup>
                 </DropdownMenuContent>
@@ -175,15 +183,6 @@ const Index = () => {
             {/* Content */}
             {currentView === "dashboard" && (
               <StrategyDashboard
-                onSelectStrategy={(strategy) => {
-                  setSelectedStrategies([...selectedStrategies, strategy]);
-                  setCurrentView("deposit");
-                }}
-                onSelectPresetStrategies={(strategies) => {
-                  setSelectedStrategies(strategies);
-                  setCurrentView("deposit");
-                }}
-                onNavigateToDeposit={() => setCurrentView("deposit")}
                 onNavigateToOpportunities={() =>
                   setCurrentView("opportunities")
                 }

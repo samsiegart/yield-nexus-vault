@@ -39,14 +39,10 @@ import {
 } from "@/hooks/usePortfolioPositions";
 
 interface StrategyDashboardProps {
-  onSelectStrategy: (strategy: BaseStrategy) => void;
-  onSelectPresetStrategies: (strategies: BaseStrategy[]) => void;
-  onNavigateToDeposit: () => void;
   onNavigateToOpportunities: () => void;
 }
 
 const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
-  onNavigateToDeposit,
   onNavigateToOpportunities,
 }) => {
   const { toast } = useToast();
@@ -135,7 +131,7 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
         flow: [
           {
             src: "<Deposit>",
-            dest: "@agoric",
+            dest: "+agoric",
             amount: usdcAmount,
           },
         ],
@@ -229,7 +225,7 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
   // Table row component to display a position with live APY fetched via useStrategyMetrics
   const PositionRow: React.FC<{
     position: UnifiedPosition;
-    onClick: () => void;
+    onClick?: () => void;
   }> = ({ position, onClick }) => {
     const { data: apy, isLoading } = useApy(position.key);
     const apyDisplay = isLoading || apy === undefined ? "—" : formatApy(apy);
@@ -406,10 +402,11 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
                         <div className="text-sm text-slate-300 bg-slate-800/50 p-3 rounded-lg">
                           <p className="mb-2">Current allocation:</p>
                           <ul className="space-y-1">
-                            {Object.values(positions).map((position) => (
+                            {Object.values(unifiedPositions).map((position) => (
                               <li key={position.key}>
-                                • {position.data?.protocol}: $
-                                {position.data?.netTransfers.toLocaleString()}
+                                • {position.strategy.protocol}: $
+                                {position.netTransfers.toLocaleString()} |
+                                Target {position.targetAllocation.toFixed(0)}%
                               </li>
                             ))}
                           </ul>
@@ -634,11 +631,7 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
                 </thead>
                 <tbody>
                   {unifiedPositions.map((position) => (
-                    <PositionRow
-                      key={position.key}
-                      position={position}
-                      onClick={() => onNavigateToDeposit()}
-                    />
+                    <PositionRow key={position.key} position={position} />
                   ))}
                 </tbody>
               </table>
