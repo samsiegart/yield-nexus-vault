@@ -19,16 +19,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Target, Trash2, Plus, ArrowRight, Info } from "lucide-react";
-import { useAgoric } from "@agoric/react-components";
+import { useAgoric, AmountInput } from "@agoric/react-components";
 import WalletConnection from "@/components/WalletConnection";
 import { formatApy, formatUsdCompact } from "@/lib/utils";
 import { BASE_STRATEGIES } from "@/constants/strategies";
 import { depositSourceChains } from "@/constants/chains";
 import { protocolIcons, chainIcons } from "@/constants/icons";
-import { useUSDCBalance } from "@/hooks/useUSDCBalance";
 import { useApy, useTvl } from "@/hooks/useStrategyMetrics";
 import type { BaseStrategy, SelectedStrategy } from "@/types/portfolio";
 import type { StrategyKey } from "@/constants/strategies";
+import { stringifyValue } from "@agoric/web-components";
+import { usePurse } from "@/hooks/usePurse";
 
 // Component for displaying APY with loading state
 const ApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
@@ -76,7 +77,7 @@ const CreatePortfolioView: React.FC = () => {
   const [selectedStrategies, setSelectedStrategies] = useState<
     SelectedStrategy[]
   >([]);
-  const [initialFunding, setInitialFunding] = useState<string>("");
+  const [initialFunding, setInitialFunding] = useState<bigint>(0n);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [selectedChain, setSelectedChain] = useState("agoric");
 
@@ -130,10 +131,13 @@ const CreatePortfolioView: React.FC = () => {
     return topStrategies.some((top) => top.key === strategy.key);
   };
 
-  const canCreatePortfolio =
-    selectedStrategies.length > 0 && totalAllocation === 100 && initialFunding;
+  const usdcPurse = usePurse("usdc");
+  const availableBalance = usdcPurse?.currentAmount.value;
 
-  const availableBalance = useUSDCBalance();
+  const canCreatePortfolio =
+    selectedStrategies.length > 0 &&
+    totalAllocation === 100 &&
+    (availableBalance ?? 0n) >= initialFunding;
 
   return (
     <div className="space-y-8">
@@ -307,17 +311,25 @@ const CreatePortfolioView: React.FC = () => {
                 <Label htmlFor="funding-amount" className="text-white text-sm">
                   Total Amount (USDC)
                 </Label>
-                <Input
-                  id="funding-amount"
-                  type="number"
+                <AmountInput
+                  decimalPlaces={6}
                   value={initialFunding}
-                  onChange={(e) => setInitialFunding(e.target.value)}
-                  className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-blue-500"
-                  placeholder="0.00"
+                  onChange={(value: bigint) => setInitialFunding(value)}
+                  className="w-full bg-slate-700/50 border border-slate-600 text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-md px-3 py-2 text-sm transition-colors"
                 />
                 {walletConnection && selectedChain === "agoric" && (
-                  <p className="text-xs text-slate-400 mt-1">
-                    Available Balance: {availableBalance.toFixed(2)} USDC
+                  <p
+                    className={`text-sm mt-1 ${
+                      availableBalance && initialFunding > availableBalance
+                        ? "text-red-400"
+                        : "text-slate-400"
+                    }`}
+                  >
+                    Available Balance:{" "}
+                    {availableBalance
+                      ? stringifyValue(availableBalance, "nat", 6)
+                      : "0.00"}{" "}
+                    USDC
                   </p>
                 )}
               </div>
@@ -330,11 +342,17 @@ const CreatePortfolioView: React.FC = () => {
                 Create Portfolio
               </Button>
 
-              {selectedStrategies.length === 0 && (
-                <p className="text-slate-400 text-sm text-center">
-                  Add pools to enable creation
-                </p>
-              )}
+              <div className="h-5 flex items-center justify-center">
+                {availableBalance && initialFunding > availableBalance ? (
+                  <p className="text-red-400 text-sm text-center">
+                    Insufficient balance for selected amount
+                  </p>
+                ) : selectedStrategies.length === 0 ? (
+                  <p className="text-slate-400 text-sm text-center">
+                    Add pools to enable creation
+                  </p>
+                ) : null}
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -523,7 +541,11 @@ const CreatePortfolioView: React.FC = () => {
             <div className="flex justify-between items-center">
               <span className="text-slate-300">Total Amount:</span>
               <span className="text-white font-semibold">
-                ${initialFunding} USDC
+                $
+                {initialFunding === 0n
+                  ? "0"
+                  : stringifyValue(initialFunding, "nat", 6)}{" "}
+                USDC
               </span>
             </div>
 
@@ -585,19 +607,63 @@ const CreatePortfolioView: React.FC = () => {
 
               const offerId = Date.now();
 
-              // Make the offer with the PoC26 access token in give
+              // Prepare the give object with Access token
+              const give: Record<string, { brand: Brand; value: bigint }> = {
+                Access: { brand: poc26Brand, value: 1n },
+              };
+
+              // Add USDC deposit if initial funding amount is greater than 0
+              if (initialFunding > 0n) {
+                const USDCBrand = usdcPurse?.brand;
+                if (!USDCBrand) {
+                  console.error("USDC brand not found from purse");
+                  return;
+                }
+
+                const usdcAmount = {
+                  brand: USDCBrand as Brand<"nat">,
+                  value: initialFunding,
+                };
+
+                give.Deposit = usdcAmount;
+              }
+
+              // Prepare the offer args
+              const offerArgs: {
+                targetAllocation: Record<string, bigint>;
+                flow?: Array<{
+                  src: string;
+                  dest: string;
+                  amount: { brand: Brand; value: bigint };
+                }>;
+              } = { ...args };
+
+              // Add flow if there's a deposit
+              if (initialFunding > 0n) {
+                const USDCBrand = usdcPurse?.brand;
+                const usdcAmount = {
+                  brand: USDCBrand as Brand<"nat">,
+                  value: initialFunding,
+                };
+
+                offerArgs.flow = [
+                  {
+                    src: "<Deposit>",
+                    dest: "+agoric",
+                    amount: usdcAmount,
+                  },
+                ];
+              }
+
+              // Make the offer
               walletConnection.makeOffer(
                 {
                   source: "agoricContract",
                   instancePath: ["ymax0"],
                   callPipe: [["makeOpenPortfolioInvitation", []]],
                 },
-                {
-                  give: {
-                    Access: { brand: poc26Brand, value: 1n },
-                  },
-                },
-                args,
+                { give },
+                offerArgs,
                 (update) => {
                   console.log("Create portfolio offer update", update.data);
                 },
