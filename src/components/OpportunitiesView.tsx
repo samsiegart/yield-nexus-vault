@@ -26,22 +26,26 @@ const OpportunitiesView: React.FC = () => {
 
     return (
       <tr className="border-b border-slate-700 hover:bg-slate-700/50">
-        <td className="py-3 pr-4 flex items-center space-x-2 align-middle">
-          {protocolIcons[strat.protocol] ? (
-            <img
-              src={protocolIcons[strat.protocol]}
-              alt="p"
-              className="w-5 h-5"
-            />
-          ) : null}
-          <span>{strat.protocol}</span>
+        <td className="py-3 pr-4">
+          <div className="flex items-center space-x-2">
+            {protocolIcons[strat.protocol] ? (
+              <img
+                src={protocolIcons[strat.protocol]}
+                alt="p"
+                className="w-5 h-5"
+              />
+            ) : null}
+            <span>{strat.protocol}</span>
+          </div>
         </td>
         <td className="py-3 pr-4">{strat.name}</td>
-        <td className="py-3 pr-4 flex items-center space-x-2 align-middle">
-          {chainIcons[strat.chain] && (
-            <img src={chainIcons[strat.chain]} alt="c" className="w-5 h-5" />
-          )}
-          <span>{strat.chain}</span>
+        <td className="py-3 pr-4">
+          <div className="flex items-center space-x-2">
+            {chainIcons[strat.chain] && (
+              <img src={chainIcons[strat.chain]} alt="c" className="w-5 h-5" />
+            )}
+            <span>{strat.chain}</span>
+          </div>
         </td>
         <td className="py-3 pr-4 font-semibold text-green-400">
           {apyLoading ? "Loading..." : formatApy(apy)}

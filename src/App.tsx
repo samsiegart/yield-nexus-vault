@@ -12,6 +12,7 @@ import NotFound from "./pages/NotFound";
 import { useAgoric } from "@agoric/react-components";
 import { setupPortfolioWatcher } from "./portfolioWatcher";
 import { FeedbackButton } from "./components/FeedbackButton";
+import { useUIStore } from "./store/ui";
 import "@agoric/react-components/dist/style.css";
 
 const queryClient = new QueryClient();
@@ -70,33 +71,37 @@ const InnerApp = () => {
   );
 };
 
-const App = () => (
-  <ThemeProvider>
-    <AgoricProvider
-      wallets={wallets.extension}
-      agoricNetworkConfigs={[
-        {
-          testChain: {
-            chainId: "agoricdev-25",
-            chainName: "agoric-devnet",
+const App = () => {
+  const { chainName } = useUIStore();
+
+  return (
+    <ThemeProvider>
+      <AgoricProvider
+        wallets={wallets.extension}
+        agoricNetworkConfigs={[
+          {
+            testChain: {
+              chainId: "agoricdev-25",
+              chainName: "agoric-devnet",
+            },
+            apis: {
+              rest: ["https://devnet.api.agoric.net"],
+              rpc: ["https://devnet.rpc.agoric.net"],
+            },
           },
-          apis: {
-            rest: ["https://devnet.api.agoric.net"],
-            rpc: ["https://devnet.rpc.agoric.net"],
+          {
+            apis: {
+              rest: ["https://main.api.agoric.net"],
+              rpc: ["https://main.rpc.agoric.net"],
+            },
           },
-        },
-        {
-          apis: {
-            rest: ["https://main.api.agoric.net"],
-            rpc: ["https://main.rpc.agoric.net"],
-          },
-        },
-      ]}
-      defaultChainName="agoric-devnet"
-    >
-      <InnerApp />
-    </AgoricProvider>
-  </ThemeProvider>
-);
+        ]}
+        defaultChainName={chainName}
+      >
+        <InnerApp />
+      </AgoricProvider>
+    </ThemeProvider>
+  );
+};
 
 export default App;
