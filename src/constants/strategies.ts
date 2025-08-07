@@ -25,6 +25,12 @@ export const BASE_STRATEGIES: BaseStrategy[] = [
     name: "USDC",
     chain: "Ethereum",
   },
+  {
+    key: "USDNVault",
+    protocol: "Noble",
+    name: "USDN Vault",
+    chain: "Noble",
+  },
 ];
 
 export const PoolPlaces = {

@@ -23,6 +23,7 @@ export const useApy = (key: StrategyKey) => {
     queryKey: ["strategyApy", key],
     queryFn: async () => {
       switch (key) {
+        case "USDNVault":
         case "USDN":
           return fetchNobleApy();
         case "Aave_Ethereum":
@@ -44,6 +45,7 @@ export const useTvl = (key: StrategyKey) => {
     queryKey: ["strategyTvl", key],
     queryFn: async () => {
       switch (key) {
+        case "USDNVault":
         case "USDN":
           return fetchNobleTvl();
         case "Aave_Ethereum":
