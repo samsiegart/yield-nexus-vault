@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +18,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Target, Trash2, Plus, ArrowRight, Info } from "lucide-react";
+import {
+  Target,
+  Trash2,
+  Plus,
+  ArrowRight,
+  Info,
+  Lock,
+  Unlock,
+  Scale,
+} from "lucide-react";
 import { useAgoric, AmountInput } from "@agoric/react-components";
 import WalletConnection from "@/components/WalletConnection";
 import { formatApy, formatUsdCompact } from "@/lib/utils";
@@ -30,6 +39,12 @@ import type { BaseStrategy, SelectedStrategy } from "@/types/portfolio";
 import type { StrategyKey } from "@/constants/strategies";
 import { stringifyValue } from "@agoric/web-components";
 import { usePurse } from "@/hooks/usePurse";
+import { Slider } from "@/components/ui/slider";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  createAllocationModel,
+  type AllocationModel,
+} from "@/lib/allocationModel";
 
 // Component for displaying APY with loading state
 const ApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
@@ -80,6 +95,7 @@ const CreatePortfolioView: React.FC = () => {
   const [initialFunding, setInitialFunding] = useState<bigint>(0n);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [selectedChain, setSelectedChain] = useState("agoric");
+  const modelRef = useRef<AllocationModel>(createAllocationModel());
 
   // Get top 3 strategies from available strategies
   // XXX: Hardcode for now before AI/Algo determines top
@@ -91,34 +107,69 @@ const CreatePortfolioView: React.FC = () => {
     0
   );
 
-  const handleAddStrategy = (strategy: BaseStrategy) => {
-    const newStrategy: SelectedStrategy = {
-      strategy,
-      allocation: selectedStrategies.length === 0 ? 100 : 0,
-    };
+  const syncAllocationsFromModel = (list: SelectedStrategy[]) => {
+    const weights = modelRef.current.getWeights();
+    return list.map((item, index) => ({
+      ...item,
+      allocation: weights[index] ?? item.allocation,
+    }));
+  };
 
-    setSelectedStrategies([...selectedStrategies, newStrategy]);
+  const handleAddStrategy = (strategy: BaseStrategy) => {
+    setSelectedStrategies((prev) => {
+      if (prev.some((s) => s.strategy.key === strategy.key)) return prev;
+      modelRef.current.addRow();
+      const next = [...prev, { strategy, allocation: 0 }];
+      return syncAllocationsFromModel(next);
+    });
   };
 
   const handleRemoveStrategy = (strategy: BaseStrategy) => {
-    setSelectedStrategies(
-      selectedStrategies.filter(
-        (selected) => selected.strategy.key !== strategy.key
-      )
-    );
+    setSelectedStrategies((prev) => {
+      const index = prev.findIndex((s) => s.strategy.key === strategy.key);
+      if (index < 0) return prev;
+      modelRef.current.deleteRow(index);
+      const next = prev.filter((_, i) => i !== index);
+      return syncAllocationsFromModel(next);
+    });
   };
 
   const handleAllocationChange = (
     strategy: BaseStrategy,
     allocation: number
   ) => {
-    setSelectedStrategies(
-      selectedStrategies.map((selected) =>
-        selected.strategy.key === strategy.key
-          ? { ...selected, allocation }
-          : selected
-      )
-    );
+    setSelectedStrategies((prev) => {
+      const index = prev.findIndex((s) => s.strategy.key === strategy.key);
+      if (index < 0) return prev;
+      try {
+        modelRef.current.setWeightAndRedistribute(index, allocation);
+      } catch (e) {
+        // ignore invalid operations (e.g., on locked rows) and keep prev
+        return prev;
+      }
+      return syncAllocationsFromModel(prev);
+    });
+  };
+
+  const handleLockToggle = (strategy: BaseStrategy, locked: boolean) => {
+    setSelectedStrategies((prev) => {
+      const index = prev.findIndex((s) => s.strategy.key === strategy.key);
+      if (index < 0) return prev;
+      try {
+        modelRef.current.lock(index, locked);
+      } catch (e) {
+        return prev;
+      }
+      // allocations may shift when unlocking; resync either way
+      return syncAllocationsFromModel(prev.map((s) => ({ ...s })));
+    });
+  };
+
+  const handleRebalance = () => {
+    setSelectedStrategies((prev) => {
+      modelRef.current.balanceUnlockedRows();
+      return syncAllocationsFromModel(prev);
+    });
   };
 
   const isStrategySelected = (strategy: BaseStrategy) => {
@@ -184,69 +235,128 @@ const CreatePortfolioView: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {selectedStrategies.map((selected) => (
-                    <div
-                      key={selected.strategy.key}
-                      className="flex items-center justify-between p-4 bg-slate-900/50 border border-slate-700 rounded-lg"
+                  <div className="flex justify-end">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="bg-slate-700 text-slate-200"
+                      onClick={handleRebalance}
                     >
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
-                          <span className="text-white font-semibold text-sm">
-                            {selected.strategy.protocol.charAt(0)}
-                          </span>
-                        </div>
-                        <div>
-                          <div className="flex items-center space-x-2">
-                            <span className="text-white font-medium">
-                              {selected.strategy.protocol}{" "}
-                              {selected.strategy.name}
-                            </span>
-                            <Badge
-                              variant="secondary"
-                              className="bg-slate-700 text-slate-300"
+                      <Scale className="w-4 h-4 mr-2" />
+                      Balance Evenly
+                    </Button>
+                  </div>
+                  {selectedStrategies.map((selected, idx) => {
+                    const locked = modelRef.current.getLocked(idx);
+                    const lockDisabled = !modelRef.current.freedom && !locked;
+                    return (
+                      <div
+                        key={selected.strategy.key}
+                        className="p-4 bg-slate-900/50 border border-slate-700 rounded-lg space-y-3"
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
+                              <span className="text-white font-semibold text-sm">
+                                {selected.strategy.protocol.charAt(0)}
+                              </span>
+                            </div>
+                            <div>
+                              <div className="flex items-center space-x-2">
+                                <span className="text-white font-medium">
+                                  {selected.strategy.protocol}{" "}
+                                  {selected.strategy.name}
+                                </span>
+                                <Badge
+                                  variant="secondary"
+                                  className="bg-slate-700 text-slate-300"
+                                >
+                                  <ApyDisplay
+                                    strategyKey={selected.strategy.key}
+                                  />
+                                </Badge>
+                              </div>
+                              <div className="text-sm text-slate-400">
+                                {selected.strategy.chain} •{" "}
+                                <TvlDisplay
+                                  strategyKey={selected.strategy.key}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center space-x-3">
+                            <div className="flex items-center space-x-2">
+                              <span className="text-sm text-slate-400">
+                                Allocation:
+                              </span>
+                              <Input
+                                type="number"
+                                value={selected.allocation}
+                                onChange={(e) =>
+                                  handleAllocationChange(
+                                    selected.strategy,
+                                    Number.isFinite(Number(e.target.value))
+                                      ? Number(e.target.value)
+                                      : 0
+                                  )
+                                }
+                                className="w-20 bg-slate-700/50 border-slate-600 text-white text-center"
+                                min={0}
+                                max={100}
+                                disabled={locked}
+                              />
+                              <span className="text-sm text-slate-400">%</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleLockToggle(selected.strategy, !locked)
+                              }
+                              disabled={lockDisabled}
+                              className={`p-1.5 rounded-md border ${
+                                locked
+                                  ? "border-green-500 text-green-400 hover:bg-green-500/10"
+                                  : "border-slate-600 text-slate-300 hover:bg-slate-700/50"
+                              } disabled:opacity-50 disabled:cursor-not-allowed`}
+                              aria-label={locked ? "Unlock" : "Lock"}
+                              title={locked ? "Unlock" : "Lock"}
                             >
-                              <ApyDisplay strategyKey={selected.strategy.key} />
-                            </Badge>
-                          </div>
-                          <div className="text-sm text-slate-400">
-                            {selected.strategy.chain} •{" "}
-                            <TvlDisplay strategyKey={selected.strategy.key} />
+                              {locked ? (
+                                <Lock className="w-4 h-4" />
+                              ) : (
+                                <Unlock className="w-4 h-4" />
+                              )}
+                            </button>
+                            <Button
+                              onClick={() =>
+                                handleRemoveStrategy(selected.strategy)
+                              }
+                              variant="ghost"
+                              size="sm"
+                              className="text-slate-400 hover:text-red-400"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
                           </div>
                         </div>
-                      </div>
-                      <div className="flex items-center space-x-3">
-                        <div className="flex items-center space-x-2">
-                          <span className="text-sm text-slate-400">
-                            Allocation:
-                          </span>
-                          <Input
-                            type="number"
-                            value={selected.allocation}
-                            onChange={(e) =>
+                        <div className="px-1">
+                          <Slider
+                            value={[selected.allocation]}
+                            onValueChange={(val) =>
                               handleAllocationChange(
                                 selected.strategy,
-                                Number(e.target.value)
+                                val[0] ?? 0
                               )
                             }
-                            className="w-20 bg-slate-700/50 border-slate-600 text-white text-center"
-                            min="0"
-                            max="100"
+                            min={0}
+                            max={100}
+                            step={1}
+                            disabled={locked}
                           />
-                          <span className="text-sm text-slate-400">%</span>
                         </div>
-                        <Button
-                          onClick={() =>
-                            handleRemoveStrategy(selected.strategy)
-                          }
-                          variant="ghost"
-                          size="sm"
-                          className="text-slate-400 hover:text-red-400"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
 
