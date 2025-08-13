@@ -3,9 +3,9 @@ import { useAgoric } from "@agoric/react-components";
 export const useUSDCBalance = () => {
   const { purses } = useAgoric();
 
-  if (!purses) return 0;
+  if (!purses) return 0n;
   const usdcPurse = purses.find(
     (p) => p.brandPetname?.toLowerCase() === "usdc"
   );
-  return usdcPurse ? Number(usdcPurse.currentAmount.value) / 1_000_000 : 0;
+  return usdcPurse ? (usdcPurse.currentAmount.value as bigint) : 0n;
 };

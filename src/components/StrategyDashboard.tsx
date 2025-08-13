@@ -33,10 +33,13 @@ import type { StrategyKey } from "@/constants/strategies";
 import { protocolIcons, chainIcons } from "@/constants/icons";
 import { depositSourceChains } from "@/constants/chains";
 import { useUSDCBalance } from "@/hooks/useUSDCBalance";
+import { usePortfolioBalance } from "@/hooks/usePortfolioBalance";
 import {
   usePortfolioPositions,
   type UnifiedPosition,
 } from "@/hooks/usePortfolioPositions";
+import { stringifyValue } from "@agoric/web-components";
+import { usePurse } from "@/hooks/usePurse";
 
 interface StrategyDashboardProps {
   onNavigateToOpportunities: () => void;
@@ -46,8 +49,8 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
   onNavigateToOpportunities,
 }) => {
   const { toast } = useToast();
-  const { walletConnection, purses } = useAgoric();
-  const { positions, data } = usePortfolioStore();
+  const { walletConnection } = useAgoric();
+  const { data } = usePortfolioStore();
   const unifiedPositions = usePortfolioPositions();
 
   // TODO: calculate gains
@@ -58,6 +61,8 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const usdcBalance = useUSDCBalance();
+  const portfolioBalance = usePortfolioBalance();
+  const usdcPurse = usePurse("usdc");
 
   // enter opportunity modal
   const [enterOpen, setEnterOpen] = useState(false);
@@ -167,16 +172,6 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
   );
 
   const [selectedChain, setSelectedChain] = useState("agoric");
-
-  const getUSDCBalance = () => {
-    if (!purses) return null;
-    const usdcPurse = purses.find(
-      (p) => p.brandPetname?.toLowerCase() === "usdc"
-    );
-    return usdcPurse || null;
-  };
-
-  const usdcPurse = getUSDCBalance();
 
   //----------------------------------------------
   // Optimization suggestions (simple static logic for demo)
@@ -302,7 +297,7 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
                     !walletConnection ? "blur-sm" : ""
                   }`}
                 >
-                  ${usdcBalance.toLocaleString()}
+                  ${stringifyValue(portfolioBalance, "nat", 6, 2)}
                 </div>
                 <div
                   className={`text-green-400 ${
@@ -373,10 +368,12 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
                           {selectedChain === "agoric" && usdcPurse && (
                             <p className="text-xs text-slate-400 mt-1">
                               Available:{" "}
-                              {(
-                                Number(usdcPurse.currentAmount.value) /
-                                1_000_000
-                              ).toLocaleString()}{" "}
+                              {stringifyValue(
+                                usdcPurse.currentAmount.value,
+                                "nat",
+                                6,
+                                2
+                              )}{" "}
                               USDC
                             </p>
                           )}
