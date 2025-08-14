@@ -274,7 +274,7 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
           </Badge>
         </td>
         <td className="py-3 pr-4 font-semibold text-white">
-          ${position.netTransfers.toLocaleString()}
+          ${stringifyValue(position.balance, "nat", 6, 2)}
         </td>
       </tr>
     );
@@ -402,8 +402,8 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
                             {Object.values(unifiedPositions).map((position) => (
                               <li key={position.key}>
                                 • {position.strategy.protocol}: $
-                                {position.netTransfers.toLocaleString()} |
-                                Target {position.targetAllocation.toFixed(0)}%
+                                {stringifyValue(position.balance, "nat", 6, 2)}{" "}
+                                | Target {position.targetAllocation.toFixed(0)}%
                               </li>
                             ))}
                           </ul>
@@ -545,7 +545,10 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
             );
             const defaultAmt = sourcePos
               ? Number(
-                  ((sugg.percent / 100) * sourcePos.netTransfers).toFixed(2)
+                  (
+                    ((sugg.percent / 100) * Number(sourcePos.balance)) /
+                    1_000_000
+                  ).toFixed(2)
                 )
               : 0;
             return (

@@ -10,6 +10,11 @@ export interface PositionData {
   netTransfers: Amount<"nat">;
   totalIn: Amount<"nat">;
   totalOut: Amount<"nat">;
+  balance?: {
+    supplyBalance: bigint;
+    borrowAmount: bigint;
+    netBalance: bigint;
+  };
 }
 
 export interface Position {
