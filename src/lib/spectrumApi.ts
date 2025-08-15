@@ -25,6 +25,17 @@ export interface NobleBalanceResponse {
   };
 }
 
+export interface NobleVaultPositionsResponse {
+  positions: Array<{
+    address: string;
+    vault: string;
+    principal: string;
+    index: string;
+    amount: string;
+    time: string;
+  }>;
+}
+
 export interface SpectrumBalance {
   supplyBalance: bigint;
   borrowAmount: bigint;
@@ -85,6 +96,56 @@ async function fetchNobleBalance(
 }
 
 /**
+ * Fetch Noble vault balance from the Noble API
+ */
+async function fetchNobleVaultBalance(
+  accountId: string,
+  protocol: string
+): Promise<bigint> {
+  try {
+    const parsed = parseAccountId(accountId);
+
+    if (!parsed.isNoble || !parsed.nobleEnvironment) {
+      return 0n;
+    }
+
+    const baseUrl =
+      parsed.nobleEnvironment === "testnet"
+        ? NOBLE_TESTNET_API
+        : NOBLE_MAINNET_API;
+
+    const url = `${baseUrl}/noble/dollar/vaults/v1/positions/${parsed.address}`;
+
+    console.debug(`[NobleAPI] Fetching vault balance from: ${url}`);
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(
+        `Noble vault API error: ${response.status} ${response.statusText}`
+      );
+    }
+
+    const data: NobleVaultPositionsResponse = await response.json();
+    console.debug(`[NobleAPI] Received vault positions data:`, data);
+
+    // Sum up all vault amounts
+    const totalVaultAmount =
+      data.positions?.reduce((sum, position) => {
+        return sum + BigInt(position.amount);
+      }, 0n) || 0n;
+
+    return totalVaultAmount;
+  } catch (error) {
+    console.error(
+      `[NobleAPI] Error fetching vault balance for ${protocol} position:`,
+      error
+    );
+    return 0n;
+  }
+}
+
+/**
  * Fetch the current balance for a position from Spectrum API or Noble API
  */
 export async function fetchPositionBalance(
@@ -96,7 +157,22 @@ export async function fetchPositionBalance(
 
     // Handle Noble addresses
     if (parsed.isNoble) {
-      return await fetchNobleBalance(accountId, protocol);
+      const regularBalance = await fetchNobleBalance(accountId, protocol);
+      const vaultBalance = await fetchNobleVaultBalance(accountId, protocol);
+
+      if (!regularBalance) {
+        return null;
+      }
+
+      // Add vault balance to the regular balance
+      const totalSupplyBalance = regularBalance.supplyBalance + vaultBalance;
+      const totalNetBalance = regularBalance.netBalance + vaultBalance;
+
+      return {
+        supplyBalance: totalSupplyBalance,
+        borrowAmount: 0n,
+        netBalance: totalNetBalance,
+      };
     }
 
     // Handle Spectrum API addresses
