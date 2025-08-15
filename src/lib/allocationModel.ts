@@ -207,7 +207,7 @@ export const createAllocationModel = (
       const order = count(weights.length).filter((j) => unlockedRows.has(j));
       const unlockedSum = sum(order.map((i) => weights[i]));
       const mean = Math.floor(unlockedSum / countUnlocked);
-      let remnant = unlockedSum - mean * countUnlocked;
+      const remnant = unlockedSum - mean * countUnlocked;
       for (const i of order) {
         weights[i] = mean;
       }

@@ -7,7 +7,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -20,6 +19,8 @@ import { ArrowRight } from "lucide-react";
 import { usePortfolioStore } from "@/store";
 import { BaseStrategy } from "@/types/portfolio";
 import { useUSDCBalance } from "@/hooks/useUSDCBalance";
+import { stringifyValue } from "@agoric/web-components";
+import { AmountInput, useAgoric } from "@agoric/react-components";
 
 interface EnterStrategyModalProps {
   strategy: BaseStrategy | null;
@@ -36,11 +37,12 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
   defaultSourceId,
   defaultAmount,
 }) => {
-  const { positions } = usePortfolioStore();
+  const { positions, data } = usePortfolioStore();
+  const { walletConnection } = useAgoric();
   const [selectedPositionId, setSelectedPositionId] = useState<string | null>(
     null
   );
-  const [amount, setAmount] = useState<string>("");
+  const [amount, setAmount] = useState<bigint>(0n);
 
   const usdcBalance = useUSDCBalance();
 
@@ -53,7 +55,7 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
     }
 
     if (defaultAmount !== undefined) {
-      setAmount(defaultAmount.toString());
+      setAmount(BigInt(defaultAmount * 1_000_000)); // Convert to micro units
     }
   }, [positions, open, defaultSourceId, defaultAmount]);
 
@@ -63,19 +65,129 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
   const isWallet = selectedPositionId === "wallet";
   const available = isWallet
     ? usdcBalance
-    : selectedPosition?.data?.netTransfers ?? 0;
+    : selectedPosition?.data?.netTransfers.value ?? 0n;
 
   const handleConfirm = () => {
     console.log(
       "Reallocating",
-      amount,
+      stringifyValue(amount, "nat", 6, 2),
       "from",
       selectedPosition?.key,
       "to",
       strategy?.key
     );
+
+    if (!walletConnection) {
+      console.error("Wallet not connected");
+      return;
+    }
+
+    if (!data?.portfolioOfferId) {
+      console.error("Portfolio not found");
+      return;
+    }
+
+    if (!strategy) {
+      console.error("Strategy not found");
+      return;
+    }
+
+    // Get current target allocations
+    const currentTargetAllocations = data.targetAllocations || {};
+    console.log("currentTargetAllocations", currentTargetAllocations);
+
+    // Calculate total portfolio value in micro units
+    const totalPortfolioValue = Object.values(positions).reduce((sum, pos) => {
+      if (pos.data?.netTransfers?.value) {
+        return sum + (pos.data.netTransfers.value as bigint);
+      }
+      return sum;
+    }, 0n);
+
+    // Calculate new target allocations
+    const newTargetAllocations: Record<string, bigint> = {};
+
+    // Copy existing allocations and ensure all current positions are included
+    Object.entries(currentTargetAllocations).forEach(([key, allocation]) => {
+      newTargetAllocations[key] = BigInt(allocation);
+    });
+
+    // Ensure all current positions are in the target allocations
+    Object.values(positions).forEach((position) => {
+      if (position.data && !(position.key in newTargetAllocations)) {
+        // Calculate current allocation as percentage of total portfolio
+        const positionValue = position.data.netTransfers.value as bigint;
+        const currentAllocation =
+          totalPortfolioValue > 0n
+            ? Number((positionValue * 10000n) / totalPortfolioValue)
+            : 0;
+        newTargetAllocations[position.key] = BigInt(
+          Math.floor(currentAllocation)
+        );
+      }
+    });
+
+    // Calculate the percentage to move (amount / total portfolio value)
+    const percentageToMove =
+      totalPortfolioValue > 0n
+        ? Number((amount * 100n) / totalPortfolioValue) // Convert to percentage (0-100)
+        : 0;
+
+    // Calculate total current allocation value
+    const totalCurrentAllocation = Object.values(newTargetAllocations).reduce(
+      (sum, allocation) => sum + allocation,
+      0n
+    );
+
+    // Reduce the source allocation proportionally
+    if (selectedPosition && selectedPosition.key !== "wallet") {
+      const currentSourceAllocation =
+        newTargetAllocations[selectedPosition.key] || 0n;
+      const sourceReduction = BigInt(
+        Math.floor((percentageToMove * Number(totalCurrentAllocation)) / 100)
+      );
+      newTargetAllocations[selectedPosition.key] =
+        currentSourceAllocation > sourceReduction
+          ? currentSourceAllocation - sourceReduction
+          : 0n;
+    }
+
+    // Add or increase the target strategy allocation by the same amount
+    const currentTargetAllocation = newTargetAllocations[strategy.key] || 0n;
+    const targetIncrease = BigInt(
+      Math.floor((percentageToMove * Number(totalCurrentAllocation)) / 100)
+    );
+    newTargetAllocations[strategy.key] =
+      currentTargetAllocation + targetIncrease;
+
+    // Prepare the offer args
+    const offerArgs = {
+      targetAllocation: newTargetAllocations,
+    };
+
+    console.log(offerArgs);
+
+    // Make the offer using continuing offer pattern
+    walletConnection.makeOffer(
+      {
+        source: "continuing",
+        invitationMakerName: "Rebalance",
+        previousOffer: data.portfolioOfferId,
+      },
+      { give: {} }, // Empty give since we're just reallocating
+      offerArgs,
+      (update) => {
+        console.log("Reallocation offer update", update);
+        if (update.status === "accepted") {
+          console.log("Reallocation successful");
+        } else if (update.status === "error" || update.status === "rejected") {
+          console.error("Reallocation failed:", update);
+        }
+      }
+    );
+
     onOpenChange(false);
-    setAmount("");
+    setAmount(0n);
   };
 
   return (
@@ -90,7 +202,7 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
           </DialogDescription>
         </DialogHeader>
 
-        {Object.keys(positions).length === 0 && usdcBalance === 0 ? (
+        {Object.keys(positions).length === 0 && usdcBalance === 0n ? (
           <p className="text-slate-300 text-sm">
             No funding sources available.
           </p>
@@ -113,7 +225,7 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
                   >
                     <span className="mr-2">Agoric Wallet</span>
                     <span className="text-sm text-slate-400">
-                      Balance: {usdcBalance.toLocaleString()} USDC
+                      Balance: {stringifyValue(usdcBalance, "nat", 6, 2)} USDC
                     </span>
                   </SelectItem>
                   <div className="h-px bg-slate-700 my-1" />
@@ -126,8 +238,14 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
                     >
                       <span className="mr-2">{pos.data?.protocol}</span>
                       <span className="text-sm text-slate-400">
-                        Balance: $
-                        {Number(pos.data?.netTransfers).toLocaleString()}
+                        Balance:{" "}
+                        {stringifyValue(
+                          pos.data?.netTransfers.value ?? 0n,
+                          "nat",
+                          6,
+                          2
+                        )}{" "}
+                        USDC
                       </span>
                     </SelectItem>
                   ))}
@@ -138,21 +256,19 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
               <Label htmlFor="enter-amount" className="text-white">
                 Amount (USDC)
               </Label>
-              <Input
-                id="enter-amount"
-                type="number"
+              <AmountInput
+                decimalPlaces={6}
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-blue-500"
-                placeholder="0"
+                onChange={(value: bigint) => setAmount(value)}
+                className="w-full bg-slate-700/50 border border-slate-600 text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-md px-3 py-2 text-sm transition-colors"
               />
               <p className="text-xs text-slate-400 mt-1">
-                Available: ${available.toLocaleString()} USDC
+                Available: {stringifyValue(available, "nat", 6, 2)} USDC
               </p>
             </div>
             <Button
               onClick={handleConfirm}
-              disabled={!amount || Number(amount) <= 0 || available === 0}
+              disabled={amount === 0n || available === 0n}
               className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0"
             >
               Confirm Entry

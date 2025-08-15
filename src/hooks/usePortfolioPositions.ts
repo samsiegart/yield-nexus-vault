@@ -9,7 +9,7 @@ export interface UnifiedPosition {
   strategy: BaseStrategy;
   targetAllocation: number;
   actualAllocation: number;
-  netTransfers: number;
+  balance: bigint;
   hasPosition: boolean;
   loading: boolean;
   error?: Error;
@@ -34,29 +34,39 @@ export const usePortfolioPositions = (): UnifiedPosition[] => {
           return null;
         }
 
-        // Calculate actual allocation and net transfers
+        // Calculate actual allocation and position value
         let actualAllocation = 0;
-        let netTransfers = 0;
+        let balance = 0n;
         let hasPosition = false;
 
         if (position?.data) {
           hasPosition = true;
-          netTransfers = Number(position.data.netTransfers.value) / 1_000_000; // Convert from micro units
+
+          // Use Spectrum balance if available, otherwise fall back to netTransfers
+          if (position.data.balance) {
+            balance = position.data.balance.netBalance;
+          } else {
+            balance = position.data.netTransfers.value as bigint;
+          }
 
           // Calculate actual allocation as percentage of total portfolio
           const totalPortfolioValue = Object.values(positions).reduce(
             (sum, pos) => {
               if (pos.data) {
-                return sum + Number(pos.data.netTransfers.value) / 1_000_000;
+                if (pos.data.balance) {
+                  return sum + pos.data.balance.netBalance;
+                } else {
+                  return sum + (pos.data.netTransfers.value as bigint);
+                }
               }
               return sum;
             },
-            0
+            0n
           );
 
           actualAllocation =
-            totalPortfolioValue > 0
-              ? (netTransfers / totalPortfolioValue) * 100
+            totalPortfolioValue > 0n
+              ? Number((balance * 100n) / totalPortfolioValue)
               : 0;
         }
 
@@ -65,7 +75,7 @@ export const usePortfolioPositions = (): UnifiedPosition[] => {
           strategy,
           targetAllocation,
           actualAllocation,
-          netTransfers,
+          balance,
           hasPosition,
           loading: position?.loading || false,
           error: position?.error,

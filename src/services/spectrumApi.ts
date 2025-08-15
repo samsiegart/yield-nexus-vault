@@ -38,6 +38,9 @@ export async function fetchApr(chain: Chain, pool: Pool): Promise<number> {
     }
 
     const data: AprResponse = await response.json();
+    if (data.apr === null) {
+      throw new Error(`Got null APR data in response`);
+    }
     return data.apr;
   } catch (error) {
     console.error(`Error fetching APR for ${pool} on ${chain}:`, error);

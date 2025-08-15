@@ -5,6 +5,8 @@ import {
   PortfolioData,
   usePortfolioStore,
 } from "./store";
+import { fetchPositionBalance } from "./lib/spectrumApi";
+import { canQuerySpectrumBalance } from "./lib/chainMapping";
 
 /**
  * Set up watchers to track the user's on-chain portfolio positions.
@@ -35,6 +37,56 @@ export function setupPortfolioWatcher(
 
   // Access zustand store outside React.
   const { setData, setPositionData } = usePortfolioStore.getState();
+
+  // Function to fetch and update balance for a position
+  async function updatePositionBalance(
+    positionKey: string,
+    positionData: PositionData
+  ) {
+    if (
+      !canQuerySpectrumBalance(positionData.accountId, positionData.protocol)
+    ) {
+      console.debug(
+        `[PortfolioWatcher] Cannot query Spectrum API for ${positionData.protocol} position`
+      );
+      return;
+    }
+
+    try {
+      const balance = await fetchPositionBalance(
+        positionData.accountId,
+        positionData.protocol
+      );
+      if (balance) {
+        // Update position with balance data
+        setPositionData(positionKey, {
+          data: {
+            ...positionData,
+            balance,
+          },
+        });
+        console.debug(
+          `[PortfolioWatcher] Updated balance for ${positionKey}:`,
+          balance
+        );
+      }
+    } catch (error) {
+      console.error(
+        `[PortfolioWatcher] Error fetching balance for ${positionKey}:`,
+        error
+      );
+    }
+  }
+
+  // Function to refresh all active position balances
+  async function refreshAllBalances() {
+    console.debug("[PortfolioWatcher] Manually refreshing all balances");
+    const promises = Array.from(activePositions.entries()).map(
+      ([positionKey, positionData]) =>
+        updatePositionBalance(positionKey, positionData)
+    );
+    await Promise.allSettled(promises);
+  }
 
   // ------------------------------------------------------------
   // Step 1: Locate the portfolio vstorage path from walletConnection
@@ -150,6 +202,19 @@ export function setupPortfolioWatcher(
   // Keep inner watchers so we can clean them up.
   const innerStops: Array<() => void> = [];
 
+  // Keep track of active positions for balance refresh
+  const activePositions = new Map<string, PositionData>();
+
+  // Set up periodic balance refresh (every 30 seconds)
+  const balanceRefreshInterval = setInterval(() => {
+    console.debug(
+      "[PortfolioWatcher] Refreshing balances for",
+      activePositions.size,
+      "positions"
+    );
+    refreshAllBalances();
+  }, 30000);
+
   const positionsRoot = `${portfolioPath}.positions`;
   console.debug("[PortfolioWatcher] Watching positions root:", positionsRoot);
   let lastTokenPathSet = new Set<string>();
@@ -181,6 +246,17 @@ export function setupPortfolioWatcher(
     ) {
       return;
     }
+
+    // Remove positions that are no longer active
+    const removedPaths = [...lastTokenPathSet].filter((p) => !newSet.has(p));
+    removedPaths.forEach((path) => {
+      const positionKey = path.split(".").pop() || path;
+      activePositions.delete(positionKey);
+      console.debug(
+        `[PortfolioWatcher] Removed position ${positionKey} from tracking`
+      );
+    });
+
     lastTokenPathSet = newSet;
 
     // Subscribe to individual position nodes
@@ -235,6 +311,12 @@ export function setupPortfolioWatcher(
                 error: undefined,
                 data: positionData,
               });
+
+              // Track this position for balance refresh
+              activePositions.set(positionKey, positionData);
+
+              // Fetch and update balance from Spectrum API
+              updatePositionBalance(positionKey, positionData);
             } else {
               // No data available
               setPositionData(positionKey, {
@@ -266,5 +348,6 @@ export function setupPortfolioWatcher(
     childWatcherStop();
     rootWatcherStop();
     innerStops.forEach((stop) => stop());
+    clearInterval(balanceRefreshInterval);
   };
 }
