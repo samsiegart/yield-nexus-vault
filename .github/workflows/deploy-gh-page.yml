@@ -1,6 +1,8 @@
 name: Deploy ymax-poc-ui to GitHub Pages
 
 on:
+  push:
+    branches: [ mz/gh-pages-deployment ]  
   workflow_dispatch:
 
 permissions:
