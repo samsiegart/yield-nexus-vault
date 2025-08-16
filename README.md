@@ -50,3 +50,18 @@ This project is built with:
 - React
 - shadcn-ui
 - Tailwind CSS
+
+
+## Deployment:
+
+There is CD pipeline which automatically deploys "main" to github pages on push.
+
+**⚠️ Manual deployment Incase CD not working:**
+
+Follow these steps:
+
+```sh
+yarn install && yarn build && yarn deploy
+```
+^ This will build & publish your local changes to github pages. Make sure you deploy code from `main` branch
+
