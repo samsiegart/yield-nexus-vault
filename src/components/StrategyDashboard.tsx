@@ -3,6 +3,14 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -19,17 +27,17 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { TrendingUp, ArrowRight, Plus, Star, Wallet } from "lucide-react";
+import { ArrowRight, Wallet } from "lucide-react";
+import StrategyCard from "@/components/StrategyCard";
 import { useAgoric } from "@agoric/react-components";
 import WalletConnection from "@/components/WalletConnection";
-import { usePortfolioStore, Position } from "@/store";
+import { usePortfolioStore } from "@/store";
 import EnterStrategyModal from "@/components/EnterStrategyModal";
 import { BASE_STRATEGIES } from "@/constants/strategies";
 import { useApy } from "@/hooks/useStrategyMetrics";
 import { formatApy } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import type { BaseStrategy } from "@/types/portfolio";
-import type { StrategyKey } from "@/constants/strategies";
 import { protocolIcons, chainIcons } from "@/constants/icons";
 import { depositSourceChains } from "@/constants/chains";
 import { useUSDCBalance } from "@/hooks/useUSDCBalance";
@@ -40,18 +48,20 @@ import {
 } from "@/hooks/usePortfolioPositions";
 import { stringifyValue } from "@agoric/web-components";
 import { usePurse } from "@/hooks/usePurse";
+import Divider from "./ui/divider";
+import Icon from "./ui/icon";
+import { useOptimizationSuggestions } from "@/hooks/useOptimizationSuggestions";
+import YieldChart from "./YieldChart";
+import { useNavigate } from "react-router-dom";
 
-interface StrategyDashboardProps {
-  onNavigateToOpportunities: () => void;
-}
-
-const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
-  onNavigateToOpportunities,
-}) => {
+const StrategyDashboard: React.FC = () => {
+  const navigate = useNavigate();
   const { toast } = useToast();
   const { walletConnection } = useAgoric();
   const { data } = usePortfolioStore();
   const unifiedPositions = usePortfolioPositions();
+  const { optimizationSuggestions, shouldRebalance, rebalanceGains } =
+    useOptimizationSuggestions();
 
   // TODO: calculate gains
   const gainsValue = 0;
@@ -173,43 +183,6 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
 
   const [selectedChain, setSelectedChain] = useState("agoric");
 
-  //----------------------------------------------
-  // Optimization suggestions (simple static logic for demo)
-  //----------------------------------------------
-  type Suggestion = {
-    id: string;
-    title: string;
-    subtitle: string;
-    gain: number;
-    sourceKey: StrategyKey;
-    targetKey: StrategyKey;
-    percent: number;
-  };
-
-  const suggestions: Suggestion[] = unifiedPositions.some((p) => p.hasPosition)
-    ? [
-        {
-          id: "s1",
-          title: "Shift 15% from Compound to Aave",
-          subtitle:
-            "Aave currently offers higher APY than your Compound position",
-          gain: 1234,
-          sourceKey: "Compound_Ethereum" as StrategyKey,
-          targetKey: "Aave_Ethereum" as StrategyKey,
-          percent: 15,
-        },
-      ].filter((s) =>
-        unifiedPositions.find((p) => p.key === s.sourceKey && p.hasPosition)
-      )
-    : [];
-
-  const [optOpen, setOptOpen] = useState(false);
-  const [optSelected, setOptSelected] = useState<{
-    suggestion: Suggestion;
-    targetStrat: BaseStrategy;
-    defaultAmt: number;
-  } | null>(null);
-
   // Helper function to determine badge color based on target vs actual percentage
   const getPercentageBadgeColor = (actual: number, target: number) => {
     return actual === target
@@ -226,12 +199,8 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
     const apyDisplay = isLoading || apy === undefined ? "—" : formatApy(apy);
 
     return (
-      <tr
-        key={position.key}
-        className="border-b border-slate-700 hover:bg-slate-700/50 cursor-pointer"
-        onClick={onClick}
-      >
-        <td className="py-3 pr-4">
+      <TableRow onClick={onClick}>
+        <TableCell>
           <div className="flex items-center space-x-2">
             {protocolIcons[position.strategy.protocol] ? (
               <img
@@ -244,9 +213,9 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
             )}
             <span>{position.strategy.protocol}</span>
           </div>
-        </td>
-        <td className="py-3 pr-4">{position.strategy.name}</td>
-        <td className="py-3 pr-4">
+        </TableCell>
+        <TableCell>{position.strategy.name}</TableCell>
+        <TableCell>
           <div className="flex items-center space-x-2">
             {chainIcons[position.strategy.chain] && (
               <img
@@ -257,12 +226,12 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
             )}
             <span>{position.strategy.chain}</span>
           </div>
-        </td>
-        <td className="py-3 pr-4 font-semibold text-green-400">{apyDisplay}</td>
-        <td className="py-3 pr-4 font-semibold text-white">
+        </TableCell>
+        <TableCell className="font-semibold">{apyDisplay}</TableCell>
+        <TableCell className="font-semibold">
           {position.targetAllocation.toFixed(0)}%
-        </td>
-        <td className="py-3 pr-4">
+        </TableCell>
+        <TableCell>
           <Badge
             variant="secondary"
             className={`${getPercentageBadgeColor(
@@ -272,373 +241,404 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
           >
             {position.actualAllocation.toFixed(2)}%
           </Badge>
-        </td>
-        <td className="py-3 pr-4 font-semibold text-white">
+        </TableCell>
+        <TableCell className="font-semibold">
           ${stringifyValue(position.balance, "nat", 6, 2)}
-        </td>
-      </tr>
+        </TableCell>
+      </TableRow>
     );
   };
 
   return (
     <div className="space-y-8">
-      {/* Portfolio Balance Section */}
-      <div>
-        <h2 className="text-2xl font-bold text-white mb-6">
-          Portfolio Overview
-        </h2>
-
-        <Card className="bg-slate-800/60 border-slate-700">
-          <CardHeader>
-            <div className="flex items-center justify-between">
+      <div className="flex flex-col lg:flex-row gap-1">
+        {/* Portfolio Balance Section */}
+        <Card className="max-h-fit">
+          <div>
+            <p className="uppercase text-xs text-label font-label mb-2">
+              Total Portfolio Value
+            </p>
+            <h3 className="font-heading text-white text-5xl my-4">
+              ${stringifyValue(portfolioBalance, "nat", 6, 2)}
+            </h3>
+            <div className="flex flex-row gap-12 my-4">
               <div>
-                <div
-                  className={`text-3xl font-bold text-white ${
-                    !walletConnection ? "blur-sm" : ""
-                  }`}
-                >
-                  ${stringifyValue(portfolioBalance, "nat", 6, 2)}
-                </div>
-                <div
-                  className={`text-green-400 ${
-                    !walletConnection ? "blur-sm" : ""
-                  }`}
-                >
-                  {gainsValue >= 0 ? "+" : "-"}$
-                  {Math.abs(gainsValue).toLocaleString()} gains
+                <p className="text-xs text-label font-label uppercase mb-1">
+                  Total Yield
+                </p>
+                <div className="text-green-gains">
+                  {gainsValue >= 0 ? "+" : "-"}
+                  {new Intl.NumberFormat(undefined, {
+                    style: "currency",
+                    currency: "USD",
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0,
+                  }).format(Math.abs(gainsValue))}
                 </div>
               </div>
-              {walletConnection && (
-                <div className="flex space-x-2">
-                  <Dialog
-                    open={showDepositDialog}
-                    onOpenChange={setShowDepositDialog}
-                  >
-                    <DialogTrigger asChild>
-                      <Button className="bg-blue-600 hover:bg-blue-700 text-white border-0">
-                        <Plus className="w-4 h-4 mr-2" />
-                        Deposit more
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="bg-slate-900 border-slate-700">
-                      <DialogHeader>
-                        <DialogTitle className="text-white">
-                          Quick Deposit
-                        </DialogTitle>
-                        <DialogDescription className="text-slate-400">
-                          Deposit USDC that will be allocated proportionally to
-                          your current distribution
-                        </DialogDescription>
-                      </DialogHeader>
-                      <div className="space-y-4">
-                        {/* Deposit Source */}
-                        <div>
-                          <Label className="text-white mb-1 block">
-                            Source Chain
-                          </Label>
-                          <Select
-                            value={selectedChain}
-                            onValueChange={setSelectedChain}
-                          >
-                            <SelectTrigger className="bg-slate-700/50 border-slate-600 text-white">
-                              <SelectValue placeholder="Select" />
-                            </SelectTrigger>
-                            <SelectContent className="bg-slate-800 border-slate-600 text-white">
-                              {depositSourceChains.map((chain) => (
-                                <SelectItem
-                                  key={chain.id}
-                                  value={chain.id}
-                                  disabled={!chain.available}
-                                  className={
-                                    chain.available
-                                      ? ""
-                                      : "opacity-50 cursor-not-allowed"
-                                  }
-                                >
-                                  {chain.name}
-                                  {!chain.available && (
-                                    <span className="text-xs ml-2 text-slate-400">
-                                      Coming soon
-                                    </span>
-                                  )}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          {selectedChain === "agoric" && usdcPurse && (
-                            <p className="text-xs text-slate-400 mt-1">
-                              Available:{" "}
-                              {stringifyValue(
-                                usdcPurse.currentAmount.value,
-                                "nat",
-                                6,
-                                2
-                              )}{" "}
-                              USDC
-                            </p>
-                          )}
-                        </div>
-                        <div>
-                          <Label
-                            htmlFor="deposit-amount"
-                            className="text-white"
-                          >
-                            Amount (USDC)
-                          </Label>
-                          <Input
-                            id="deposit-amount"
-                            type="number"
-                            value={depositAmount}
-                            onChange={(e) => setDepositAmount(e.target.value)}
-                            className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-blue-500"
-                            placeholder="0"
-                          />
-                        </div>
-
-                        {/* Current allocation list */}
-                        <div className="text-sm text-slate-300 bg-slate-800/50 p-3 rounded-lg">
-                          <p className="mb-2">Current allocation:</p>
-                          <ul className="space-y-1">
-                            {Object.values(unifiedPositions).map((position) => (
-                              <li key={position.key}>
-                                • {position.strategy.protocol}: $
-                                {stringifyValue(position.balance, "nat", 6, 2)}{" "}
-                                | Target {position.targetAllocation.toFixed(0)}%
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                        <Button
-                          onClick={handleQuickDeposit}
-                          disabled={
-                            !depositAmount || Number(depositAmount) <= 0
-                          }
-                          className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0"
-                        >
-                          Confirm Deposit
-                          <ArrowRight className="w-4 h-4 ml-2" />
-                        </Button>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
-
-                  {/* Withdraw Button */}
-                  <Dialog
-                    open={showWithdrawDialog}
-                    onOpenChange={setShowWithdrawDialog}
-                  >
-                    <DialogTrigger asChild>
-                      <Button className="bg-red-600 hover:bg-red-700 text-white border-0">
-                        Withdraw
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="bg-slate-900 border-slate-700">
-                      <DialogHeader>
-                        <DialogTitle className="text-white">
-                          Quick Withdraw
-                        </DialogTitle>
-                        <DialogDescription className="text-slate-400">
-                          Withdraw USDC proportionally from your current
-                          distribution
-                        </DialogDescription>
-                      </DialogHeader>
-                      <div className="space-y-4">
-                        <div>
-                          <Label
-                            htmlFor="withdraw-amount"
-                            className="text-white"
-                          >
-                            Amount (USDC)
-                          </Label>
-                          <Input
-                            id="withdraw-amount"
-                            type="number"
-                            value={withdrawAmount}
-                            onChange={(e) => setWithdrawAmount(e.target.value)}
-                            className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-blue-500"
-                            placeholder="0"
-                          />
-                        </div>
-
-                        {/* Current allocation list */}
-                        <div className="text-sm text-slate-300 bg-slate-800/50 p-3 rounded-lg">
-                          <p className="mb-2">Current allocation:</p>
-                          <ul className="space-y-1">
-                            {unifiedPositions.map((position) => (
-                              <li key={position.key}>
-                                • {position.strategy.protocol}:{" "}
-                                {position.targetAllocation.toFixed(0)}%
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        <p className="text-xs text-slate-400">
-                          Total available to withdraw: $
-                          {usdcBalance.toLocaleString()} USDC
+              <div>
+                <p className="uppercase text-xs text-label font-label mb-1">
+                  Weekly Return
+                </p>
+                <div className="text-white">
+                  {gainsValue >= 0 ? "+" : "-"}0%
+                </div>
+              </div>
+            </div>
+          </div>
+          <Divider className="my-6" />
+          {walletConnection && (
+            <div className="flex justify-start items-center gap-2">
+              <Dialog
+                open={showDepositDialog}
+                onOpenChange={setShowDepositDialog}
+              >
+                <DialogTrigger asChild>
+                  <Button>
+                    Deposit
+                    <Icon name="arrow-down-line" size={16} />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Quick Deposit</DialogTitle>
+                    <DialogDescription>
+                      Deposit USDC that will be allocated proportionally to your
+                      current distribution
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    {/* Deposit Source */}
+                    <div>
+                      <Label className="text-white mb-1 block">
+                        Source Chain
+                      </Label>
+                      <Select
+                        value={selectedChain}
+                        onValueChange={setSelectedChain}
+                      >
+                        <SelectTrigger className="bg-slate-700/50 border-slate-600 text-white">
+                          <SelectValue placeholder="Select" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-slate-800 border-slate-600 text-white">
+                          {depositSourceChains.map((chain) => (
+                            <SelectItem
+                              key={chain.id}
+                              value={chain.id}
+                              disabled={!chain.available}
+                              className={
+                                chain.available
+                                  ? ""
+                                  : "opacity-50 cursor-not-allowed"
+                              }
+                            >
+                              {chain.name}
+                              {!chain.available && (
+                                <span className="text-xs ml-2 text-slate-400">
+                                  Coming soon
+                                </span>
+                              )}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {selectedChain === "agoric" && usdcPurse && (
+                        <p className="text-xs text-slate-400 mt-1">
+                          Available:{" "}
+                          {stringifyValue(
+                            usdcPurse.currentAmount.value,
+                            "nat",
+                            6,
+                            2
+                          )}{" "}
+                          USDC
                         </p>
-                        <Button
-                          onClick={handleQuickWithdraw}
-                          disabled={
-                            !withdrawAmount || Number(withdrawAmount) <= 0
-                          }
-                          className="w-full bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white border-0"
-                        >
-                          Confirm Withdraw
-                          <ArrowRight className="w-4 h-4 ml-2" />
-                        </Button>
+                      )}
+                    </div>
+                    <div>
+                      <Label htmlFor="deposit-amount" className="text-white">
+                        Amount (USDC)
+                      </Label>
+                      <Input
+                        id="deposit-amount"
+                        type="number"
+                        value={depositAmount}
+                        onChange={(e) => setDepositAmount(e.target.value)}
+                        className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-blue-500"
+                        placeholder="0"
+                      />
+                    </div>
+
+                    {/* Current allocation list */}
+                    <div className="text-sm text-slate-300 bg-slate-800/50 p-3 rounded-lg">
+                      <p className="mb-2">Current allocation:</p>
+                      <ul className="space-y-1">
+                        {Object.values(unifiedPositions).map((position) => (
+                          <li key={position.key}>
+                            • {position.strategy.protocol}: $
+                            {stringifyValue(position.balance, "nat", 6, 2)} |
+                            Target {position.targetAllocation.toFixed(0)}%
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <Button
+                      onClick={handleQuickDeposit}
+                      disabled={!depositAmount || Number(depositAmount) <= 0}
+                      className="w-full"
+                    >
+                      Confirm Deposit
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+
+              {/* Withdraw Button */}
+              <Dialog
+                open={showWithdrawDialog}
+                onOpenChange={setShowWithdrawDialog}
+              >
+                <DialogTrigger asChild>
+                  <Button variant="secondary">
+                    Withdraw
+                    <Icon name="arrow-up-line" size={16} />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Quick Withdraw</DialogTitle>
+                    <DialogDescription>
+                      Withdraw USDC proportionally from your current
+                      distribution
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="withdraw-amount" className="text-white">
+                        Amount (USDC)
+                      </Label>
+                      <Input
+                        id="withdraw-amount"
+                        type="number"
+                        value={withdrawAmount}
+                        onChange={(e) => setWithdrawAmount(e.target.value)}
+                        className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-blue-500"
+                        placeholder="0"
+                      />
+                    </div>
+
+                    {/* Current allocation list */}
+                    <div className="text-sm text-slate-300 bg-slate-800/50 p-3 rounded-lg">
+                      <p className="mb-2">Current allocation:</p>
+                      <ul className="space-y-1">
+                        {unifiedPositions.map((position) => (
+                          <li key={position.key}>
+                            • {position.strategy.protocol}:{" "}
+                            {position.targetAllocation.toFixed(0)}%
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <p className="text-xs text-slate-400">
+                      Total available to withdraw:{" "}
+                      {stringifyValue(usdcBalance, "nat", 6, 2)} USDC
+                    </p>
+                    <Button
+                      onClick={handleQuickWithdraw}
+                      disabled={!withdrawAmount || Number(withdrawAmount) <= 0}
+                      className="w-full"
+                    >
+                      Confirm Withdraw
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
+          )}
+        </Card>
+
+        {/* Yield Opportunities */}
+        <Card className="max-h-fit px-0">
+          {/* Portfolio Chart */}
+          <div className="pb-4 relative">
+            <YieldChart height="h-40" />
+            {/* Fake bottom line extension */}
+            <div
+              className="absolute bottom-0 left-0"
+              style={{
+                bottom: "20.5px",
+                left: "0px",
+                width: "50px",
+                height: "1.2px",
+                backgroundColor: "rgba(255, 255, 255, 0.06)",
+                zIndex: 10,
+              }}
+            />
+          </div>
+
+          <div className="px-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-medium text-white flex items-center space-x-2">
+                <Badge variant="brand" className="mr-4">
+                  <Icon name="stars" size={20} className="mr-2" />
+                  Max
+                </Badge>
+                Optimization Suggestions
+              </h2>
+            </div>
+            <div className="mb-6">
+              {optimizationSuggestions.map((suggestion, index) => (
+                <div
+                  key={suggestion.id}
+                  className={`mb-2 ${
+                    index === 0 ? "border-suggestion-gradient" : ""
+                  }`}
+                >
+                  <div className="flex flex-row items-center justify-between bg-page-bg rounded-xl p-4">
+                    <div>
+                      <div className="flex flex-row items-center space-x-2">
+                        <h3 className="text-md font-medium text-white">
+                          {suggestion.title}
+                        </h3>
+                        {index === 0 && (
+                          <Badge variant="primary" className="text-xs">
+                            <Icon name="stars" size={16} className="mr-2" />
+                            Top
+                          </Badge>
+                        )}
                       </div>
-                    </DialogContent>
-                  </Dialog>
+
+                      <p className="text-sm/6 text-table-text ">
+                        {suggestion.subtitle}
+                      </p>
+                    </div>
+                    <div className="flex flex-row items-center space-x-6">
+                      <p className="text-sm text-table-text">
+                        <span className="text-white text-lg font-medium">
+                          +
+                          {new Intl.NumberFormat(undefined, {
+                            style: "currency",
+                            currency: "USD",
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 0,
+                          }).format(suggestion.gain)}
+                        </span>{" "}
+                        / year
+                      </p>
+                      <Button variant="secondary">Apply</Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {shouldRebalance && (
+                <div>
+                  <div className="flex flex-row items-center justify-between bg-page-bg rounded-xl p-4">
+                    <div>
+                      <div className="flex flex-row items-center space-x-2">
+                        <h3 className="text-md font-medium text-white">
+                          Rebalance Portfolio
+                        </h3>
+                      </div>
+
+                      <p className="text-sm/6 text-table-text ">
+                        Adjust allocations to match your target percentages
+                      </p>
+                    </div>
+                    <div className="flex flex-row items-center space-x-6">
+                      <p className="text-sm text-table-text">
+                        <span className="text-white text-lg font-medium">
+                          +
+                          {new Intl.NumberFormat(undefined, {
+                            style: "currency",
+                            currency: "USD",
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 0,
+                          }).format(rebalanceGains)}
+                        </span>{" "}
+                        / year potential impact
+                      </p>
+                      <Button>
+                        <Icon name="refresh-line" size={16} />
+                        Rebalance
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
-          </CardHeader>
+            <div className="mb-2 flex flex-row items-center justify-between">
+              <h2 className="text-lg font-medium text-white">
+                Top Opportunities
+              </h2>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  navigate("/discover");
+                }}
+              >
+                View All{" "}
+                <Icon name="arrow-right-line" color="white" size={16} />
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {topStrategies.map((strategy) => (
+                <StrategyCard
+                  key={strategy.key}
+                  strategy={strategy}
+                  onEnter={() => {
+                    setSelectedEnterStrategy(strategy);
+                    setEnterOpen(true);
+                  }}
+                />
+              ))}
+            </div>
+          </div>
         </Card>
       </div>
 
-      {/* Yield Opportunities */}
-      <div>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-white flex items-center space-x-2">
-            <Star className="w-6 h-6 text-yellow-400" />
-            <span>Top Opportunities</span>
-          </h2>
-          <Button
-            onClick={onNavigateToOpportunities}
-            className="bg-blue-600 hover:bg-blue-700 text-white border-0"
-          >
-            View All
-          </Button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {topStrategies.map((strategy) => (
-            <StrategyCard
-              key={strategy.key}
-              strategy={strategy}
-              onEnter={() => {
-                setSelectedEnterStrategy(strategy);
-                setEnterOpen(true);
-              }}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Optimization Suggestions */}
-      {suggestions.length > 0 && (
-        <div className="space-y-4 mt-8">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="text-2xl font-bold text-white flex items-center space-x-2">
-              <TrendingUp className="w-6 h-6 text-yellow-400" />
-              <span>Optimization Suggestions</span>
-            </h2>
-          </div>
-
-          {suggestions.map((sugg) => {
-            const targetStrat = BASE_STRATEGIES.find(
-              (st) => st.key === sugg.targetKey
-            );
-            const sourcePos = unifiedPositions.find(
-              (p) => p.key === sugg.sourceKey
-            );
-            const defaultAmt = sourcePos
-              ? Number(
-                  (
-                    ((sugg.percent / 100) * Number(sourcePos.balance)) /
-                    1_000_000
-                  ).toFixed(2)
-                )
-              : 0;
-            return (
-              <Card key={sugg.id} className="bg-slate-800/60 border-slate-700">
-                <CardContent className="p-4 flex items-center justify-between">
-                  <div>
-                    <div className="font-semibold text-white mb-1">
-                      {sugg.title}
-                    </div>
-                    <div className="text-slate-400 text-sm mb-1">
-                      {sugg.subtitle}
-                    </div>
-                    <div className="text-green-400 text-sm">
-                      +${sugg.gain.toLocaleString()}/year
-                    </div>
-                  </div>
-                  <Button
-                    className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white rounded-full px-6"
-                    onClick={() => {
-                      setOptSelected({
-                        suggestion: sugg,
-                        targetStrat: targetStrat!,
-                        defaultAmt,
-                      });
-                      setOptOpen(true);
-                    }}
-                  >
-                    Apply
-                  </Button>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      )}
-
-      {optSelected && (
-        <EnterStrategyModal
-          strategy={optSelected.targetStrat}
-          open={optOpen}
-          onOpenChange={setOptOpen}
-          defaultSourceId={optSelected.suggestion.sourceKey}
-          defaultAmount={optSelected.defaultAmt}
-        />
-      )}
-
       {/* Distribution (Your Positions) */}
-      <div>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-white">Current Portfolio</h2>
+      <Card>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-medium text-white">Current Portfolio</h2>
+          <Button onClick={() => {}}>Change Allocation</Button>
         </div>
 
         {!walletConnection ? (
-          <Card className="bg-slate-800/60 border-slate-700">
-            <CardContent className="text-center py-12">
-              <Wallet className="w-12 h-12 text-slate-400 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-white mb-2">
-                Connect Your Wallet
-              </h3>
-              <p className="text-slate-300 mb-6">
-                Connect your wallet to view and manage your positions
-              </p>
-              <WalletConnection />
-            </CardContent>
-          </Card>
+          <div>
+            <Wallet className="w-12 h-12 text-slate-400 mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-white mb-2">
+              Connect Your Wallet
+            </h3>
+            <p className="text-slate-300 mb-6">
+              Connect your wallet to view and manage your positions
+            </p>
+            <WalletConnection />
+          </div>
         ) : (
-          <Card className="bg-slate-800/60 border-slate-700">
-            <CardContent className="overflow-x-auto">
-              <table className="min-w-full text-sm text-slate-300">
-                <thead>
-                  <tr className="border-b border-slate-700 text-slate-400 text-left">
-                    <th className="py-3 pr-4">Protocol</th>
-                    <th className="py-3 pr-4">Pool</th>
-                    <th className="py-3 pr-4">Chain</th>
-                    <th className="py-3 pr-4">APY</th>
-                    <th className="py-3 pr-4">Target %</th>
-                    <th className="py-3 pr-4">Actual %</th>
-                    <th className="py-3 pr-4">Value</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {unifiedPositions.map((position) => (
-                    <PositionRow key={position.key} position={position} />
-                  ))}
-                </tbody>
-              </table>
-            </CardContent>
-          </Card>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Protocol</TableHead>
+                <TableHead>Pool</TableHead>
+                <TableHead>Chain</TableHead>
+                <TableHead>APY</TableHead>
+                <TableHead>Target %</TableHead>
+                <TableHead>Actual %</TableHead>
+                <TableHead>Value</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {unifiedPositions.map((position) => (
+                <PositionRow key={position.key} position={position} />
+              ))}
+            </TableBody>
+          </Table>
         )}
-      </div>
+      </Card>
 
       <EnterStrategyModal
         strategy={
@@ -655,62 +655,6 @@ const StrategyDashboard: React.FC<StrategyDashboardProps> = ({
         onOpenChange={setEnterOpen}
       />
     </div>
-  );
-};
-
-const StrategyCard: React.FC<{
-  strategy: BaseStrategy;
-  onEnter: () => void;
-}> = ({ strategy, onEnter }) => {
-  const { data: apy, isLoading } = useApy(strategy.key);
-
-  const displayApy =
-    isLoading || apy === undefined ? (
-      <div className="flex items-center">
-        <div className="animate-spin h-4 w-4 border-2 border-green-400/60 border-t-transparent rounded-full" />
-      </div>
-    ) : (
-      formatApy(apy)
-    );
-
-  return (
-    <Card
-      key={strategy.key}
-      className="bg-slate-800/60 border-slate-700 hover:bg-slate-700/60 transition-all cursor-pointer"
-    >
-      <CardContent className="p-4 flex flex-col h-full">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            {protocolIcons[strategy.protocol] && (
-              <img
-                src={protocolIcons[strategy.protocol]}
-                alt="protocol"
-                className="w-5 h-5"
-              />
-            )}
-            {chainIcons[strategy.chain] && (
-              <img
-                src={chainIcons[strategy.chain]}
-                alt="chain"
-                className="w-5 h-5"
-              />
-            )}
-            <span className="font-semibold text-white">
-              {strategy.protocol} {strategy.name}
-            </span>
-          </div>
-          <div className="text-2xl font-bold text-green-400">{displayApy}</div>
-        </div>
-        <div className="flex-1" />
-        <Button
-          size="sm"
-          className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white rounded-full px-5 py-1 self-center mt-4"
-          onClick={onEnter}
-        >
-          Enter
-        </Button>
-      </CardContent>
-    </Card>
   );
 };
 

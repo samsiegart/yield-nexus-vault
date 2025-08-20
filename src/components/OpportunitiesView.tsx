@@ -7,6 +7,14 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import EnterStrategyModal from "@/components/EnterStrategyModal";
 import { formatApy, formatUsdCompact } from "@/lib/utils";
 import { BASE_STRATEGIES } from "@/constants/strategies";
@@ -25,8 +33,8 @@ const OpportunitiesView: React.FC = () => {
     const { data: tvl, isLoading: tvlLoading } = useTvl(strat.key);
 
     return (
-      <tr className="border-b border-slate-700 hover:bg-slate-700/50">
-        <td className="py-3 pr-4">
+      <TableRow>
+        <TableCell>
           <div className="flex items-center space-x-2">
             {protocolIcons[strat.protocol] ? (
               <img
@@ -37,27 +45,28 @@ const OpportunitiesView: React.FC = () => {
             ) : null}
             <span>{strat.protocol}</span>
           </div>
-        </td>
-        <td className="py-3 pr-4">{strat.name}</td>
-        <td className="py-3 pr-4">
+        </TableCell>
+        <TableCell>{strat.name}</TableCell>
+        <TableCell>
           <div className="flex items-center space-x-2">
             {chainIcons[strat.chain] && (
               <img src={chainIcons[strat.chain]} alt="c" className="w-5 h-5" />
             )}
             <span>{strat.chain}</span>
           </div>
-        </td>
-        <td className="py-3 pr-4 font-semibold text-green-400">
+        </TableCell>
+        <TableCell className="font-semibold">
           {apyLoading ? "Loading..." : formatApy(apy)}
-        </td>
-        <td className="py-3 pr-4 align-middle">
+        </TableCell>
+        <TableCell>
           {tvlLoading ? "Loading..." : formatUsdCompact(tvl)}
-        </td>
+        </TableCell>
         {/* TODO: add min deposit */}
-        <td className="py-3 pr-4">0</td>
-        <td className="py-3 pr-4">
+        <TableCell>0</TableCell>
+        <TableCell>
           <Button
-            className="bg-orange-600 hover:bg-orange-700 text-white border-0 py-1 px-3 text-xs"
+            variant="secondary"
+            size="sm"
             onClick={() => {
               setSelectedStrategy(strat);
               setEnterOpen(true);
@@ -65,14 +74,14 @@ const OpportunitiesView: React.FC = () => {
           >
             Enter
           </Button>
-        </td>
-      </tr>
+        </TableCell>
+      </TableRow>
     );
   };
 
   return (
     <>
-      <Card className="bg-slate-800/60 border-slate-700">
+      <Card>
         <CardHeader>
           <CardTitle className="text-white">
             All Available Opportunities
@@ -82,24 +91,24 @@ const OpportunitiesView: React.FC = () => {
           </CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
-          <table className="min-w-full text-sm text-slate-300">
-            <thead>
-              <tr className="border-b border-slate-700 text-slate-400 text-left">
-                <th className="py-3 pr-4">Protocol</th>
-                <th className="py-3 pr-4">Pool</th>
-                <th className="py-3 pr-4">Chain</th>
-                <th className="py-3 pr-4">APY</th>
-                <th className="py-3 pr-4">TVL</th>
-                <th className="py-3 pr-4">Min</th>
-                <th className="py-3 pr-4">Action</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Protocol</TableHead>
+                <TableHead>Pool</TableHead>
+                <TableHead>Chain</TableHead>
+                <TableHead>APY</TableHead>
+                <TableHead>TVL</TableHead>
+                <TableHead>Min</TableHead>
+                <TableHead>Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {BASE_STRATEGIES.map((s) => (
                 <OpportunityRow key={s.key} strat={s} />
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
       <EnterStrategyModal

@@ -1,0 +1,1 @@
+- When adding styles, use tailwind css classes wherever possible. If a tailwind class doesn't already exist for a requested style rule, create it yourself, along with any necessary css variables in index.css.
