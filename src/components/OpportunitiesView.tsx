@@ -57,7 +57,7 @@ const OpportunitiesView: React.FC = () => {
         <td className="py-3 pr-4">0</td>
         <td className="py-3 pr-4">
           <Button
-            className="bg-orange-600 hover:bg-orange-700 text-white border-0 py-1 px-3 text-xs"
+            variant="secondary"
             onClick={() => {
               setSelectedStrategy(strat);
               setEnterOpen(true);
@@ -72,7 +72,7 @@ const OpportunitiesView: React.FC = () => {
 
   return (
     <>
-      <Card className="bg-slate-800/60 border-slate-700">
+      <Card>
         <CardHeader>
           <CardTitle className="text-white">
             All Available Opportunities

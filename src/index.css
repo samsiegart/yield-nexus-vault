@@ -1,3 +1,54 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
+
+/* Custom Font Declarations */
+@font-face {
+  font-family: "TT Firs Neue";
+  src: url("/fonts/TTFirsNeue-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TT Firs Neue";
+  src: url("/fonts/TTFirsNeue-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TT Firs Neue";
+  src: url("/fonts/TTFirsNeue-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -35,6 +86,22 @@
     --ring: 222.2 84% 4.9%;
 
     --radius: 0.5rem;
+    --radius-button: 12px; /* Figma Button radius */
+    --shadow-xs: 0px 1px 2px rgba(62, 52, 69, 0.06),
+      0px 1px 2px rgba(62, 52, 69, 0.03);
+
+    /* Button-specific tokens (Figma Default) */
+    --button-default: 160 84% 75%; /* #73F9C4 */
+    --button-default-foreground: 0 0% 4%; /* #0A0A0A */
+    --button-secondary: 195 68% 20%; /* #104354 */
+    --button-secondary-foreground: 240 100% 95%; /* #E3FEF3 */
+
+    /* Card-specific tokens (Figma) */
+    --card-bg: 194 92% 5%; /* #011217 */
+    --radius-card: 16px;
+
+    /* Page and section background tokens (Figma) */
+    --page-bg: 194 76% 8%; /* #051D24 */
 
     --sidebar-background: 0 0% 98%;
 
@@ -81,6 +148,17 @@
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
+    /* Keep same values for dark unless design specifies otherwise */
+    --button-default: 160 84% 75%;
+    --button-default-foreground: 0 0% 4%;
+    --button-secondary: 196 70% 14%;
+    --button-secondary-foreground: 240 100% 95%;
+    --card-bg: 194 92% 5%;
+    --radius-card: 16px;
+    --page-bg: 194 76% 8%;
+    --radius-button: 12px;
+    --shadow-xs: 0px 1px 2px rgba(62, 52, 69, 0.06),
+      0px 1px 2px rgba(62, 52, 69, 0.03);
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -98,7 +176,7 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-page-bg text-foreground font-sans;
   }
 }
 
@@ -147,4 +225,17 @@
   height: calc(100% - 60px);
   border: none;
   border-radius: 0 0 12px 12px;
+}
+
+@layer utilities {
+  .text-brand-gradient {
+    background: linear-gradient(
+      15deg,
+      hsla(195, 100%, 60%, 1),
+      hsla(156, 92%, 71%, 1)
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }

@@ -62,7 +62,7 @@ const PerformanceView = () => {
   }));
 
   const WalletConnectPrompt = () => (
-    <Card className="bg-slate-800/40 border-slate-600">
+    <Card>
       <CardContent className="text-center py-16">
         <Wallet className="w-16 h-16 text-slate-400 mx-auto mb-6" />
         <h3 className="text-2xl font-semibold text-white mb-3">
@@ -85,7 +85,7 @@ const PerformanceView = () => {
           Platform Overview
         </h2>
         <div className="grid md:grid-cols-2 gap-6">
-          <Card className="bg-slate-800/60 border-slate-600">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-slate-300">
                 Total Value Locked
@@ -100,7 +100,7 @@ const PerformanceView = () => {
             </CardContent>
           </Card>
 
-          <Card className="bg-slate-800/60 border-slate-600">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-slate-300">
                 Community Yield Earned
@@ -129,7 +129,7 @@ const PerformanceView = () => {
           <div className="space-y-6">
             {/* Personal Stats */}
             <div className="grid md:grid-cols-3 gap-6">
-              <Card className="bg-slate-800/60 border-slate-600">
+              <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium text-slate-300">
                     Current Balance
@@ -147,7 +147,7 @@ const PerformanceView = () => {
                 </CardContent>
               </Card>
 
-              <Card className="bg-slate-800/60 border-slate-600">
+              <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium text-slate-300">
                     Total Deposits
@@ -164,7 +164,7 @@ const PerformanceView = () => {
                 </CardContent>
               </Card>
 
-              <Card className="bg-slate-800/60 border-slate-600">
+              <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium text-slate-300">
                     Yield Earned
@@ -183,7 +183,7 @@ const PerformanceView = () => {
             </div>
 
             {/* Performance Chart */}
-            <Card className="bg-slate-800/60 border-slate-600">
+            <Card>
               <CardHeader>
                 <CardTitle className="text-white">
                   Portfolio Performance
@@ -198,7 +198,7 @@ const PerformanceView = () => {
             </Card>
 
             {/* Portfolio Allocation */}
-            <Card className="bg-slate-800/60 border-slate-600">
+            <Card>
               <CardHeader>
                 <CardTitle className="text-white">
                   Portfolio Allocation

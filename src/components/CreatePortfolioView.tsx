@@ -41,10 +41,74 @@ import { stringifyValue } from "@agoric/web-components";
 import { usePurse } from "@/hooks/usePurse";
 import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
+import Divider from "@/components/ui/divider";
 import {
   createAllocationModel,
   type AllocationModel,
 } from "@/lib/allocationModel";
+
+// Top Opportunity Card Component
+interface TopOpportunityCardProps {
+  strategy: BaseStrategy;
+  isSelected: boolean;
+  onAdd: () => void;
+}
+
+const TopOpportunityCard: React.FC<TopOpportunityCardProps> = ({
+  strategy,
+  isSelected,
+  onAdd,
+}) => {
+  return (
+    <div
+      className={`p-4 bg-card-bg rounded-card hover:bg-slate-700/60 transition-all ${
+        isSelected ? "ring-2 ring-orange-500" : ""
+      }`}
+    >
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center space-x-2">
+          {protocolIcons[strategy.protocol] && (
+            <img
+              src={protocolIcons[strategy.protocol]}
+              alt="protocol"
+              className="w-5 h-5"
+            />
+          )}
+          {chainIcons[strategy.chain] && (
+            <img
+              src={chainIcons[strategy.chain]}
+              alt="chain"
+              className="w-5 h-5"
+            />
+          )}
+          <span className="font-semibold text-white">
+            {strategy.protocol} {strategy.name}
+          </span>
+        </div>
+        <div className="text-2xl font-bold text-green-400">
+          <StrategyApyDisplay strategyKey={strategy.key} />
+        </div>
+      </div>
+      <Button
+        size="sm"
+        className={`w-full ${
+          isSelected && "bg-slate-600 text-slate-300 cursor-not-allowed"
+        }`}
+        onClick={onAdd}
+        disabled={isSelected}
+      >
+        {isSelected ? (
+          "Added to Portfolio"
+        ) : (
+          <>
+            <Plus className="w-3 h-3 mr-1" />
+            Add
+          </>
+        )}
+      </Button>
+    </div>
+  );
+};
 
 // Component for displaying APY with loading state
 const ApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
@@ -88,7 +152,11 @@ const StrategyApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
 };
 
 const CreatePortfolioView: React.FC = () => {
-  const { walletConnection, chainStorageWatcher: watcher } = useAgoric();
+  const {
+    walletConnection,
+    chainStorageWatcher: watcher,
+    connect,
+  } = useAgoric();
   const [selectedStrategies, setSelectedStrategies] = useState<
     SelectedStrategy[]
   >([]);
@@ -190,6 +258,14 @@ const CreatePortfolioView: React.FC = () => {
     totalAllocation === 100 &&
     (availableBalance ?? 0n) >= initialFunding;
 
+  const clickCreatePortfolio = () => {
+    if (!walletConnection) {
+      connect();
+    } else {
+      setShowConfirmModal(true);
+    }
+  };
+
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -206,22 +282,9 @@ const CreatePortfolioView: React.FC = () => {
         <div>
           <h2 className="text-2xl font-bold text-white mb-6">Your Portfolio</h2>
 
-          <Card className="bg-slate-800/60 border-slate-700 mb-6">
+          <Card className="mb-6">
             <CardContent className="p-6">
-              {!walletConnection ? (
-                <div className="text-center py-8">
-                  <div className="w-12 h-12 bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Target className="w-6 h-6 text-slate-400" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-white mb-2">
-                    Connect Your Wallet
-                  </h3>
-                  <p className="text-slate-400 mb-6">
-                    Connect your wallet to start building your portfolio
-                  </p>
-                  <WalletConnection />
-                </div>
-              ) : selectedStrategies.length === 0 ? (
+              {selectedStrategies.length === 0 ? (
                 <div className="text-center py-8">
                   <div className="w-12 h-12 bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-4">
                     <Target className="w-6 h-6 text-slate-400" />
@@ -387,7 +450,7 @@ const CreatePortfolioView: React.FC = () => {
             Initial Funding
           </h2>
 
-          <Card className="bg-slate-800/60 border-slate-700">
+          <Card>
             <CardContent className="p-6 space-y-4">
               <div>
                 <Label htmlFor="funding-chain" className="text-white text-sm">
@@ -445,11 +508,11 @@ const CreatePortfolioView: React.FC = () => {
               </div>
 
               <Button
-                className="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white"
-                disabled={!canCreatePortfolio}
-                onClick={() => setShowConfirmModal(true)}
+                className="w-full"
+                disabled={walletConnection && !canCreatePortfolio}
+                onClick={() => clickCreatePortfolio()}
               >
-                Create Portfolio
+                {walletConnection ? "Create Portfolio" : "Connect Wallet"}
               </Button>
 
               <div className="h-5 flex items-center justify-center">
@@ -468,175 +531,117 @@ const CreatePortfolioView: React.FC = () => {
         </div>
       </div>
 
-      {/* Top Opportunities */}
-      <div>
-        <h2 className="text-2xl font-bold text-white mb-6">
-          Top Opportunities
-        </h2>
+      {/* Opportunities Card */}
+      <Card>
+        <CardContent className="p-6">
+          {/* Top Opportunities Section */}
+          <div className="mb-8">
+            <h2 className="text-xl font-medium text-white mb-6">
+              Top Opportunities
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {topStrategies.map((strategy) => (
+                <TopOpportunityCard
+                  key={strategy.key}
+                  strategy={strategy}
+                  isSelected={isStrategySelected(strategy)}
+                  onAdd={() => handleAddStrategy(strategy)}
+                />
+              ))}
+            </div>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {topStrategies.map((strategy) => (
-            <Card
-              key={strategy.key}
-              className={`bg-slate-800/60 border-slate-700 hover:bg-slate-700/60 transition-all ${
-                isStrategySelected(strategy) ? "ring-2 ring-orange-500" : ""
-              }`}
-            >
-              <CardContent className="p-4 flex flex-col h-full">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    {protocolIcons[strategy.protocol] && (
-                      <img
-                        src={protocolIcons[strategy.protocol]}
-                        alt="protocol"
-                        className="w-5 h-5"
-                      />
-                    )}
-                    {chainIcons[strategy.chain] && (
-                      <img
-                        src={chainIcons[strategy.chain]}
-                        alt="chain"
-                        className="w-5 h-5"
-                      />
-                    )}
-                    <span className="font-semibold text-white">
-                      {strategy.protocol} {strategy.name}
-                    </span>
-                  </div>
-                  <div className="text-2xl font-bold text-green-400">
-                    <StrategyApyDisplay strategyKey={strategy.key} />
-                  </div>
-                </div>
-                <div className="flex-1" />
-                <Button
-                  size="sm"
-                  className={`rounded-full px-5 py-1 self-center mt-4 ${
-                    !walletConnection || isStrategySelected(strategy)
-                      ? "bg-slate-600 text-slate-300 cursor-not-allowed"
-                      : "bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white"
-                  }`}
-                  onClick={() => handleAddStrategy(strategy)}
-                  disabled={!walletConnection || isStrategySelected(strategy)}
-                >
-                  {!walletConnection ? (
-                    "Connect Wallet"
-                  ) : isStrategySelected(strategy) ? (
-                    "Added to Portfolio"
-                  ) : (
-                    <>
-                      <Plus className="w-3 h-3 mr-1" />
-                      Add
-                    </>
-                  )}
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
+          {/* Divider */}
+          <Divider className="mb-8" />
 
-      {/* All Opportunities */}
-      <div>
-        <h2 className="text-2xl font-bold text-white mb-6">
-          All Opportunities
-        </h2>
-
-        <Card className="bg-slate-800/60 border-slate-700">
-          <CardContent className="overflow-x-auto">
-            <table className="min-w-full text-sm text-slate-300">
-              <thead>
-                <tr className="border-b border-slate-700 text-slate-400 text-left">
-                  <th className="py-3 pl-6 pr-2">Protocol</th>
-                  <th className="py-3 px-2">Pool</th>
-                  <th className="py-3 px-2">Chain</th>
-                  <th className="py-3 px-2">APY</th>
-                  <th className="py-3 px-2">TVL</th>
-                  <th className="py-3 px-2">Min</th>
-                  <th className="py-3 pl-2 pr-6">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {BASE_STRATEGIES.map((strategy) => (
-                  <tr
-                    key={strategy.key}
-                    className={`border-b border-slate-700 hover:bg-slate-700/50 ${
-                      isTopStrategy(strategy)
-                        ? "bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-amber-500/10"
-                        : ""
-                    }`}
-                  >
-                    <td className="py-3 pl-6 pr-2">
-                      <div className="flex items-center space-x-2">
-                        {protocolIcons[strategy.protocol] ? (
-                          <img
-                            src={protocolIcons[strategy.protocol]}
-                            alt={strategy.protocol}
-                            className="w-5 h-5 object-contain"
-                          />
-                        ) : (
-                          <Badge>{strategy.protocol.charAt(0)}</Badge>
-                        )}
-                        <span>{strategy.protocol}</span>
-                        {isTopStrategy(strategy) && (
-                          <Badge className="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs">
-                            Top
-                          </Badge>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-3 px-2">{strategy.name}</td>
-                    <td className="py-3 px-2">
-                      <div className="flex items-center space-x-2">
-                        {chainIcons[strategy.chain] && (
-                          <img
-                            src={chainIcons[strategy.chain]}
-                            alt={strategy.chain}
-                            className="w-5 h-5 object-contain"
-                          />
-                        )}
-                        <span>{strategy.chain}</span>
-                      </div>
-                    </td>
-                    <td className="py-3 px-2 font-semibold text-green-400">
-                      <ApyDisplay strategyKey={strategy.key} />
-                    </td>
-                    <td className="py-3 px-2">
-                      <TvlDisplay strategyKey={strategy.key} />
-                    </td>
-                    <td className="py-3 px-2">
-                      <span className="text-slate-400">TBD</span>
-                    </td>
-                    <td className="py-3 pl-2 pr-6">
-                      <Button
-                        className={`py-1 px-3 text-xs ${
-                          !walletConnection || isStrategySelected(strategy)
-                            ? "bg-slate-600 text-slate-300 cursor-not-allowed border-0"
-                            : "bg-orange-600 hover:bg-orange-700 text-white border-0"
-                        }`}
-                        onClick={() => handleAddStrategy(strategy)}
-                        disabled={
-                          !walletConnection || isStrategySelected(strategy)
-                        }
-                      >
-                        {!walletConnection ? (
-                          "Connect Wallet"
-                        ) : isStrategySelected(strategy) ? (
-                          "Added"
-                        ) : (
-                          <>
-                            <Plus className="w-3 h-3 mr-1" />
-                            Add
-                          </>
-                        )}
-                      </Button>
-                    </td>
+          {/* Available Opportunities Section */}
+          <div>
+            <h2 className="text-2xl font-bold text-white mb-6">
+              Available Opportunities
+            </h2>
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-sm text-slate-300">
+                <thead>
+                  <tr className="border-b border-slate-700 text-slate-400 text-left">
+                    <th className="py-3 pl-6 pr-2">Protocol</th>
+                    <th className="py-3 px-2">Pool</th>
+                    <th className="py-3 px-2">Chain</th>
+                    <th className="py-3 px-2">APY</th>
+                    <th className="py-3 px-2">TVL</th>
+                    <th className="py-3 px-2">Min</th>
+                    <th className="py-3 pl-2 pr-6">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
-      </div>
+                </thead>
+                <tbody>
+                  {BASE_STRATEGIES.map((strategy, index) => (
+                    <tr
+                      key={strategy.key}
+                      className={`border-b border-slate-700 hover:bg-slate-700/50 ${
+                        index % 2 === 0 ? "bg-card-bg" : ""
+                      }`}
+                    >
+                      <td className="py-3 pl-6 pr-2">
+                        <div className="flex items-center space-x-2">
+                          {protocolIcons[strategy.protocol] ? (
+                            <img
+                              src={protocolIcons[strategy.protocol]}
+                              alt={strategy.protocol}
+                              className="w-5 h-5 object-contain"
+                            />
+                          ) : (
+                            <Badge>{strategy.protocol.charAt(0)}</Badge>
+                          )}
+                          <span>{strategy.protocol}</span>
+                          {isTopStrategy(strategy) && (
+                            <Badge className="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs">
+                              Top
+                            </Badge>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-3 px-2">{strategy.name}</td>
+                      <td className="py-3 px-2">
+                        <div className="flex items-center space-x-2">
+                          {chainIcons[strategy.chain] && (
+                            <img
+                              src={chainIcons[strategy.chain]}
+                              alt={strategy.chain}
+                              className="w-5 h-5 object-contain"
+                            />
+                          )}
+                          <span>{strategy.chain}</span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-2 font-semibold text-green-400">
+                        <ApyDisplay strategyKey={strategy.key} />
+                      </td>
+                      <td className="py-3 px-2">
+                        <TvlDisplay strategyKey={strategy.key} />
+                      </td>
+                      <td className="py-3 px-2">
+                        <span className="text-slate-400">TBD</span>
+                      </td>
+                      <td className="py-3 pl-2 pr-6">
+                        <Button
+                          variant="secondary"
+                          className={`${
+                            isStrategySelected(strategy) &&
+                            "bg-slate-600 text-slate-300 cursor-not-allowed border-0"
+                          }`}
+                          onClick={() => handleAddStrategy(strategy)}
+                          disabled={isStrategySelected(strategy)}
+                        >
+                          {isStrategySelected(strategy) ? "Applied" : "Apply"}
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Confirmation Modal */}
       <Dialog open={showConfirmModal} onOpenChange={setShowConfirmModal}>

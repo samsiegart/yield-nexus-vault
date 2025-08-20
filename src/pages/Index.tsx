@@ -17,6 +17,7 @@ import { useAgoric } from "@agoric/react-components";
 import { TrendingUp, MessageCircle, X, Code, ChevronDown } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { useUIStore } from "@/store/ui";
+import Icon from "@/components/ui/icon";
 
 const Index = () => {
   const [selectedStrategies, setSelectedStrategies] = useState([]);
@@ -71,16 +72,16 @@ const Index = () => {
   }, [location.state]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-purple-900">
+    <div className="min-h-screen">
       {/* Header */}
       <header className="border-b border-white/10 bg-black/20 backdrop-blur-sm">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-white" />
-              </div>
-              <h1 className="text-2xl font-bold text-white">YMax</h1>
+            <div className="flex items-center">
+              <Icon name="ymax" size={32} preserveColors />
+              <span className="text-2xl font-bold font-label text-white ml-0">
+                max
+              </span>
             </div>
             <div className="flex items-center space-x-3">
               <DropdownMenu>
@@ -123,11 +124,16 @@ const Index = () => {
               </DropdownMenu>
               <Button
                 onClick={() => setShowChatbot(!showChatbot)}
-                className="bg-slate-800/50 border-slate-600 text-white hover:bg-slate-700/50 hover:text-white"
-                variant="outline"
+                variant="secondary"
               >
-                <MessageCircle className="w-4 h-4 mr-2" />
-                Ask Max
+                <Icon
+                  name="chat-bubble"
+                  size={16}
+                  className="text-brand-gradient"
+                />
+                <span className="bg-brand-gradient bg-clip-text text-transparent">
+                  Ask Max
+                </span>
               </Button>
               <WalletConnection />
             </div>
