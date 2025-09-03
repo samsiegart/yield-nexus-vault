@@ -1,3 +1,54 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
+
+/* Custom Font Declarations */
+@font-face {
+  font-family: "TT Firs Neue";
+  src: url("/fonts/TTFirsNeue-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TT Firs Neue";
+  src: url("/fonts/TTFirsNeue-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TT Firs Neue";
+  src: url("/fonts/TTFirsNeue-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("/fonts/ABCDiatype-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -35,6 +86,22 @@
     --ring: 222.2 84% 4.9%;
 
     --radius: 0.5rem;
+    --radius-button: 12px; /* Figma Button radius */
+    --shadow-xs: 0px 1px 2px rgba(0, 0, 0, 0.06),
+      0px 1px 2px rgba(0, 0, 0, 0.03);
+
+    /* Button-specific tokens (Figma Default) */
+    --button-default: 160 84% 75%; /* #73F9C4 */
+    --button-default-foreground: 0 0% 4%; /* #0A0A0A */
+    --button-secondary: 195 68% 20%; /* #104354 */
+    --button-secondary-foreground: 240 100% 95%; /* #E3FEF3 */
+
+    /* Card-specific tokens (Figma) */
+    --card-bg: 194 92% 5%; /* #011217 */
+    --radius-card: 16px;
+
+    /* Page and section background tokens (Figma) */
+    --page-bg: 194 76% 8%; /* #051D24 */
 
     --sidebar-background: 0 0% 98%;
 
@@ -51,6 +118,21 @@
     --sidebar-border: 220 13% 91%;
 
     --sidebar-ring: 217.2 91.2% 59.8%;
+
+    /* Custom color variables */
+    --sublabel: 0 0% 71%;
+    --border-action-cta: 195 100% 68%;
+    --border-card: 195 68% 20%;
+    --nav-active: 156 92% 71%;
+    --badge-primary: 156 58% 60%;
+    --dialog-overlay: 0 0% 0% 0.5;
+    --dialog-border: 0, 0%, 100%, 0.15;
+
+    /* Navigation button variables */
+    --nav-button-bg: 0 0% 100% 0.05;
+    --nav-button-border-start: 0 0% 100% 0.02;
+    --nav-button-border-end: 157 87% 97% 0.1;
+    --nav-button-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.06);
   }
 
   .dark {
@@ -81,6 +163,17 @@
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
+    /* Keep same values for dark unless design specifies otherwise */
+    --button-default: 160 84% 75%;
+    --button-default-foreground: 0 0% 4%;
+    --button-secondary: 196 70% 14%;
+    --button-secondary-foreground: 240 100% 95%;
+    --card-bg: 194 92% 5%;
+    --radius-card: 16px;
+    --page-bg: 194 76% 8%;
+    --radius-button: 12px;
+    --shadow-xs: 0px 1px 2px rgba(0, 0, 0, 0.06),
+      0px 1px 2px rgba(0, 0, 0, 0.03);
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -89,6 +182,20 @@
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Keep same values for dark unless design specifies otherwise */
+    --sublabel: 0 0% 71%;
+    --border-action-cta: 195 100% 68%;
+    --border-card: 195 68% 20%;
+    --nav-active: 156 92% 71%;
+    --badge-primary: 156 58% 60%;
+    --dialog-overlay: 0 0% 0% 0.5;
+    --dialog-border: hsla(0, 0%, 100%, 0.15);
+
+    /* Navigation button variables */
+    --nav-button-bg: 0 0% 100% 0.05;
+    --nav-button-border-start: 0 0% 100% 0.02;
+    --nav-button-border-end: 157 87% 97% 0.1;
+    --nav-button-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.06);
   }
 }
 
@@ -98,7 +205,42 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-page-bg text-foreground font-sans;
+    position: relative;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("/ui-icons/ymax.svg"), url("/ui-icons/ymax.svg");
+    background-size: 900px 900px, 800px 800px;
+    background-position: calc(50% + 200px) calc(50% - 80px), -670px 350%;
+    background-repeat: no-repeat;
+    background-color: transparent;
+    filter: blur(60px) opacity(0.75);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("/ui-icons/ymax.svg");
+    background-size: 700px 700px;
+    background-position: -600px 80%;
+    background-repeat: no-repeat;
+    background-color: transparent;
+    filter: blur(80px) opacity(0.4);
+    z-index: -1;
+    pointer-events: none;
   }
 }
 
@@ -147,4 +289,68 @@
   height: calc(100% - 60px);
   border: none;
   border-radius: 0 0 12px 12px;
+}
+
+@layer utilities {
+  .text-brand-gradient {
+    background: linear-gradient(
+      15deg,
+      hsla(195, 100%, 60%, 1),
+      hsla(156, 92%, 71%, 1)
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .bg-ymax-blurred {
+    background-image: url("/ui-icons/ymax.svg");
+    background-size: 800px 800px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: hsl(var(--page-bg));
+    filter: blur(80px) opacity(0.1);
+  }
+
+  .bg-ymax-blurred-large {
+    background-image: url("/ui-icons/ymax.svg");
+    background-size: 1200px 1200px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: hsl(var(--page-bg));
+    filter: blur(120px) opacity(0.08);
+  }
+
+  .border-suggestion-gradient {
+    position: relative;
+    background: linear-gradient(
+      89.22deg,
+      rgba(115, 249, 196, 0.6) 0%,
+      rgba(255, 183, 80, 0.6) 47.6%,
+      rgba(53, 205, 255, 0.6) 100%
+    );
+    background-size: 200% 200%;
+    padding: 2px;
+    border-radius: 12px;
+    animation: gradient-shift 3s ease-in-out infinite;
+  }
+
+  @keyframes gradient-shift {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  .border-suggestion-gradient > div {
+    background: hsl(var(--page-bg));
+    border-radius: 12px;
+    width: 100%;
+    height: 100%;
+  }
 }

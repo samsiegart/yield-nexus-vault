@@ -1,14 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <defs>
-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#3b82f6" />
-      <stop offset="100%" stop-color="#8b5cf6" />
-    </linearGradient>
-  </defs>
-  <!-- Rounded square background -->
-  <rect width="64" height="64" rx="12" fill="url(#grad)" />
-
-  <!-- Trending up arrow (taken from Lucide icon) -->
-  <polyline points="17 39 27 29 35 37 47 25" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-  <polyline points="47 34 47 25 38 25" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-</svg> 
+<svg width="33" height="28" viewBox="0 0 33 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12.2323 0H0V12.2182H12.2323V0ZM20.1324 0L4.45971 28H16.692L32.3647 0H20.1324Z" fill="url(#paint0_linear_5675_1381)"/>
+<defs>
+<linearGradient id="paint0_linear_5675_1381" x1="18.3676" y1="-4.04127" x2="4.17558" y2="22.2655" gradientUnits="userSpaceOnUse">
+<stop stop-color="#73F9C3"/>
+<stop offset="1" stop-color="#35CDFF"/>
+</linearGradient>
+</defs>
+</svg>

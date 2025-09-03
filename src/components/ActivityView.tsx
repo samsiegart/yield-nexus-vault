@@ -127,7 +127,7 @@ const ActivityView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* In Progress Section */}
-      <Card className="bg-slate-800/60 border-slate-700">
+      <Card>
         <CardHeader>
           <CardTitle className="text-white flex items-center space-x-2">
             <Clock className="w-5 h-5" />
@@ -178,7 +178,7 @@ const ActivityView: React.FC = () => {
       </Card>
 
       {/* Transaction History Section */}
-      <Card className="bg-slate-800/60 border-slate-700">
+      <Card>
         <CardHeader>
           <CardTitle className="text-white">Transaction History</CardTitle>
         </CardHeader>

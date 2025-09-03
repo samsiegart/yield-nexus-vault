@@ -192,20 +192,16 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-slate-900 border-slate-700 max-w-lg">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-white">
-            Enter {strategy?.protocol}
-          </DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogTitle>Enter {strategy?.protocol}</DialogTitle>
+          <DialogDescription>
             Reallocate funds from an existing position to this opportunity.
           </DialogDescription>
         </DialogHeader>
 
         {Object.keys(positions).length === 0 && usdcBalance === 0n ? (
-          <p className="text-slate-300 text-sm">
-            No funding sources available.
-          </p>
+          <p>No funding sources available.</p>
         ) : (
           <div className="space-y-4">
             <div>
@@ -269,7 +265,7 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
             <Button
               onClick={handleConfirm}
               disabled={amount === 0n || available === 0n}
-              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0"
+              className="w-full"
             >
               Confirm Entry
               <ArrowRight className="w-4 h-4 ml-2" />
