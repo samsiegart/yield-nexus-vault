@@ -22,6 +22,24 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      "@noble/hashes/sha2": "@noble/hashes/sha256",
+    },
+  },
+  optimizeDeps: {
+    include: [
+      "@noble/hashes",
+      "@noble/curves",
+      "@noble/hashes/pbkdf2",
+      "@noble/hashes/sha256",
+    ],
+  },
+  build: {
+    rollupOptions: {
+      external: (id) => {
+        // Don't externalize @noble/hashes, let it be bundled
+        if (id.includes("@noble/hashes")) return false;
+        return false;
+      },
     },
   },
 }));

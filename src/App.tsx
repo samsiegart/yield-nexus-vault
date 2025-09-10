@@ -1,6 +1,4 @@
-import { AgoricProvider } from "@agoric/react-components";
-import { wallets } from "cosmos-kit";
-import { ThemeProvider, useTheme } from "@interchain-ui/react";
+import { AgoricProvider, useAgoric } from "@agoric/react-components";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -12,31 +10,16 @@ import Dashboard from "./pages/Dashboard";
 import Discover from "./pages/Discover";
 import Activity from "./pages/Activity";
 import NotFound from "./pages/NotFound";
-import { useAgoric } from "@agoric/react-components";
 import { setupPortfolioWatcher } from "./portfolioWatcher";
 import { FeedbackButton } from "./components/FeedbackButton";
-import { useUIStore } from "./store/ui";
-import "@agoric/react-components/dist/style.css";
+import { useWalletManager } from "./hooks/useWalletManager";
+import { useToast } from "@/hooks/use-toast";
 
 const queryClient = new QueryClient();
 
 const InnerApp = () => {
-  const { themeClass } = useTheme();
+  const { chainStorageWatcher, offerIdsToPublicSubscribers } = useAgoric();
 
-  interface AgoricExtended {
-    walletConnection?: unknown;
-    chainStorageWatcher?: unknown;
-    offerIdsToPublicSubscribers?:
-      | Map<string, Record<string, string>>
-      | Record<string, Record<string, string>>;
-  }
-
-  const { chainStorageWatcher, offerIdsToPublicSubscribers } =
-    useAgoric() as AgoricExtended;
-
-  // --------------------------------------------------
-  // On wallet connection (real-data mode) set up portfolio watchers
-  // --------------------------------------------------
   useEffect(() => {
     if (!offerIdsToPublicSubscribers || !chainStorageWatcher) {
       return;
@@ -55,79 +38,91 @@ const InnerApp = () => {
   }, [offerIdsToPublicSubscribers, chainStorageWatcher]);
 
   return (
-    <div className={themeClass}>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <FeedbackButton />
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
-              <Route
-                path="/dashboard"
-                element={
-                  <Layout>
-                    <Dashboard />
-                  </Layout>
-                }
-              />
-              <Route
-                path="/discover"
-                element={
-                  <Layout>
-                    <Discover />
-                  </Layout>
-                }
-              />
-              <Route
-                path="/activity"
-                element={
-                  <Layout>
-                    <Activity />
-                  </Layout>
-                }
-              />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </BrowserRouter>
-        </TooltipProvider>
-      </QueryClientProvider>
-    </div>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <FeedbackButton />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route
+              path="/dashboard"
+              element={
+                <Layout>
+                  <Dashboard />
+                </Layout>
+              }
+            />
+            <Route
+              path="/discover"
+              element={
+                <Layout>
+                  <Discover />
+                </Layout>
+              }
+            />
+            <Route
+              path="/activity"
+              element={
+                <Layout>
+                  <Activity />
+                </Layout>
+              }
+            />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 };
 
 const App = () => {
-  const { chainName } = useUIStore();
+  const {
+    address,
+    offlineSigner,
+    restEndpoint,
+    rpcEndpoint,
+    chainName,
+    disconnect,
+  } = useWalletManager();
+  const { toast } = useToast();
+
+  // Global Keplr keystore change listener
+  useEffect(() => {
+    const handleKeystoreChange = () => {
+      console.log("Keplr keystore changed, disconnecting wallet...");
+      disconnect();
+      toast({
+        title: "Account Changed",
+        description:
+          "Your Keplr account has changed. Please reconnect your wallet.",
+        variant: "destructive",
+      });
+    };
+
+    window.addEventListener("keplr_keystorechange", handleKeystoreChange);
+
+    return () => {
+      window.removeEventListener("keplr_keystorechange", handleKeystoreChange);
+    };
+  }, [disconnect, toast]);
 
   return (
-    <ThemeProvider>
-      <AgoricProvider
-        wallets={wallets.extension}
-        agoricNetworkConfigs={[
-          {
-            testChain: {
-              chainId: "agoricdev-25",
-              chainName: "agoric-devnet",
-            },
-            apis: {
-              rest: ["https://devnet.api.agoric.net"],
-              rpc: ["https://devnet.rpc.agoric.net"],
-            },
-          },
-          {
-            apis: {
-              rest: ["https://main.api.agoric.net"],
-              rpc: ["https://main.rpc.agoric.net"],
-            },
-          },
-        ]}
-        defaultChainName={chainName}
-      >
-        <InnerApp />
-      </AgoricProvider>
-    </ThemeProvider>
+    <AgoricProvider
+      restEndpoint={restEndpoint}
+      rpcEndpoint={rpcEndpoint}
+      address={address}
+      offlineSigner={offlineSigner}
+      chainName={chainName}
+      onConnectionError={() => {
+        console.error("Connection error");
+      }}
+    >
+      <InnerApp />
+    </AgoricProvider>
   );
 };
 
