@@ -124,6 +124,8 @@
     --border-action-cta: 195 100% 68%;
     --border-card: 195 68% 20%;
     --nav-active: 156 92% 71%;
+    --text-activated: 156 92% 71%;
+    --text-on-action-invert: 156 93% 94%;
     --badge-primary: 156 58% 60%;
     --dialog-overlay: 0 0% 0% 0.5;
     --dialog-border: 0, 0%, 100%, 0.15;
@@ -133,6 +135,9 @@
     --nav-button-border-start: 0 0% 100% 0.02;
     --nav-button-border-end: 157 87% 97% 0.1;
     --nav-button-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+
+    /* Dialog button background */
+    --dialog-button-bg: 0 0% 100% 0.05;
   }
 
   .dark {
@@ -187,6 +192,8 @@
     --border-action-cta: 195 100% 68%;
     --border-card: 195 68% 20%;
     --nav-active: 156 92% 71%;
+    --text-activated: 156 92% 71%;
+    --text-on-action-invert: 156 93% 94%;
     --badge-primary: 156 58% 60%;
     --dialog-overlay: 0 0% 0% 0.5;
     --dialog-border: hsla(0, 0%, 100%, 0.15);

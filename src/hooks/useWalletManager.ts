@@ -1,12 +1,16 @@
-import { useEffect, useCallback } from "react";
+import { useCallback } from "react";
 import { suggestChain } from "@agoric/web-components";
-import type { Window as KeplrWindow } from "@keplr-wallet/types";
 import { useUIStore } from "@/store/ui";
 import { useWalletStore } from "@/store/wallet";
 
+import type { OfflineSigner } from "@cosmjs/proto-signing";
+
 declare global {
-  interface Window extends KeplrWindow {
-    keplr?: KeplrWindow["keplr"];
+  interface Window {
+    keplr?: {
+      enable: (chainId: string) => Promise<void>;
+      getOfflineSignerOnlyAmino: (chainId: string) => OfflineSigner;
+    };
   }
 }
 
@@ -45,63 +49,6 @@ export const useWalletManager = () => {
   const restEndpoint = chains[chainName].restEndpoint;
   const rpcEndpoint = chains[chainName].rpcEndpoint;
   const networkConfigHref = chains[chainName].networkConfigHref;
-
-  // Auto-reconnect if user was previously connected
-  useEffect(() => {
-    if (wasConnected && !address && !isConnecting) {
-      console.log("Auto-reconnecting wallet...");
-      const autoReconnect = async () => {
-        try {
-          setIsConnecting(true);
-          setError(null);
-
-          if (!window.keplr) {
-            throw new Error("Please install Keplr extension");
-          }
-
-          await suggestChain(networkConfigHref);
-          await window.keplr.enable(chainId);
-          const signer = await window.keplr.getOfflineSignerOnlyAmino(chainId);
-
-          const [account] = await signer.getAccounts();
-          if (!account) {
-            throw new Error(
-              `No account found for wallet keplr and chain ${chainId}`
-            );
-          }
-
-          setAddress(account.address as string);
-
-          if (!signer) {
-            throw new Error(
-              `No offline signer found for wallet keplr and chain ${chainId}`
-            );
-          }
-
-          setOfflineSigner(signer);
-        } catch (error: unknown) {
-          console.error("Auto-reconnection failed:", error);
-          setError((error as Error).message);
-          setWasConnected(false);
-        } finally {
-          setIsConnecting(false);
-        }
-      };
-
-      autoReconnect();
-    }
-  }, [
-    wasConnected,
-    address,
-    isConnecting,
-    chainId,
-    networkConfigHref,
-    setAddress,
-    setOfflineSigner,
-    setIsConnecting,
-    setError,
-    setWasConnected,
-  ]);
 
   const connectWallet = useCallback(async () => {
     try {

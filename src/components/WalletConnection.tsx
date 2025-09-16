@@ -1,23 +1,25 @@
-import { ConnectWalletButton, useAgoric } from "@agoric/react-components";
+import { useAgoric } from "@agoric/react-components";
 import { useEffect, useState } from "react";
 import { Button } from "./ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "./ui/dialog";
-import { Copy, LogOut } from "lucide-react";
+import { Copy, LogOut, Check } from "lucide-react";
 import { useWalletManager } from "@/hooks/useWalletManager";
 import { useToast } from "@/hooks/use-toast";
+import { useWalletDialog } from "@/hooks/useWalletDialog";
 
 const WalletConnection = () => {
   const { purses } = useAgoric();
-  const { connectWallet, address, disconnect } = useWalletManager();
+  const { address, disconnect } = useWalletManager();
   const { toast } = useToast();
+  const { openDialog } = useWalletDialog();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [showCopySuccess, setShowCopySuccess] = useState(false);
 
   useEffect(() => {
     if (purses) {
@@ -28,12 +30,12 @@ const WalletConnection = () => {
   const handleCopyAddress = async () => {
     try {
       await navigator.clipboard.writeText(address);
-      toast({
-        title: "Address copied",
-        description: "Wallet address copied to clipboard",
-      });
+      // Show success checkmark
+      setShowCopySuccess(true);
+      setTimeout(() => setShowCopySuccess(false), 2000); // Hide after 2 seconds
     } catch (error) {
       console.error("Failed to copy address:", error);
+      // Only show toast for errors
       toast({
         title: "Copy failed",
         description: "Failed to copy address to clipboard",
@@ -50,6 +52,7 @@ const WalletConnection = () => {
       description: "You have been disconnected from your wallet",
     });
   };
+
   const truncate = (text: string, startChars: number, endChars: number) => {
     const start = text.substring(0, startChars);
     const end = text.substring(text.length - endChars, text.length);
@@ -66,21 +69,36 @@ const WalletConnection = () => {
         </DialogTrigger>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Keplr Connected</DialogTitle>
+            <div className="flex justify-center mb-3">
+              <img
+                src="/ui-icons/keplr.svg"
+                alt="Keplr"
+                className="w-14 h-14 mx-auto my-3"
+              />{" "}
+            </div>
+            <DialogTitle className="text-3xl font-heading font-normal text-white text-center">
+              Keplr Connected
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <div className="flex items-center space-x-2">
-                <div className="flex-1 p-3 border border-borderCard rounded-md font-mono text-button-secondary-foreground break-all">
+              <div className="flex items-center border border-borderCard rounded-md">
+                <div className="flex-1 p-3 font-mono text-button-secondary-foreground break-all">
                   {truncate(address, 16, 16)}
                 </div>
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={handleCopyAddress}
-                  className="shrink-0"
+                  className={`shrink-0 mr-2 transition-colors duration-200 ${
+                    showCopySuccess ? "text-green-500 bg-green-500/10" : ""
+                  }`}
                 >
-                  <Copy className="h-4 w-4" />
+                  {showCopySuccess ? (
+                    <Check className="h-4 w-4" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )}
                 </Button>
               </div>
             </div>
@@ -99,8 +117,8 @@ const WalletConnection = () => {
   }
 
   return (
-    <Button variant="nav" asChild>
-      <ConnectWalletButton onClick={connectWallet} />
+    <Button variant="nav" onClick={openDialog}>
+      Connect wallet
     </Button>
   );
 };

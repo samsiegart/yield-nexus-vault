@@ -77,9 +77,12 @@ export default {
         borderActionCta: "hsl(var(--border-action-cta))",
         borderCard: "hsl(var(--border-card))",
         navActive: "hsl(var(--nav-active))",
+        textActivated: "hsl(var(--text-activated))",
+        textOnActionInvert: "hsl(var(--text-on-action-invert))",
         badgePrimary: "hsl(var(--badge-primary))",
         dialogOverlay: "hsla(var(--dialog-overlay))",
         dialogBorder: "hsla(var(--dialog-border))",
+        dialogButtonBg: "hsla(var(--dialog-button-bg))",
         header: {
           bg: "rgba(0, 0, 0, 0.24)",
           border: "rgba(255, 255, 255, 0.05)",
