@@ -56,6 +56,7 @@ import {
 import Icon from "@/components/ui/icon";
 import StrategyCard from "@/components/StrategyCard";
 import { useWalletManager } from "@/hooks/useWalletManager";
+import { useWalletDialog } from "@/hooks/useWalletDialog";
 
 // Component for displaying APY with loading state
 const ApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
@@ -101,6 +102,7 @@ const StrategyApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
 const CreatePortfolioView: React.FC = () => {
   const { walletConnection, chainStorageWatcher: watcher } = useAgoric();
   const { connectWallet } = useWalletManager();
+  const { openDialog } = useWalletDialog();
   const [selectedStrategies, setSelectedStrategies] = useState<
     SelectedStrategy[]
   >([]);
@@ -204,7 +206,7 @@ const CreatePortfolioView: React.FC = () => {
 
   const clickCreatePortfolio = () => {
     if (!walletConnection) {
-      connectWallet();
+      openDialog();
     } else {
       setShowConfirmModal(true);
     }

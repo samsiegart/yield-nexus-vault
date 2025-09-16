@@ -13,7 +13,9 @@ import NotFound from "./pages/NotFound";
 import { setupPortfolioWatcher } from "./portfolioWatcher";
 import { FeedbackButton } from "./components/FeedbackButton";
 import { useWalletManager } from "./hooks/useWalletManager";
+import { useWalletAutoReconnect } from "./hooks/useWalletAutoReconnect";
 import { useToast } from "@/hooks/use-toast";
+import { WalletConnectionDialog } from "@/components/WalletConnectionDialog";
 
 const queryClient = new QueryClient();
 
@@ -43,6 +45,7 @@ const InnerApp = () => {
         <Toaster />
         <Sonner />
         <FeedbackButton />
+        <WalletConnectionDialog />
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -89,6 +92,9 @@ const App = () => {
     disconnect,
   } = useWalletManager();
   const { toast } = useToast();
+
+  // Auto-reconnect logic - only runs once at app level
+  useWalletAutoReconnect();
 
   // Global Keplr keystore change listener
   useEffect(() => {
