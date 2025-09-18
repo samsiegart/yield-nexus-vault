@@ -2,66 +2,20 @@
 
 UI for the proof-of-concept version of YMax. Generated with Lovable initially, but can't get lovable to build it after adding agoric dependencies, so the two way editing won't work (also tried replit to no avail).
 
-## How can I edit this code?
+## How to run it
 
-There are several ways of editing your application.
+- Use node `v20.18.0` ([nvm](https://github.com/nvm-sh/nvm?tab=readme-ov-file#installing-and-updating) is preferred to manage node versions)
+- Install yarn via corepack: https://yarnpkg.com/getting-started/install
+- Clone this repo
+- In the root of this repo, run `yarn install`
+- `yarn dev` for a dev server or `yarn build && yarn preview` to test a production build
 
-**Use your preferred IDE**
+## Environment Variables
 
-The only requirement is having Node.js & yarn installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+See `.env.example` to create your own `.env`. Right now it's only used for analytics and the app should still function without them (you may see some error messages in the console though).
 
-Follow these steps:
+## Usage
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+You can select devnet as the network in the dropdown in the nav bar and use https://devnet.faucet.agoric.net/ to get BLD and https://ymax-faucet.agoric-core.workers.dev/ to get an access token and USDC on devnet.
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-yarn install
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-yarn dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Agoric/ui-kit
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-
-## Deployment:
-
-There is CD pipeline which automatically deploys "main" to github pages on push.
-
-**⚠️ Manual deployment Incase CD not working:**
-
-Follow these steps:
-
-```sh
-yarn install && yarn build && yarn deploy
-```
-^ This will build & publish your local changes to github pages. Make sure you deploy code from `main` branch
-
+This should allow you to create your portfolio with your target allocations, but the USDC might not move to your positions unless the planner and relayers are running on devnet (TODO - track those statuses somehow).
