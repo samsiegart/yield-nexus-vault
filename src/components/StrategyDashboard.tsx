@@ -60,8 +60,7 @@ const StrategyDashboard: React.FC = () => {
   const { walletConnection } = useAgoric();
   const { data } = usePortfolioStore();
   const unifiedPositions = usePortfolioPositions();
-  const { optimizationSuggestions, shouldRebalance, rebalanceGains } =
-    useOptimizationSuggestions();
+  const { optimizationSuggestions } = useOptimizationSuggestions();
 
   // TODO: calculate gains
   const gainsValue = 0;
@@ -533,41 +532,6 @@ const StrategyDashboard: React.FC = () => {
                   </div>
                 </div>
               ))}
-              {shouldRebalance && (
-                <div>
-                  <div className="flex flex-row items-center justify-between bg-page-bg rounded-xl p-4">
-                    <div>
-                      <div className="flex flex-row items-center space-x-2">
-                        <h3 className="text-md font-medium text-white">
-                          Rebalance Portfolio
-                        </h3>
-                      </div>
-
-                      <p className="text-sm/6 text-table-text ">
-                        Adjust allocations to match your target percentages
-                      </p>
-                    </div>
-                    <div className="flex flex-row items-center space-x-6">
-                      <p className="text-sm text-table-text">
-                        <span className="text-white text-lg font-medium">
-                          +
-                          {new Intl.NumberFormat(undefined, {
-                            style: 'currency',
-                            currency: 'USD',
-                            minimumFractionDigits: 0,
-                            maximumFractionDigits: 0,
-                          }).format(rebalanceGains)}
-                        </span>{' '}
-                        / year potential impact
-                      </p>
-                      <Button>
-                        <Icon name="refresh-line" size={16} />
-                        Rebalance
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
             <div className="mb-2 flex flex-row items-center justify-between">
               <h2 className="text-lg font-medium text-white">

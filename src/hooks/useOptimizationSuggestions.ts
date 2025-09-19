@@ -16,8 +16,6 @@ export interface OptimizationSuggestion {
 // TODO: Query these from MCP or elsewhere instead of hardcoding for demo purposes
 export const useOptimizationSuggestions = (): {
   optimizationSuggestions: OptimizationSuggestion[];
-  shouldRebalance: boolean;
-  rebalanceGains: number;
 } => {
   const { data, positions } = usePortfolioStore();
   const { data: apyUSDN } = useApy('USDN');
@@ -111,7 +109,5 @@ export const useOptimizationSuggestions = (): {
 
   return {
     optimizationSuggestions,
-    shouldRebalance: true,
-    rebalanceGains: 1234,
   };
 };
