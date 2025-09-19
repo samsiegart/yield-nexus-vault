@@ -1,4 +1,4 @@
-import type { StrategyKey } from "@/constants/strategies";
+import type { StrategyKey } from '@/constants/strategies';
 
 export interface BaseStrategy {
   key: StrategyKey;

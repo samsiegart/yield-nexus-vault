@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from '@tanstack/react-query';
 
 /**
  * Fetches the USDN/USDC swap price from Noble swap API.
@@ -6,17 +6,17 @@ import { useQuery } from "@tanstack/react-query";
  */
 export const useUsdToUsdnRate = () => {
   return useQuery<number>({
-    queryKey: ["usdToUsdnRate"],
+    queryKey: ['usdToUsdnRate'],
     queryFn: async () => {
       const res = await fetch(
-        "https://noble-api.polkachu.com/noble/swap/v1/rates/uusdn"
+        'https://noble-api.polkachu.com/noble/swap/v1/rates/uusdn',
       );
-      if (!res.ok) throw new Error("Failed to fetch Noble swap rate");
+      if (!res.ok) throw new Error('Failed to fetch Noble swap rate');
       const json: unknown = await res.json();
 
       const priceStr = (json as { rates?: { price?: string }[] })?.rates?.[0]
         ?.price;
-      if (!priceStr) throw new Error("price missing");
+      if (!priceStr) throw new Error('price missing');
       return Number(priceStr); // price of 1 USDN in USDC
     },
     staleTime: 5 * 60 * 1000,

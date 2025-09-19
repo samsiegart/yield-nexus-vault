@@ -1,26 +1,26 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { ArrowRight } from "lucide-react";
-import { usePortfolioStore } from "@/store";
-import { BaseStrategy } from "@/types/portfolio";
-import { useUSDCBalance } from "@/hooks/useUSDCBalance";
-import { stringifyValue } from "@agoric/web-components";
-import { AmountInput, useAgoric } from "@agoric/react-components";
+} from '@/components/ui/select';
+import { ArrowRight } from 'lucide-react';
+import { usePortfolioStore } from '@/store';
+import { BaseStrategy } from '@/types/portfolio';
+import { useUSDCBalance } from '@/hooks/useUSDCBalance';
+import { stringifyValue } from '@agoric/web-components';
+import { AmountInput, useAgoric } from '@agoric/react-components';
 
 interface EnterStrategyModalProps {
   strategy: BaseStrategy | null;
@@ -40,7 +40,7 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
   const { positions, data } = usePortfolioStore();
   const { walletConnection } = useAgoric();
   const [selectedPositionId, setSelectedPositionId] = useState<string | null>(
-    null
+    null,
   );
   const [amount, setAmount] = useState<bigint>(0n);
 
@@ -51,7 +51,7 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
     if (defaultSourceId) {
       setSelectedPositionId(defaultSourceId);
     } else {
-      setSelectedPositionId("wallet");
+      setSelectedPositionId('wallet');
     }
 
     if (defaultAmount !== undefined) {
@@ -60,41 +60,41 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
   }, [positions, open, defaultSourceId, defaultAmount]);
 
   const selectedPosition = Object.values(positions).find(
-    (p) => p.key === selectedPositionId
+    p => p.key === selectedPositionId,
   );
-  const isWallet = selectedPositionId === "wallet";
+  const isWallet = selectedPositionId === 'wallet';
   const available = isWallet
     ? usdcBalance
-    : selectedPosition?.data?.netTransfers.value ?? 0n;
+    : (selectedPosition?.data?.netTransfers.value ?? 0n);
 
   const handleConfirm = () => {
     console.log(
-      "Reallocating",
-      stringifyValue(amount, "nat", 6, 2),
-      "from",
+      'Reallocating',
+      stringifyValue(amount, 'nat', 6, 2),
+      'from',
       selectedPosition?.key,
-      "to",
-      strategy?.key
+      'to',
+      strategy?.key,
     );
 
     if (!walletConnection) {
-      console.error("Wallet not connected");
+      console.error('Wallet not connected');
       return;
     }
 
     if (!data?.portfolioOfferId) {
-      console.error("Portfolio not found");
+      console.error('Portfolio not found');
       return;
     }
 
     if (!strategy) {
-      console.error("Strategy not found");
+      console.error('Strategy not found');
       return;
     }
 
     // Get current target allocations
     const currentTargetAllocations = data.targetAllocations || {};
-    console.log("currentTargetAllocations", currentTargetAllocations);
+    console.log('currentTargetAllocations', currentTargetAllocations);
 
     // Calculate total portfolio value in micro units
     const totalPortfolioValue = Object.values(positions).reduce((sum, pos) => {
@@ -113,7 +113,7 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
     });
 
     // Ensure all current positions are in the target allocations
-    Object.values(positions).forEach((position) => {
+    Object.values(positions).forEach(position => {
       if (position.data && !(position.key in newTargetAllocations)) {
         // Calculate current allocation as percentage of total portfolio
         const positionValue = position.data.netTransfers.value as bigint;
@@ -122,7 +122,7 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
             ? Number((positionValue * 10000n) / totalPortfolioValue)
             : 0;
         newTargetAllocations[position.key] = BigInt(
-          Math.floor(currentAllocation)
+          Math.floor(currentAllocation),
         );
       }
     });
@@ -136,15 +136,15 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
     // Calculate total current allocation value
     const totalCurrentAllocation = Object.values(newTargetAllocations).reduce(
       (sum, allocation) => sum + allocation,
-      0n
+      0n,
     );
 
     // Reduce the source allocation proportionally
-    if (selectedPosition && selectedPosition.key !== "wallet") {
+    if (selectedPosition && selectedPosition.key !== 'wallet') {
       const currentSourceAllocation =
         newTargetAllocations[selectedPosition.key] || 0n;
       const sourceReduction = BigInt(
-        Math.floor((percentageToMove * Number(totalCurrentAllocation)) / 100)
+        Math.floor((percentageToMove * Number(totalCurrentAllocation)) / 100),
       );
       newTargetAllocations[selectedPosition.key] =
         currentSourceAllocation > sourceReduction
@@ -155,7 +155,7 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
     // Add or increase the target strategy allocation by the same amount
     const currentTargetAllocation = newTargetAllocations[strategy.key] || 0n;
     const targetIncrease = BigInt(
-      Math.floor((percentageToMove * Number(totalCurrentAllocation)) / 100)
+      Math.floor((percentageToMove * Number(totalCurrentAllocation)) / 100),
     );
     newTargetAllocations[strategy.key] =
       currentTargetAllocation + targetIncrease;
@@ -170,20 +170,20 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
     // Make the offer using continuing offer pattern
     walletConnection.makeOffer(
       {
-        source: "continuing",
-        invitationMakerName: "Rebalance",
+        source: 'continuing',
+        invitationMakerName: 'Rebalance',
         previousOffer: data.portfolioOfferId,
       },
       { give: {} }, // Empty give since we're just reallocating
       offerArgs,
-      (update) => {
-        console.log("Reallocation offer update", update);
-        if (update.status === "accepted") {
-          console.log("Reallocation successful");
-        } else if (update.status === "error" || update.status === "rejected") {
-          console.error("Reallocation failed:", update);
+      update => {
+        console.log('Reallocation offer update', update);
+        if (update.status === 'accepted') {
+          console.log('Reallocation successful');
+        } else if (update.status === 'error' || update.status === 'rejected') {
+          console.error('Reallocation failed:', update);
         }
-      }
+      },
     );
 
     onOpenChange(false);
@@ -221,12 +221,12 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
                   >
                     <span className="mr-2">Agoric Wallet</span>
                     <span className="text-sm text-slate-400">
-                      Balance: {stringifyValue(usdcBalance, "nat", 6, 2)} USDC
+                      Balance: {stringifyValue(usdcBalance, 'nat', 6, 2)} USDC
                     </span>
                   </SelectItem>
                   <div className="h-px bg-slate-700 my-1" />
                   {/* Positions Section */}
-                  {Object.values(positions).map((pos) => (
+                  {Object.values(positions).map(pos => (
                     <SelectItem
                       key={pos.key}
                       value={pos.key}
@@ -234,13 +234,13 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
                     >
                       <span className="mr-2">{pos.data?.protocol}</span>
                       <span className="text-sm text-slate-400">
-                        Balance:{" "}
+                        Balance:{' '}
                         {stringifyValue(
                           pos.data?.netTransfers.value ?? 0n,
-                          "nat",
+                          'nat',
                           6,
-                          2
-                        )}{" "}
+                          2,
+                        )}{' '}
                         USDC
                       </span>
                     </SelectItem>
@@ -259,7 +259,7 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
                 className="w-full bg-slate-700/50 border border-slate-600 text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-md px-3 py-2 text-sm transition-colors"
               />
               <p className="text-xs text-slate-400 mt-1">
-                Available: {stringifyValue(available, "nat", 6, 2)} USDC
+                Available: {stringifyValue(available, 'nat', 6, 2)} USDC
               </p>
             </div>
             <Button

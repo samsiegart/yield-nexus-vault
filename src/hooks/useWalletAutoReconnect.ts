@@ -1,30 +1,21 @@
-import { useEffect, useRef } from "react";
-import { suggestChain } from "@agoric/web-components";
-import { useUIStore } from "@/store/ui";
-import { useWalletStore } from "@/store/wallet";
-import type { OfflineSigner } from "@cosmjs/proto-signing";
-
-declare global {
-  interface Window {
-    keplr?: {
-      enable: (chainId: string) => Promise<void>;
-      getOfflineSignerOnlyAmino: (chainId: string) => OfflineSigner;
-    };
-  }
-}
+import { useEffect, useRef } from 'react';
+import { suggestChain } from '@agoric/web-components';
+import { useUIStore } from '@/store/ui';
+import { useWalletStore } from '@/store/wallet';
+import type { OfflineSigner } from '@cosmjs/proto-signing';
 
 const chains = {
-  "agoric-devnet": {
-    chainId: "agoricdev-25",
-    restEndpoint: "https://devnet.api.agoric.net",
-    rpcEndpoint: "https://devnet.rpc.agoric.net",
-    networkConfigHref: "https://devnet.agoric.net/network-config",
+  'agoric-devnet': {
+    chainId: 'agoricdev-25',
+    restEndpoint: 'https://devnet.api.agoric.net',
+    rpcEndpoint: 'https://devnet.rpc.agoric.net',
+    networkConfigHref: 'https://devnet.agoric.net/network-config',
   },
   agoric: {
-    chainId: "agoric-3",
-    restEndpoint: "https://main.api.agoric.net",
-    rpcEndpoint: "https://main.rpc.agoric.net",
-    networkConfigHref: "https://main.agoric.net/network-config",
+    chainId: 'agoric-3',
+    restEndpoint: 'https://main.api.agoric.net',
+    rpcEndpoint: 'https://main.rpc.agoric.net',
+    networkConfigHref: 'https://main.agoric.net/network-config',
   },
 };
 
@@ -53,7 +44,7 @@ export const useWalletAutoReconnect = () => {
       !isConnecting &&
       !isAutoReconnecting.current
     ) {
-      console.log("Auto-reconnecting wallet...");
+      console.log('Auto-reconnecting wallet...');
       isAutoReconnecting.current = true;
 
       const autoReconnect = async () => {
@@ -62,7 +53,7 @@ export const useWalletAutoReconnect = () => {
           setError(null);
 
           if (!window.keplr) {
-            throw new Error("Please install Keplr extension");
+            throw new Error('Please install Keplr extension');
           }
 
           await suggestChain(networkConfigHref);
@@ -72,7 +63,7 @@ export const useWalletAutoReconnect = () => {
           const [account] = await signer.getAccounts();
           if (!account) {
             throw new Error(
-              `No account found for wallet keplr and chain ${chainId}`
+              `No account found for wallet keplr and chain ${chainId}`,
             );
           }
 
@@ -80,13 +71,13 @@ export const useWalletAutoReconnect = () => {
 
           if (!signer) {
             throw new Error(
-              `No offline signer found for wallet keplr and chain ${chainId}`
+              `No offline signer found for wallet keplr and chain ${chainId}`,
             );
           }
 
           setOfflineSigner(signer);
         } catch (error: unknown) {
-          console.error("Auto-reconnection failed:", error);
+          console.error('Auto-reconnection failed:', error);
           setError((error as Error).message);
           setWasConnected(false);
         } finally {

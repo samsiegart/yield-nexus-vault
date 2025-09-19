@@ -1,5 +1,5 @@
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 interface UIStore {
   chainName: string;
@@ -8,12 +8,12 @@ interface UIStore {
 
 export const useUIStore = create<UIStore>()(
   persist(
-    (set) => ({
-      chainName: "agoric-devnet",
+    set => ({
+      chainName: 'agoric-devnet',
       setChainName: (chainName: string) => set({ chainName }),
     }),
     {
-      name: "ui-store",
-    }
-  )
+      name: 'ui-store',
+    },
+  ),
 );

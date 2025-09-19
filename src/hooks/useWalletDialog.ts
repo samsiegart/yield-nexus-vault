@@ -1,15 +1,15 @@
-import { useState, useEffect } from "react";
-import { useWalletDialogStore } from "@/store/walletDialog";
-import { useWalletManager } from "@/hooks/useWalletManager";
-import { useToast } from "@/hooks/use-toast";
-import { getKeplr } from "@/utils/keplr";
+import { useState, useEffect } from 'react';
+import { useWalletDialogStore } from '@/store/walletDialog';
+import { useWalletManager } from '@/hooks/useWalletManager';
+import { useToast } from '@/hooks/use-toast';
+import { getKeplr } from '@/utils/keplr';
 
 export const useWalletDialog = () => {
   const { isOpen, openDialog, closeDialog } = useWalletDialogStore();
   const { connectWallet } = useWalletManager();
   const { toast } = useToast();
   const [isKeplrInstalled, setIsKeplrInstalled] = useState<boolean | null>(
-    null
+    null,
   );
 
   // Check Keplr installation on mount
@@ -19,7 +19,7 @@ export const useWalletDialog = () => {
         const keplr = await getKeplr();
         setIsKeplrInstalled(!!keplr);
       } catch (error) {
-        console.error("Error checking Keplr installation:", error);
+        console.error('Error checking Keplr installation:', error);
         setIsKeplrInstalled(false);
       }
     };
@@ -30,9 +30,9 @@ export const useWalletDialog = () => {
   const handleKeplrConnect = async () => {
     if (!isKeplrInstalled) {
       toast({
-        title: "Keplr not installed",
-        description: "Please install the Keplr browser extension",
-        variant: "destructive",
+        title: 'Keplr not installed',
+        description: 'Please install the Keplr browser extension',
+        variant: 'destructive',
       });
       return;
     }
@@ -41,11 +41,11 @@ export const useWalletDialog = () => {
       await connectWallet();
       closeDialog();
     } catch (error) {
-      console.error("Failed to connect wallet:", error);
+      console.error('Failed to connect wallet:', error);
       toast({
-        title: "Connection failed",
-        description: "Failed to connect to Keplr wallet",
-        variant: "destructive",
+        title: 'Connection failed',
+        description: 'Failed to connect to Keplr wallet',
+        variant: 'destructive',
       });
     }
   };

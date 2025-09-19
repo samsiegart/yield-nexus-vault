@@ -1,10 +1,10 @@
-import React from "react";
-import { Button } from "@/components/ui/button";
-import { useApy } from "@/hooks/useStrategyMetrics";
-import { formatApy } from "@/lib/utils";
-import { protocolIcons, chainIcons } from "@/constants/icons";
-import type { BaseStrategy } from "@/types/portfolio";
-import Icon from "@/components/ui/icon";
+import React from 'react';
+import { Button } from '@/components/ui/button';
+import { useApy } from '@/hooks/useStrategyMetrics';
+import { formatApy } from '@/lib/utils';
+import { protocolIcons, chainIcons } from '@/constants/icons';
+import type { BaseStrategy } from '@/types/portfolio';
+import Icon from '@/components/ui/icon';
 
 interface StrategyCardProps {
   strategy: BaseStrategy;

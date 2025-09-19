@@ -1,14 +1,14 @@
-import React from "react";
+import React from 'react';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import Icon from "@/components/ui/icon";
-import { useWalletDialog } from "@/hooks/useWalletDialog";
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import Icon from '@/components/ui/icon';
+import { useWalletDialog } from '@/hooks/useWalletDialog';
 
 export const WalletConnectionDialog: React.FC = () => {
   const { isOpen, closeDialog, isKeplrInstalled, handleKeplrConnect } =
@@ -25,14 +25,14 @@ export const WalletConnectionDialog: React.FC = () => {
             Connect wallet
           </DialogTitle>
           <DialogDescription className="text-sm text-center text-table-text">
-            By connecting your wallet, you agree to our{" "}
+            By connecting your wallet, you agree to our{' '}
             <a
               href="#"
               className="text-textActivated underline hover:opacity-80"
             >
               Terms of Service
-            </a>{" "}
-            and our{" "}
+            </a>{' '}
+            and our{' '}
             <a
               href="#"
               className="text-textActivated underline hover:opacity-80"
@@ -49,8 +49,8 @@ export const WalletConnectionDialog: React.FC = () => {
             disabled={!isKeplrInstalled}
             className={`w-full flex items-center justify-between px-4 py-6 text-md ${
               !isKeplrInstalled
-                ? "cursor-not-allowed opacity-60 hover:bg-transparent"
-                : ""
+                ? 'cursor-not-allowed opacity-60 hover:bg-transparent'
+                : ''
             }`}
             variant="nav"
           >

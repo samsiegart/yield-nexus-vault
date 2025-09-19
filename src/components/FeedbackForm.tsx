@@ -3,12 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { X, Send } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from './ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
@@ -46,9 +41,10 @@ export const FeedbackForm = ({ isOpen, onClose }: FeedbackFormProps) => {
     setIsSubmitting(true);
     try {
       // Google Apps Script Web App URL from environment variables with fallback
-      const GOOGLE_SCRIPT_URL = import.meta.env.VITE_FEEDBACK_ENDPOINT || 
+      const GOOGLE_SCRIPT_URL =
+        import.meta.env.VITE_FEEDBACK_ENDPOINT ||
         'https://script.google.com/macros/s/AKfycbx7nd2e1xq-gl0jXZ0NGddN6afeBzcB8giS9mvUPr9UuwtX8aA7XVJKuFPZ3gi23P5Z/exec';
-      
+
       const payload = {
         ...data,
         timestamp: new Date().toISOString(),
@@ -92,15 +88,11 @@ export const FeedbackForm = ({ isOpen, onClose }: FeedbackFormProps) => {
             Send us your feedback
           </DialogTitle>
         </DialogHeader>
-        
+
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">Name</Label>
-            <Input
-              id="name"
-              {...register('name')}
-              placeholder="Your name"
-            />
+            <Input id="name" {...register('name')} placeholder="Your name" />
             {errors.name && (
               <p className="text-sm text-red-500">{errors.name.message}</p>
             )}
@@ -159,11 +151,7 @@ export const FeedbackForm = ({ isOpen, onClose }: FeedbackFormProps) => {
             >
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex-1"
-            >
+            <Button type="submit" disabled={isSubmitting} className="flex-1">
               {isSubmitting ? (
                 'Sending...'
               ) : (

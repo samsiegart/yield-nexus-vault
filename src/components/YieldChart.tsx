@@ -1,9 +1,9 @@
-import React from "react";
+import React from 'react';
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@/components/ui/chart";
+} from '@/components/ui/chart';
 import {
   ComposedChart,
   Line,
@@ -12,39 +12,39 @@ import {
   CartesianGrid,
   Area,
   ReferenceLine,
-} from "recharts";
+} from 'recharts';
 
 // Fake data for the yield chart
 const yieldData = [
-  { date: "2024-01-15", value: 5000 },
-  { date: "2024-01-30", value: 5200 },
-  { date: "2024-02-14", value: 5400 },
-  { date: "2024-02-28", value: 4800 },
-  { date: "2024-03-15", value: 5100 },
-  { date: "2024-03-30", value: 5500 },
-  { date: "2024-04-15", value: 5700 },
-  { date: "2024-04-30", value: 5800 },
-  { date: "2024-05-15", value: 6000 },
-  { date: "2024-05-30", value: 6200 },
-  { date: "2024-06-15", value: 6400 },
-  { date: "2024-06-30", value: 6500 },
-  { date: "2024-07-15", value: 6700 },
-  { date: "2024-07-30", value: 6800 },
-  { date: "2024-08-15", value: 7000 },
-  { date: "2024-08-30", value: 7200 },
-  { date: "2024-09-15", value: 7400 },
-  { date: "2024-09-30", value: 7500 },
-  { date: "2024-10-15", value: 7700 },
-  { date: "2024-10-30", value: 7800 },
-  { date: "2024-11-15", value: 8000 },
-  { date: "2024-11-30", value: 8100 },
-  { date: "2024-12-15", value: 8200 },
+  { date: '2024-01-15', value: 5000 },
+  { date: '2024-01-30', value: 5200 },
+  { date: '2024-02-14', value: 5400 },
+  { date: '2024-02-28', value: 4800 },
+  { date: '2024-03-15', value: 5100 },
+  { date: '2024-03-30', value: 5500 },
+  { date: '2024-04-15', value: 5700 },
+  { date: '2024-04-30', value: 5800 },
+  { date: '2024-05-15', value: 6000 },
+  { date: '2024-05-30', value: 6200 },
+  { date: '2024-06-15', value: 6400 },
+  { date: '2024-06-30', value: 6500 },
+  { date: '2024-07-15', value: 6700 },
+  { date: '2024-07-30', value: 6800 },
+  { date: '2024-08-15', value: 7000 },
+  { date: '2024-08-30', value: 7200 },
+  { date: '2024-09-15', value: 7400 },
+  { date: '2024-09-30', value: 7500 },
+  { date: '2024-10-15', value: 7700 },
+  { date: '2024-10-30', value: 7800 },
+  { date: '2024-11-15', value: 8000 },
+  { date: '2024-11-30', value: 8100 },
+  { date: '2024-12-15', value: 8200 },
 ];
 
 const chartConfig = {
   value: {
-    label: "Portfolio Value",
-    color: "hsla(195, 66%, 49%, 1)",
+    label: 'Portfolio Value',
+    color: 'hsla(195, 66%, 49%, 1)',
   },
 };
 
@@ -52,16 +52,16 @@ interface YieldChartProps {
   height?: string;
 }
 
-const YieldChart: React.FC<YieldChartProps> = ({ height = "h-44" }) => {
+const YieldChart: React.FC<YieldChartProps> = ({ height = 'h-44' }) => {
   return (
     <div className={`w-full h-52 relative`}>
       {/* Time range buttons */}
       <div className="absolute top-2 left-4 z-20 flex space-x-1">
-        {["1 H", "4 H", "1 D", "1 W", "1 M", "All"].map((period) => (
+        {['1 H', '4 H', '1 D', '1 W', '1 M', 'All'].map(period => (
           <button
             key={period}
             className={`px-3 py-1 text-xs rounded-xl transition-colors text-table-text  hover:text-white ${
-              period === "1 H" && "text-white bg-button-secondary"
+              period === '1 H' && 'text-white bg-button-secondary'
             }`}
           >
             {period}
@@ -108,11 +108,11 @@ const YieldChart: React.FC<YieldChartProps> = ({ height = "h-44" }) => {
             fontSize={12}
             tickLine={false}
             axisLine={false}
-            tickFormatter={(value) => `${(value / 1000).toFixed(0)}k`}
+            tickFormatter={value => `${(value / 1000).toFixed(0)}k`}
             domain={[0, 8200]}
             ticks={[3000, 6000, 9000]}
             tick={{
-              fill: "hsla(0, 0%, 87%, 1)",
+              fill: 'hsla(0, 0%, 87%, 1)',
               fontSize: 12,
               fontWeight: 300,
             }}
@@ -125,9 +125,9 @@ const YieldChart: React.FC<YieldChartProps> = ({ height = "h-44" }) => {
               }
 
               const value = payload[0].value;
-              const formattedValue = new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: "USD",
+              const formattedValue = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
                 minimumFractionDigits: 0,
                 maximumFractionDigits: 0,
               }).format(Number(value));
@@ -135,31 +135,31 @@ const YieldChart: React.FC<YieldChartProps> = ({ height = "h-44" }) => {
               // Format the date to be user-friendly
               const dateString = payload[0].payload.date;
               const date = new Date(dateString);
-              const formattedDate = date.toLocaleDateString("en-US", {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
+              const formattedDate = date.toLocaleDateString('en-US', {
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric',
               });
 
               return (
                 <div
                   className="flex flex-col items-start p-3 gap-2 w-[180px] h-20"
                   style={{
-                    background: "rgba(0, 0, 0, 0.24)",
-                    border: "1px solid rgba(255, 255, 255, 0.05)",
-                    backdropFilter: "blur(12px)",
-                    borderRadius: "12px",
+                    background: 'rgba(0, 0, 0, 0.24)',
+                    border: '1px solid rgba(255, 255, 255, 0.05)',
+                    backdropFilter: 'blur(12px)',
+                    borderRadius: '12px',
                   }}
                 >
                   {/* Time section */}
                   <div className="flex flex-row items-center gap-2 w-full h-5">
                     <div
                       className="w-2 h-2 rounded-full"
-                      style={{ background: "#F4E4B9" }}
+                      style={{ background: '#F4E4B9' }}
                     />
                     <span
                       className="text-white font-medium text-sm leading-5"
-                      style={{ fontFamily: "Inter" }}
+                      style={{ fontFamily: 'Inter' }}
                     >
                       {formattedDate}
                     </span>
@@ -168,7 +168,7 @@ const YieldChart: React.FC<YieldChartProps> = ({ height = "h-44" }) => {
                   {/* Divider */}
                   <div
                     className="w-full h-px"
-                    style={{ border: "1px solid rgba(255, 255, 255, 0.1)" }}
+                    style={{ border: '1px solid rgba(255, 255, 255, 0.1)' }}
                   />
 
                   {/* Info section */}
@@ -176,13 +176,13 @@ const YieldChart: React.FC<YieldChartProps> = ({ height = "h-44" }) => {
                     <div className="flex flex-row justify-between items-center w-full h-5 gap-2">
                       <span
                         className="text-[#DEDEDE] font-medium text-xs leading-5"
-                        style={{ fontFamily: "Inter" }}
+                        style={{ fontFamily: 'Inter' }}
                       >
                         Value
                       </span>
                       <span
                         className="text-white font-bold text-xs leading-5"
-                        style={{ fontFamily: "Inter" }}
+                        style={{ fontFamily: 'Inter' }}
                       >
                         {formattedValue}
                       </span>
@@ -192,7 +192,7 @@ const YieldChart: React.FC<YieldChartProps> = ({ height = "h-44" }) => {
               );
             }}
             cursor={{
-              stroke: "hsla(196, 61%, 30%, 1)",
+              stroke: 'hsla(196, 61%, 30%, 1)',
               strokeWidth: 2,
             }}
           />
@@ -224,7 +224,7 @@ const YieldChart: React.FC<YieldChartProps> = ({ height = "h-44" }) => {
             dot={false}
             activeDot={{
               r: 4,
-              fill: "#F4E4B9",
+              fill: '#F4E4B9',
             }}
           />
         </ComposedChart>

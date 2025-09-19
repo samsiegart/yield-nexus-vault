@@ -1,4 +1,4 @@
-import OpportunitiesView from "@/components/OpportunitiesView";
+import OpportunitiesView from '@/components/OpportunitiesView';
 
 const Discover = () => {
   return (

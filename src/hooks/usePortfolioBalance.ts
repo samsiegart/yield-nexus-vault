@@ -1,4 +1,4 @@
-import { usePortfolioStore } from "@/store";
+import { usePortfolioStore } from '@/store';
 
 export const usePortfolioBalance = () => {
   const { positions } = usePortfolioStore();

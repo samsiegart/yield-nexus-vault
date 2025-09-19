@@ -2,15 +2,15 @@ name: Deploy ymax-poc-ui to GitHub Pages
 
 on:
   push:
-    branches: [ main ]  
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write   # needed to push to gh-pages branch
+  contents: write # needed to push to gh-pages branch
 
-#  To avoid multiple parallel deployments at same time. 
+#  To avoid multiple parallel deployments at same time.
 concurrency:
-  group: "pages"
+  group: 'pages'
   cancel-in-progress: true
 
 jobs:

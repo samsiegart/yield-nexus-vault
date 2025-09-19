@@ -1,12 +1,12 @@
-import { AgoricChainStoragePathKind as Kind } from "@agoric/rpc";
+import { AgoricChainStoragePathKind as Kind } from '@agoric/rpc';
 import {
   Position,
   PositionData,
   PortfolioData,
   usePortfolioStore,
-} from "./store";
-import { fetchPositionBalance } from "./lib/spectrumApi";
-import { canQuerySpectrumBalance } from "./lib/chainMapping";
+} from './store';
+import { fetchPositionBalance } from './lib/spectrumApi';
+import { canQuerySpectrumBalance } from './lib/chainMapping';
 
 /**
  * Set up watchers to track the user's on-chain portfolio positions.
@@ -20,14 +20,14 @@ export function setupPortfolioWatcher(
     | Map<string, Record<string, string>>
     | Record<string, Record<string, string>>
     | undefined,
-  chainStorageWatcherInput: unknown
+  chainStorageWatcherInput: unknown,
 ) {
   // ChainStorageWatcher from @agoric/react-components is not exported with a TS type.
   // We treat it as unknown here and cast where required.
   const chainStorageWatcher = chainStorageWatcherInput as {
     watchLatest: <T>(
       path: [typeof Kind.Data | typeof Kind.Children, string],
-      cb: (value: T) => void
+      cb: (value: T) => void,
     ) => () => void;
   };
 
@@ -41,13 +41,13 @@ export function setupPortfolioWatcher(
   // Function to fetch and update balance for a position
   async function updatePositionBalance(
     positionKey: string,
-    positionData: PositionData
+    positionData: PositionData,
   ) {
     if (
       !canQuerySpectrumBalance(positionData.accountId, positionData.protocol)
     ) {
       console.debug(
-        `[PortfolioWatcher] Cannot query Spectrum API for ${positionData.protocol} position`
+        `[PortfolioWatcher] Cannot query Spectrum API for ${positionData.protocol} position`,
       );
       return;
     }
@@ -55,7 +55,7 @@ export function setupPortfolioWatcher(
     try {
       const balance = await fetchPositionBalance(
         positionData.accountId,
-        positionData.protocol
+        positionData.protocol,
       );
       if (balance) {
         // Update position with balance data
@@ -67,23 +67,23 @@ export function setupPortfolioWatcher(
         });
         console.debug(
           `[PortfolioWatcher] Updated balance for ${positionKey}:`,
-          balance
+          balance,
         );
       }
     } catch (error) {
       console.error(
         `[PortfolioWatcher] Error fetching balance for ${positionKey}:`,
-        error
+        error,
       );
     }
   }
 
   // Function to refresh all active position balances
   async function refreshAllBalances() {
-    console.debug("[PortfolioWatcher] Manually refreshing all balances");
+    console.debug('[PortfolioWatcher] Manually refreshing all balances');
     const promises = Array.from(activePositions.entries()).map(
       ([positionKey, positionData]) =>
-        updatePositionBalance(positionKey, positionData)
+        updatePositionBalance(positionKey, positionData),
     );
     await Promise.allSettled(promises);
   }
@@ -93,7 +93,7 @@ export function setupPortfolioWatcher(
   // ------------------------------------------------------------
   const offers = offersMapInput;
 
-  console.debug("[PortfolioWatcher] offerIdsToPublicSubscribers:", offers);
+  console.debug('[PortfolioWatcher] offerIdsToPublicSubscribers:', offers);
 
   if (!offers) {
     // Nothing to watch yet
@@ -107,14 +107,14 @@ export function setupPortfolioWatcher(
     offers instanceof Map ? offers.entries() : Object.entries(offers);
 
   for (const [id, entry] of iterate) {
-    if (entry && typeof entry === "object" && "portfolio" in entry) {
+    if (entry && typeof entry === 'object' && 'portfolio' in entry) {
       portfolioPath = (entry as Record<string, string>).portfolio;
       portfolioOfferId = id;
       console.debug(
-        "[PortfolioWatcher] Found portfolio vstorage path:",
+        '[PortfolioWatcher] Found portfolio vstorage path:',
         portfolioPath,
-        "with offer ID:",
-        id
+        'with offer ID:',
+        id,
       );
       break;
     }
@@ -122,7 +122,7 @@ export function setupPortfolioWatcher(
 
   if (!portfolioPath) {
     console.debug(
-      "[PortfolioWatcher] No portfolio path found – user may have no positions yet."
+      '[PortfolioWatcher] No portfolio path found – user may have no positions yet.',
     );
     // No portfolio found – user likely has no positions yet.
     return () => {};
@@ -133,31 +133,31 @@ export function setupPortfolioWatcher(
   // ------------------------------------------------------------
   const rootWatcherStop = chainStorageWatcher.watchLatest<
     Record<string, unknown>
-  >([Kind.Data, portfolioPath], (data) => {
-    console.debug("[PortfolioWatcher] Received portfolio data:", data);
+  >([Kind.Data, portfolioPath], data => {
+    console.debug('[PortfolioWatcher] Received portfolio data:', data);
 
     if (data) {
       // Extract target allocations
       const targetAllocations: Record<string, number> = {};
-      if (data.targetAllocation && typeof data.targetAllocation === "object") {
+      if (data.targetAllocation && typeof data.targetAllocation === 'object') {
         const rawAllocations = data.targetAllocation as Record<string, unknown>;
         for (const [key, value] of Object.entries(rawAllocations)) {
           let numVal: number | undefined;
 
-          if (typeof value === "number") {
+          if (typeof value === 'number') {
             numVal = value;
-          } else if (typeof value === "bigint") {
+          } else if (typeof value === 'bigint') {
             numVal = Number(value);
-          } else if (typeof value === "string") {
+          } else if (typeof value === 'string') {
             const num = Number(value);
             if (!isNaN(num)) {
               numVal = num;
             }
           } else if (
             value &&
-            typeof value === "object" &&
-            "value" in value &&
-            typeof (value as { value: unknown }).value !== "undefined"
+            typeof value === 'object' &&
+            'value' in value &&
+            typeof (value as { value: unknown }).value !== 'undefined'
           ) {
             const num = Number((value as { value: unknown }).value);
             if (!isNaN(num)) {
@@ -175,10 +175,10 @@ export function setupPortfolioWatcher(
 
       // Extract account IDs by chain
       const accountIdByChain: Record<string, string> = {};
-      if (data.accountIdByChain && typeof data.accountIdByChain === "object") {
+      if (data.accountIdByChain && typeof data.accountIdByChain === 'object') {
         const rawAccountIds = data.accountIdByChain as Record<string, unknown>;
         for (const [chain, accountId] of Object.entries(rawAccountIds)) {
-          if (typeof accountId === "string") {
+          if (typeof accountId === 'string') {
             accountIdByChain[chain] = accountId;
           }
         }
@@ -191,7 +191,7 @@ export function setupPortfolioWatcher(
         accountIdByChain,
       };
 
-      console.debug("[PortfolioWatcher] Parsed portfolio data:", portfolioData);
+      console.debug('[PortfolioWatcher] Parsed portfolio data:', portfolioData);
       setData(portfolioData);
     }
   });
@@ -208,33 +208,33 @@ export function setupPortfolioWatcher(
   // Set up periodic balance refresh (every 30 seconds)
   const balanceRefreshInterval = setInterval(() => {
     console.debug(
-      "[PortfolioWatcher] Refreshing balances for",
+      '[PortfolioWatcher] Refreshing balances for',
       activePositions.size,
-      "positions"
+      'positions',
     );
     refreshAllBalances();
   }, 30000);
 
   const positionsRoot = `${portfolioPath}.positions`;
-  console.debug("[PortfolioWatcher] Watching positions root:", positionsRoot);
+  console.debug('[PortfolioWatcher] Watching positions root:', positionsRoot);
   let lastTokenPathSet = new Set<string>();
 
   const childWatcherStop = chainStorageWatcher.watchLatest<
     Array<[string, unknown]>
   >([Kind.Children, positionsRoot], (entries: unknown[]) => {
     console.debug(
-      "[PortfolioWatcher] Child entries under positions root:",
-      entries
+      '[PortfolioWatcher] Child entries under positions root:',
+      entries,
     );
 
-    const tokenPaths = entries.map((entry) => {
+    const tokenPaths = entries.map(entry => {
       const suffix = Array.isArray(entry)
         ? (entry[0] as string)
         : (entry as string);
       return `${positionsRoot}.${suffix}`;
     });
 
-    console.debug("[PortfolioWatcher] Derived token paths:", tokenPaths);
+    console.debug('[PortfolioWatcher] Derived token paths:', tokenPaths);
 
     const newSet = new Set(tokenPaths);
 
@@ -242,18 +242,18 @@ export function setupPortfolioWatcher(
     if (
       newSet.size > 0 &&
       newSet.size === lastTokenPathSet.size &&
-      [...newSet].every((p) => lastTokenPathSet.has(p))
+      [...newSet].every(p => lastTokenPathSet.has(p))
     ) {
       return;
     }
 
     // Remove positions that are no longer active
-    const removedPaths = [...lastTokenPathSet].filter((p) => !newSet.has(p));
-    removedPaths.forEach((path) => {
-      const positionKey = path.split(".").pop() || path;
+    const removedPaths = [...lastTokenPathSet].filter(p => !newSet.has(p));
+    removedPaths.forEach(path => {
+      const positionKey = path.split('.').pop() || path;
       activePositions.delete(positionKey);
       console.debug(
-        `[PortfolioWatcher] Removed position ${positionKey} from tracking`
+        `[PortfolioWatcher] Removed position ${positionKey} from tracking`,
       );
     });
 
@@ -265,10 +265,10 @@ export function setupPortfolioWatcher(
 
   function subscribeToPositionTokens(tokenPaths: string[]) {
     // Clean up any previous token watchers
-    innerStops.splice(0, innerStops.length).forEach((stop) => stop());
+    innerStops.splice(0, innerStops.length).forEach(stop => stop());
 
-    tokenPaths.forEach((path) => {
-      const positionKey = path.split(".").pop() || path;
+    tokenPaths.forEach(path => {
+      const positionKey = path.split('.').pop() || path;
 
       // Set initial loading state for this position
       setPositionData(positionKey, {
@@ -280,29 +280,29 @@ export function setupPortfolioWatcher(
 
       const stop = chainStorageWatcher.watchLatest<unknown>(
         [Kind.Data, path],
-        (value) => {
-          console.debug("[PortfolioWatcher] Received data for", path, value);
+        value => {
+          console.debug('[PortfolioWatcher] Received data for', path, value);
 
           try {
-            if (value && typeof value === "object") {
+            if (value && typeof value === 'object') {
               const data = value as Record<string, unknown>;
 
               // Extract position data
               const positionData: PositionData = {
-                protocol: (data.protocol as string) || "Unknown",
-                accountId: (data.accountId as string) || "",
+                protocol: (data.protocol as string) || 'Unknown',
+                accountId: (data.accountId as string) || '',
                 netTransfers: (data.netTransfers as {
-                  brand: { name: "nat" };
+                  brand: { name: 'nat' };
                   value: bigint;
-                }) || { brand: { name: "nat" }, value: 0n },
+                }) || { brand: { name: 'nat' }, value: 0n },
                 totalIn: (data.totalIn as {
-                  brand: { name: "nat" };
+                  brand: { name: 'nat' };
                   value: bigint;
-                }) || { brand: { name: "nat" }, value: 0n },
+                }) || { brand: { name: 'nat' }, value: 0n },
                 totalOut: (data.totalOut as {
-                  brand: { name: "nat" };
+                  brand: { name: 'nat' };
                   value: bigint;
-                }) || { brand: { name: "nat" }, value: 0n },
+                }) || { brand: { name: 'nat' }, value: 0n },
               };
 
               // Update position with data
@@ -327,17 +327,17 @@ export function setupPortfolioWatcher(
             }
           } catch (error) {
             console.error(
-              "[PortfolioWatcher] Error processing position data:",
-              error
+              '[PortfolioWatcher] Error processing position data:',
+              error,
             );
             setPositionData(positionKey, {
               loading: false,
               error:
-                error instanceof Error ? error : new Error("Unknown error"),
+                error instanceof Error ? error : new Error('Unknown error'),
               data: undefined,
             });
           }
-        }
+        },
       );
       innerStops.push(stop);
     });
@@ -347,7 +347,7 @@ export function setupPortfolioWatcher(
   return () => {
     childWatcherStop();
     rootWatcherStop();
-    innerStops.forEach((stop) => stop());
+    innerStops.forEach(stop => stop());
     clearInterval(balanceRefreshInterval);
   };
 }
