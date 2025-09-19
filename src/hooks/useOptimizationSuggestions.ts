@@ -1,111 +1,143 @@
-import { useEffect, useMemo } from 'react';
 import { StrategyKey } from '@/constants/strategies';
 import { usePortfolioStore } from '@/store';
-import { useApy } from '@/hooks/useStrategyMetrics';
+import { useEffect, useState } from 'react';
 
 export interface OptimizationSuggestion {
   id: string;
   title: string;
   subtitle: string;
   gain: number;
-  sourceKey: StrategyKey;
-  targetKey: StrategyKey;
+  sourceKey: StrategyKey | string;
+  targetKey: StrategyKey | string;
   percent: number;
 }
 
-// TODO: Query these from MCP or elsewhere instead of hardcoding for demo purposes
+interface OptimizationCandidateAction {
+  kind: string;
+  fromPoolId?: string;
+  toPoolId?: string;
+  amountStable?: number;
+  reason?: string;
+  impact?: {
+    deltaScore?: number;
+    deltaMu?: number;
+    deltaSigma?: number;
+  };
+}
+
+interface OptimizationCandidate {
+  label: string;
+  summary?: string;
+  targetWeights?: Record<string, number>;
+  actions?: OptimizationCandidateAction[];
+}
+
+interface OptimizationCandidateResponse {
+  message?: string;
+  data?: OptimizationCandidate[];
+}
+
 export const useOptimizationSuggestions = (): {
   optimizationSuggestions: OptimizationSuggestion[];
 } => {
-  const { data, positions } = usePortfolioStore();
-  const { data: apyUSDN } = useApy('USDN');
-  const { data: apyUSDNVault } = useApy('USDNVault');
-  const { data: apyAaveEthereum } = useApy('Aave_Ethereum');
-  const { data: apyAaveArbitrum } = useApy('Aave_Arbitrum');
-  const { data: apyCompoundEthereum } = useApy('Compound_Ethereum');
+  const { data } = usePortfolioStore();
+
+  const [optimizationSuggestions, setOptimizationSuggestions] = useState<
+    OptimizationSuggestion[]
+  >([]);
 
   const portfolioId = data?.portfolioOfferId ?? null;
 
-  const actualAllocations = useMemo(() => {
-    const totalPortfolioValue = Object.values(positions).reduce((sum, pos) => {
-      if (pos?.data) {
-        if (pos.data.balance) {
-          return sum + pos.data.balance.netBalance;
-        }
-        return sum + (pos.data.netTransfers.value as bigint);
+  // TODO handle data service and current portfolio globally
+  const resolvedPortfolioId = portfolioId ?? 'mock-1';
+  const endpoint = `https://ymax-data-service.agoric-core.workers.dev/optimization/candidates?portfolioId=${encodeURIComponent(
+    resolvedPortfolioId,
+  )}`;
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const mapCandidateToSuggestion = (
+      candidate: OptimizationCandidate,
+      index: number,
+    ): OptimizationSuggestion | null => {
+      const primaryAction = candidate.actions?.[0];
+      if (!primaryAction) {
+        return null;
       }
-      return sum;
-    }, 0n);
 
-    const allocationMap: Record<string, number> = {};
+      const percentFromReason = primaryAction.reason?.match(/(\d+(?:\.\d+)?)%/);
+      const weightPercent = primaryAction.toPoolId
+        ? (candidate.targetWeights?.[primaryAction.toPoolId] ?? null)
+        : null;
 
-    Object.values(positions).forEach(pos => {
-      if (!pos?.data) return;
-      const balance = pos.data.balance
-        ? pos.data.balance.netBalance
-        : (pos.data.netTransfers.value as bigint);
-      const percent =
-        totalPortfolioValue > 0n
-          ? Number((balance * 100n) / totalPortfolioValue)
-          : 0;
-      allocationMap[pos.key] = percent;
-    });
+      const percent = Math.round(
+        percentFromReason
+          ? Number.parseFloat(percentFromReason[1])
+          : weightPercent !== null && weightPercent !== undefined
+            ? weightPercent * 100
+            : 0,
+      );
 
-    return allocationMap;
-  }, [positions]);
+      const gain = Math.max(
+        0,
+        Math.round(
+          (primaryAction.impact?.deltaMu ?? 0) *
+            (primaryAction.amountStable ?? 0),
+        ),
+      );
 
-  const apys = useMemo(
-    () => ({
-      USDN: apyUSDN ?? null,
-      USDNVault: apyUSDNVault ?? null,
-      Aave_Ethereum: apyAaveEthereum ?? null,
-      Aave_Arbitrum: apyAaveArbitrum ?? null,
-      Compound_Ethereum: apyCompoundEthereum ?? null,
-    }),
-    [
-      apyUSDN,
-      apyUSDNVault,
-      apyAaveEthereum,
-      apyAaveArbitrum,
-      apyCompoundEthereum,
-    ],
-  );
+      return {
+        id: `${candidate.label}-${index}`,
+        title: candidate.label,
+        subtitle: primaryAction.reason ?? candidate.summary ?? '',
+        gain,
+        sourceKey: primaryAction.fromPoolId ?? '',
+        targetKey: primaryAction.toPoolId ?? '',
+        percent,
+      };
+    };
+
+    const fetchCandidates = async () => {
+      try {
+        const response = await fetch(endpoint, {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(
+            `Failed to fetch optimization candidates: ${response.status}`,
+          );
+        }
+
+        const payload =
+          (await response.json()) as OptimizationCandidateResponse;
+        const parsedSuggestions = (payload.data ?? [])
+          .map(mapCandidateToSuggestion)
+          .filter(
+            (candidate): candidate is OptimizationSuggestion => !!candidate,
+          );
+
+        setOptimizationSuggestions(parsedSuggestions);
+      } catch (error) {
+        if ((error as Error).name === 'AbortError') {
+          return;
+        }
+        console.error('[useOptimizationSuggestions]', error);
+      }
+    };
+
+    fetchCandidates();
+
+    return () => {
+      controller.abort();
+    };
+  }, [endpoint]);
 
   useEffect(() => {
     // Context needed for the optimization query implementation
     console.log('[useOptimizationSuggestions] portfolioId', portfolioId);
-    console.log(
-      '[useOptimizationSuggestions] targetAllocations',
-      data?.targetAllocations ?? {},
-    );
-    console.log(
-      '[useOptimizationSuggestions] currentActualAllocations',
-      actualAllocations,
-    );
-    console.log('[useOptimizationSuggestions] apys', apys);
-  }, [portfolioId, data?.targetAllocations, actualAllocations, apys]);
-
-  const optimizationSuggestions: OptimizationSuggestion[] = [
-    {
-      id: '1',
-      title: 'Move AAVE allocation from Arbitrum to Ethereum',
-      subtitle: 'Ethereum has a 1.4% higher APY for AAVE',
-      gain: 1234, // USD per year
-      sourceKey: 'Aave_Arbitrum',
-      targetKey: 'Aave_Ethereum',
-      percent: 100, // 100% of the allocation
-    },
-    {
-      id: '2',
-      title: 'Move Compound allocation to Boost USDN',
-      subtitle:
-        'Boost USDN provides significantly higher yield with acceptable increase in exposure',
-      gain: 506, // USD per year
-      sourceKey: 'Compound_Ethereum',
-      targetKey: 'USDNVault',
-      percent: 100, // 100% of the allocation
-    },
-  ];
+  }, [portfolioId]);
 
   return {
     optimizationSuggestions,
