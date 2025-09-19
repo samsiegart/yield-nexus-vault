@@ -1,21 +1,21 @@
-import { AgoricProvider, useAgoric } from "@agoric/react-components";
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { useEffect } from "react";
-import Layout from "./components/Layout";
-import Dashboard from "./pages/Dashboard";
-import Discover from "./pages/Discover";
-import Activity from "./pages/Activity";
-import NotFound from "./pages/NotFound";
-import { setupPortfolioWatcher } from "./portfolioWatcher";
-import { FeedbackButton } from "./components/FeedbackButton";
-import { useWalletManager } from "./hooks/useWalletManager";
-import { useWalletAutoReconnect } from "./hooks/useWalletAutoReconnect";
-import { useToast } from "@/hooks/use-toast";
-import { WalletConnectionDialog } from "@/components/WalletConnectionDialog";
+import { AgoricProvider, useAgoric } from '@agoric/react-components';
+import { Toaster } from '@/components/ui/toaster';
+import { Toaster as Sonner } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import Layout from './components/Layout';
+import Dashboard from './pages/Dashboard';
+import Discover from './pages/Discover';
+import Activity from './pages/Activity';
+import NotFound from './pages/NotFound';
+import { setupPortfolioWatcher } from './portfolioWatcher';
+import { FeedbackButton } from './components/FeedbackButton';
+import { useWalletManager } from './hooks/useWalletManager';
+import { useWalletAutoReconnect } from './hooks/useWalletAutoReconnect';
+import { useToast } from '@/hooks/use-toast';
+import { WalletConnectionDialog } from '@/components/WalletConnectionDialog';
 
 const queryClient = new QueryClient();
 
@@ -26,14 +26,14 @@ const InnerApp = () => {
     if (!offerIdsToPublicSubscribers || !chainStorageWatcher) {
       return;
     }
-    console.debug("[App] Setting up portfolio watcher");
+    console.debug('[App] Setting up portfolio watcher');
 
     const stop = setupPortfolioWatcher(
       offerIdsToPublicSubscribers,
-      chainStorageWatcher
+      chainStorageWatcher,
     );
     return () => {
-      if (typeof stop === "function") {
+      if (typeof stop === 'function') {
         stop();
       }
     };
@@ -99,20 +99,20 @@ const App = () => {
   // Global Keplr keystore change listener
   useEffect(() => {
     const handleKeystoreChange = () => {
-      console.log("Keplr keystore changed, disconnecting wallet...");
+      console.log('Keplr keystore changed, disconnecting wallet...');
       disconnect();
       toast({
-        title: "Account Changed",
+        title: 'Account Changed',
         description:
-          "Your Keplr account has changed. Please reconnect your wallet.",
-        variant: "destructive",
+          'Your Keplr account has changed. Please reconnect your wallet.',
+        variant: 'destructive',
       });
     };
 
-    window.addEventListener("keplr_keystorechange", handleKeystoreChange);
+    window.addEventListener('keplr_keystorechange', handleKeystoreChange);
 
     return () => {
-      window.removeEventListener("keplr_keystorechange", handleKeystoreChange);
+      window.removeEventListener('keplr_keystorechange', handleKeystoreChange);
     };
   }, [disconnect, toast]);
 
@@ -124,7 +124,7 @@ const App = () => {
       offlineSigner={offlineSigner}
       chainName={chainName}
       onConnectionError={() => {
-        console.error("Connection error");
+        console.error('Connection error');
       }}
     >
       <InnerApp />

@@ -1,7 +1,7 @@
-import { useEffect, useMemo } from "react";
-import { StrategyKey } from "@/constants/strategies";
-import { usePortfolioStore } from "@/store";
-import { useApy } from "@/hooks/useStrategyMetrics";
+import { useEffect, useMemo } from 'react';
+import { StrategyKey } from '@/constants/strategies';
+import { usePortfolioStore } from '@/store';
+import { useApy } from '@/hooks/useStrategyMetrics';
 
 export interface OptimizationSuggestion {
   id: string;
@@ -20,11 +20,11 @@ export const useOptimizationSuggestions = (): {
   rebalanceGains: number;
 } => {
   const { data, positions } = usePortfolioStore();
-  const { data: apyUSDN } = useApy("USDN");
-  const { data: apyUSDNVault } = useApy("USDNVault");
-  const { data: apyAaveEthereum } = useApy("Aave_Ethereum");
-  const { data: apyAaveArbitrum } = useApy("Aave_Arbitrum");
-  const { data: apyCompoundEthereum } = useApy("Compound_Ethereum");
+  const { data: apyUSDN } = useApy('USDN');
+  const { data: apyUSDNVault } = useApy('USDNVault');
+  const { data: apyAaveEthereum } = useApy('Aave_Ethereum');
+  const { data: apyAaveArbitrum } = useApy('Aave_Arbitrum');
+  const { data: apyCompoundEthereum } = useApy('Compound_Ethereum');
 
   const portfolioId = data?.portfolioOfferId ?? null;
 
@@ -41,7 +41,7 @@ export const useOptimizationSuggestions = (): {
 
     const allocationMap: Record<string, number> = {};
 
-    Object.values(positions).forEach((pos) => {
+    Object.values(positions).forEach(pos => {
       if (!pos?.data) return;
       const balance = pos.data.balance
         ? pos.data.balance.netBalance
@@ -70,41 +70,41 @@ export const useOptimizationSuggestions = (): {
       apyAaveEthereum,
       apyAaveArbitrum,
       apyCompoundEthereum,
-    ]
+    ],
   );
 
   useEffect(() => {
     // Context needed for the optimization query implementation
-    console.log("[useOptimizationSuggestions] portfolioId", portfolioId);
+    console.log('[useOptimizationSuggestions] portfolioId', portfolioId);
     console.log(
-      "[useOptimizationSuggestions] targetAllocations",
-      data?.targetAllocations ?? {}
+      '[useOptimizationSuggestions] targetAllocations',
+      data?.targetAllocations ?? {},
     );
     console.log(
-      "[useOptimizationSuggestions] currentActualAllocations",
-      actualAllocations
+      '[useOptimizationSuggestions] currentActualAllocations',
+      actualAllocations,
     );
-    console.log("[useOptimizationSuggestions] apys", apys);
+    console.log('[useOptimizationSuggestions] apys', apys);
   }, [portfolioId, data?.targetAllocations, actualAllocations, apys]);
 
   const optimizationSuggestions: OptimizationSuggestion[] = [
     {
-      id: "1",
-      title: "Move AAVE allocation from Arbitrum to Ethereum",
-      subtitle: "Ethereum has a 1.4% higher APY for AAVE",
+      id: '1',
+      title: 'Move AAVE allocation from Arbitrum to Ethereum',
+      subtitle: 'Ethereum has a 1.4% higher APY for AAVE',
       gain: 1234, // USD per year
-      sourceKey: "Aave_Arbitrum",
-      targetKey: "Aave_Ethereum",
+      sourceKey: 'Aave_Arbitrum',
+      targetKey: 'Aave_Ethereum',
       percent: 100, // 100% of the allocation
     },
     {
-      id: "2",
-      title: "Move Compound allocation to Boost USDN",
+      id: '2',
+      title: 'Move Compound allocation to Boost USDN',
       subtitle:
-        "Boost USDN provides significantly higher yield with acceptable increase in exposure",
+        'Boost USDN provides significantly higher yield with acceptable increase in exposure',
       gain: 506, // USD per year
-      sourceKey: "Compound_Ethereum",
-      targetKey: "USDNVault",
+      sourceKey: 'Compound_Ethereum',
+      targetKey: 'USDNVault',
       percent: 100, // 100% of the allocation
     },
   ];

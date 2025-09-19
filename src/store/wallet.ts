@@ -1,6 +1,6 @@
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import type { OfflineSigner } from "@cosmjs/proto-signing";
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import type { OfflineSigner } from '@cosmjs/proto-signing';
 
 interface WalletStore {
   address: string;
@@ -20,32 +20,32 @@ interface WalletStore {
 
 export const useWalletStore = create<WalletStore>()(
   persist(
-    (set) => ({
-      address: "",
+    set => ({
+      address: '',
       offlineSigner: undefined,
       isConnecting: false,
       error: null,
       wasConnected: false,
 
-      setAddress: (address) => set({ address }),
-      setOfflineSigner: (signer) => set({ offlineSigner: signer }),
-      setIsConnecting: (connecting) => set({ isConnecting: connecting }),
-      setError: (error) => set({ error }),
-      setWasConnected: (connected) => set({ wasConnected: connected }),
+      setAddress: address => set({ address }),
+      setOfflineSigner: signer => set({ offlineSigner: signer }),
+      setIsConnecting: connecting => set({ isConnecting: connecting }),
+      setError: error => set({ error }),
+      setWasConnected: connected => set({ wasConnected: connected }),
       disconnect: () =>
         set({
-          address: "",
+          address: '',
           offlineSigner: undefined,
           error: null,
           wasConnected: false,
         }),
     }),
     {
-      name: "wallet-store",
+      name: 'wallet-store',
       // Only persist the connection status, not sensitive wallet data
-      partialize: (state) => ({
+      partialize: state => ({
         wasConnected: state.wasConnected,
       }),
-    }
-  )
+    },
+  ),
 );

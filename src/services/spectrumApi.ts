@@ -1,17 +1,17 @@
 // Spectrum API service for fetching real APR data
-const isDevelopment = import.meta.env.MODE === "development";
+const isDevelopment = import.meta.env.MODE === 'development';
 const BASE_URL = isDevelopment
-  ? "/api/spectrum" // Use proxy in development
-  : "https://pools-api.spectrumnodes.com"; // Direct URL in production
+  ? '/api/spectrum' // Use proxy in development
+  : 'https://pools-api.spectrumnodes.com'; // Direct URL in production
 
 type Chain =
-  | "ethereum"
-  | "optimism"
-  | "polygon"
-  | "arbitrum"
-  | "base"
-  | "avalanche";
-type Pool = "aave" | "compound";
+  | 'ethereum'
+  | 'optimism'
+  | 'polygon'
+  | 'arbitrum'
+  | 'base'
+  | 'avalanche';
+type Pool = 'aave' | 'compound';
 
 interface AprResponse {
   apr: number;
@@ -54,11 +54,11 @@ export async function fetchApr(chain: Chain, pool: Pool): Promise<number> {
 export async function fetchPoolBalance(
   chain: Chain,
   pool: Pool,
-  address: string
+  address: string,
 ): Promise<string> {
   try {
     const response = await fetch(
-      `${BASE_URL}/pool-balance?pool=${pool}&chain=${chain}&address=${address}`
+      `${BASE_URL}/pool-balance?pool=${pool}&chain=${chain}&address=${address}`,
     );
 
     if (!response.ok) {
@@ -70,8 +70,8 @@ export async function fetchPoolBalance(
   } catch (error) {
     console.error(
       `Error fetching pool balance for ${pool} on ${chain}:`,
-      error
+      error,
     );
-    return "0"; // Return 0 as fallback
+    return '0'; // Return 0 as fallback
   }
 }

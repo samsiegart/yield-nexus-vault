@@ -1,8 +1,8 @@
-import { parseAccountId, getSpectrumPoolName } from "./chainMapping";
+import { parseAccountId, getSpectrumPoolName } from './chainMapping';
 
-const SPECTRUM_BASE_URL = "https://pools-api.spectrumnodes.com";
-const NOBLE_TESTNET_API = "https://noble-testnet-api.polkachu.com";
-const NOBLE_MAINNET_API = "https://noble-api.polkachu.com";
+const SPECTRUM_BASE_URL = 'https://pools-api.spectrumnodes.com';
+const NOBLE_TESTNET_API = 'https://noble-testnet-api.polkachu.com';
+const NOBLE_MAINNET_API = 'https://noble-api.polkachu.com';
 
 export interface SpectrumBalanceResponse {
   pool: string;
@@ -47,7 +47,7 @@ export interface SpectrumBalance {
  */
 async function fetchNobleBalance(
   accountId: string,
-  protocol: string
+  protocol: string,
 ): Promise<SpectrumBalance | null> {
   try {
     const parsed = parseAccountId(accountId);
@@ -57,7 +57,7 @@ async function fetchNobleBalance(
     }
 
     const baseUrl =
-      parsed.nobleEnvironment === "testnet"
+      parsed.nobleEnvironment === 'testnet'
         ? NOBLE_TESTNET_API
         : NOBLE_MAINNET_API;
 
@@ -69,7 +69,7 @@ async function fetchNobleBalance(
 
     if (!response.ok) {
       throw new Error(
-        `Noble API error: ${response.status} ${response.statusText}`
+        `Noble API error: ${response.status} ${response.statusText}`,
       );
     }
 
@@ -77,7 +77,7 @@ async function fetchNobleBalance(
     console.debug(`[NobleAPI] Received balance data:`, data);
 
     // Find USDN balance
-    const usdnBalance = data.balances?.find((b) => b.denom === "uusdn");
+    const usdnBalance = data.balances?.find(b => b.denom === 'uusdn');
     const amount = usdnBalance ? BigInt(usdnBalance.amount) : 0n;
 
     // For Noble, we treat it as supply balance (no borrowing)
@@ -89,7 +89,7 @@ async function fetchNobleBalance(
   } catch (error) {
     console.error(
       `[NobleAPI] Error fetching balance for ${protocol} position:`,
-      error
+      error,
     );
     return null;
   }
@@ -100,7 +100,7 @@ async function fetchNobleBalance(
  */
 async function fetchNobleVaultBalance(
   accountId: string,
-  protocol: string
+  protocol: string,
 ): Promise<bigint> {
   try {
     const parsed = parseAccountId(accountId);
@@ -110,7 +110,7 @@ async function fetchNobleVaultBalance(
     }
 
     const baseUrl =
-      parsed.nobleEnvironment === "testnet"
+      parsed.nobleEnvironment === 'testnet'
         ? NOBLE_TESTNET_API
         : NOBLE_MAINNET_API;
 
@@ -122,7 +122,7 @@ async function fetchNobleVaultBalance(
 
     if (!response.ok) {
       throw new Error(
-        `Noble vault API error: ${response.status} ${response.statusText}`
+        `Noble vault API error: ${response.status} ${response.statusText}`,
       );
     }
 
@@ -139,7 +139,7 @@ async function fetchNobleVaultBalance(
   } catch (error) {
     console.error(
       `[NobleAPI] Error fetching vault balance for ${protocol} position:`,
-      error
+      error,
     );
     return 0n;
   }
@@ -150,7 +150,7 @@ async function fetchNobleVaultBalance(
  */
 export async function fetchPositionBalance(
   accountId: string,
-  protocol: string
+  protocol: string,
 ): Promise<SpectrumBalance | null> {
   try {
     const parsed = parseAccountId(accountId);
@@ -180,7 +180,7 @@ export async function fetchPositionBalance(
 
     if (!parsed.chainName || !poolName) {
       console.warn(
-        `Cannot query Spectrum API for ${protocol} on chain ${parsed.chainId}`
+        `Cannot query Spectrum API for ${protocol} on chain ${parsed.chainId}`,
       );
       return null;
     }
@@ -193,7 +193,7 @@ export async function fetchPositionBalance(
 
     if (!response.ok) {
       throw new Error(
-        `Spectrum API error: ${response.status} ${response.statusText}`
+        `Spectrum API error: ${response.status} ${response.statusText}`,
       );
     }
 
@@ -214,7 +214,7 @@ export async function fetchPositionBalance(
   } catch (error) {
     console.error(
       `[SpectrumAPI] Error fetching balance for ${protocol} position:`,
-      error
+      error,
     );
     return null;
   }

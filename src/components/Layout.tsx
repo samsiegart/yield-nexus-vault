@@ -1,19 +1,19 @@
-import { useState, useRef } from "react";
-import { Button } from "@/components/ui/button";
+import { useState, useRef } from 'react';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import WalletConnection from "@/components/WalletConnection";
-import CreatePortfolioView from "@/components/CreatePortfolioView";
-import { useAgoric } from "@agoric/react-components";
-import { X, Code, ChevronDown } from "lucide-react";
-import { useUIStore } from "@/store/ui";
-import Icon from "@/components/ui/icon";
-import { Link, useLocation } from "react-router-dom";
+} from '@/components/ui/dropdown-menu';
+import WalletConnection from '@/components/WalletConnection';
+import CreatePortfolioView from '@/components/CreatePortfolioView';
+import { useAgoric } from '@agoric/react-components';
+import { X, Code, ChevronDown } from 'lucide-react';
+import { useUIStore } from '@/store/ui';
+import Icon from '@/components/ui/icon';
+import { Link, useLocation } from 'react-router-dom';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -34,7 +34,7 @@ const Layout = ({ children }: LayoutProps) => {
         : Object.values(offerIdsToPublicSubscribers);
 
     for (const entry of iterate) {
-      if (entry && typeof entry === "object" && "portfolio" in entry) {
+      if (entry && typeof entry === 'object' && 'portfolio' in entry) {
         return true;
       }
     }
@@ -43,14 +43,14 @@ const Layout = ({ children }: LayoutProps) => {
 
   const shouldShowOnboarding = !hasPortfolio;
 
-  let queryParams = `?title=${encodeURIComponent("Max Chat")}`;
-  queryParams += `&theme=${encodeURIComponent("dark-blue")}`;
+  let queryParams = `?title=${encodeURIComponent('Max Chat')}`;
+  queryParams += `&theme=${encodeURIComponent('dark-blue')}`;
   if (address) {
     queryParams += `&context=${encodeURIComponent(
-      JSON.stringify({ address })
+      JSON.stringify({ address }),
     )}`;
   }
-  queryParams += `&hideReasoning=${encodeURIComponent("true")}`;
+  queryParams += `&hideReasoning=${encodeURIComponent('true')}`;
 
   const isActiveRoute = (path: string) => {
     return location.pathname === path;
@@ -75,25 +75,25 @@ const Layout = ({ children }: LayoutProps) => {
                 <Link
                   to="/dashboard"
                   className={`flex items-center space-x-2 transition-colors ${
-                    isActiveRoute("/dashboard")
-                      ? "text-navActive"
-                      : "text-sublabel hover:text-white"
+                    isActiveRoute('/dashboard')
+                      ? 'text-navActive'
+                      : 'text-sublabel hover:text-white'
                   }`}
                 >
                   <Icon
                     name="line-chart-line"
                     size={20}
                     className={
-                      isActiveRoute("/dashboard")
-                        ? "text-navActive"
-                        : "text-sublabel"
+                      isActiveRoute('/dashboard')
+                        ? 'text-navActive'
+                        : 'text-sublabel'
                     }
                   />
                   <span
                     className={`font-medium ${
-                      isActiveRoute("/dashboard")
-                        ? "text-navActive"
-                        : "text-white"
+                      isActiveRoute('/dashboard')
+                        ? 'text-navActive'
+                        : 'text-white'
                     }`}
                   >
                     Dashboard
@@ -103,25 +103,25 @@ const Layout = ({ children }: LayoutProps) => {
                 <Link
                   to="/discover"
                   className={`flex items-center space-x-2 transition-colors ${
-                    isActiveRoute("/discover")
-                      ? "text-navActive"
-                      : "text-sublabel hover:text-white"
+                    isActiveRoute('/discover')
+                      ? 'text-navActive'
+                      : 'text-sublabel hover:text-white'
                   }`}
                 >
                   <Icon
                     name="file-list-3-line"
                     size={20}
                     className={
-                      isActiveRoute("/discover")
-                        ? "text-navActive"
-                        : "text-sublabel"
+                      isActiveRoute('/discover')
+                        ? 'text-navActive'
+                        : 'text-sublabel'
                     }
                   />
                   <span
                     className={`font-medium ${
-                      isActiveRoute("/discover")
-                        ? "text-navActive"
-                        : "text-white"
+                      isActiveRoute('/discover')
+                        ? 'text-navActive'
+                        : 'text-white'
                     }`}
                   >
                     Discover
@@ -131,25 +131,25 @@ const Layout = ({ children }: LayoutProps) => {
                 <Link
                   to="/activity"
                   className={`flex items-center space-x-2 transition-colors ${
-                    isActiveRoute("/activity")
-                      ? "text-navActive"
-                      : "text-sublabel hover:text-white"
+                    isActiveRoute('/activity')
+                      ? 'text-navActive'
+                      : 'text-sublabel hover:text-white'
                   }`}
                 >
                   <Icon
                     name="arrow-left-right-fill"
                     size={20}
                     className={
-                      isActiveRoute("/activity")
-                        ? "text-navActive"
-                        : "text-sublabel"
+                      isActiveRoute('/activity')
+                        ? 'text-navActive'
+                        : 'text-sublabel'
                     }
                   />
                   <span
                     className={`font-medium ${
-                      isActiveRoute("/activity")
-                        ? "text-navActive"
-                        : "text-white"
+                      isActiveRoute('/activity')
+                        ? 'text-navActive'
+                        : 'text-white'
                     }`}
                   >
                     Activity
@@ -163,8 +163,8 @@ const Layout = ({ children }: LayoutProps) => {
                 <DropdownMenuTrigger asChild>
                   <Button variant="nav">
                     <Code className="w-4 h-4 mr-2" />
-                    {chainName === "agoric-devnet" && "Devnet"}
-                    {chainName === "agoric" && "Mainnet"}
+                    {chainName === 'agoric-devnet' && 'Devnet'}
+                    {chainName === 'agoric' && 'Mainnet'}
                     <ChevronDown className="w-4 h-4 ml-2" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -174,7 +174,7 @@ const Layout = ({ children }: LayoutProps) => {
                 >
                   <DropdownMenuRadioGroup
                     value={chainName}
-                    onValueChange={(value) => {
+                    onValueChange={value => {
                       setChainName(value);
                       window.location.reload();
                     }}

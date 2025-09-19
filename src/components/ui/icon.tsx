@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { cn } from "@/lib/utils";
+import React, { useState, useEffect } from 'react';
+import { cn } from '@/lib/utils';
 
 interface IconProps {
   name: string;
@@ -14,11 +14,11 @@ const Icon: React.FC<IconProps> = ({
   name,
   size = 24,
   className,
-  color = "currentColor",
+  color = 'currentColor',
   strokeColor,
   preserveColors = false,
 }) => {
-  const [svgContent, setSvgContent] = useState<string>("");
+  const [svgContent, setSvgContent] = useState<string>('');
 
   useEffect(() => {
     const loadSvg = async () => {
@@ -40,13 +40,13 @@ const Icon: React.FC<IconProps> = ({
 
   // Check if we're using a gradient class
   const isGradient =
-    className?.includes("text-brand-gradient") ||
-    className?.includes("bg-brand-gradient");
+    className?.includes('text-brand-gradient') ||
+    className?.includes('bg-brand-gradient');
 
   // Create a wrapper div with the SVG content
   return (
     <div
-      className={cn("inline-flex items-center justify-center", className)}
+      className={cn('inline-flex items-center justify-center', className)}
       style={{
         width: size,
         height: size,
@@ -58,17 +58,17 @@ const Icon: React.FC<IconProps> = ({
               .replace(/width="[^"]*"/g, 'width="100%"')
               .replace(/height="[^"]*"/g, 'height="100%"')
           : isGradient
-          ? svgContent
-              .replace(/width="[^"]*"/g, 'width="100%"')
-              .replace(/height="[^"]*"/g, 'height="100%"')
-          : svgContent
-              .replace(/fill="[^"]*"/g, `fill="${color}"`)
-              .replace(
-                /stroke="[^"]*"/g,
-                strokeColor ? `stroke="${strokeColor}"` : 'stroke="none"'
-              )
-              .replace(/width="[^"]*"/g, 'width="100%"')
-              .replace(/height="[^"]*"/g, 'height="100%"'),
+            ? svgContent
+                .replace(/width="[^"]*"/g, 'width="100%"')
+                .replace(/height="[^"]*"/g, 'height="100%"')
+            : svgContent
+                .replace(/fill="[^"]*"/g, `fill="${color}"`)
+                .replace(
+                  /stroke="[^"]*"/g,
+                  strokeColor ? `stroke="${strokeColor}"` : 'stroke="none"',
+                )
+                .replace(/width="[^"]*"/g, 'width="100%"')
+                .replace(/height="[^"]*"/g, 'height="100%"'),
       }}
     />
   );

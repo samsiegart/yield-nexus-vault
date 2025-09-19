@@ -46,12 +46,12 @@ const compareBy =
 
 export const createAllocationModel = (
   initialWeights: number[] = [],
-  initialLockedIndices: number[] = []
+  initialLockedIndices: number[] = [],
 ): AllocationModel => {
-  if (initialWeights.some((w) => w <= 0)) {
+  if (initialWeights.some(w => w <= 0)) {
     // In the DOM example, weights must be nonzero at init
     // For our usage, allow empty, but if provided, they must be > 0
-    throw new Error("weights must be nonzero");
+    throw new Error('weights must be nonzero');
   }
 
   const lockedRows = new Set<number>(initialLockedIndices);
@@ -71,16 +71,16 @@ export const createAllocationModel = (
   const distributeProportionately = (
     order: number[],
     factor: number,
-    constant: number
+    constant: number,
   ) => {
-    const beforeWeightSum = sum(order.map((i) => weights[i]));
+    const beforeWeightSum = sum(order.map(i => weights[i]));
     const afterWeightSum = Math.floor(beforeWeightSum * factor + constant);
     if (order.length === 0) return;
     if (order.length === 1) {
       weights[order[0]] = afterWeightSum;
       return;
     }
-    order.sort(compareBy((i) => weights[i]));
+    order.sort(compareBy(i => weights[i]));
     let remnant = afterWeightSum;
     if (beforeWeightSum === 0) {
       const mean = Math.floor(afterWeightSum / order.length);
@@ -91,7 +91,7 @@ export const createAllocationModel = (
     } else {
       for (const i of order) {
         const part = Math.floor(
-          (afterWeightSum * weights[i]) / beforeWeightSum
+          (afterWeightSum * weights[i]) / beforeWeightSum,
         );
         weights[i] = part;
         remnant -= part;
@@ -135,7 +135,7 @@ export const createAllocationModel = (
     lock(index: number, locked: boolean) {
       if (locked && unlockedRows.size <= 2) {
         throw new Error(
-          "Cannot remove all degrees of freedom. UI should stop you"
+          'Cannot remove all degrees of freedom. UI should stop you',
         );
       }
       if (locked) {
@@ -149,7 +149,7 @@ export const createAllocationModel = (
     },
     setWeightAndRedistribute(index: number, value: number) {
       if (lockedRows.has(index)) {
-        throw new Error("Cannot alter locked row");
+        throw new Error('Cannot alter locked row');
       }
       const clamped = clamp(value, api.getMin(index), api.getMax(index));
       let afterWeightSum = 100 - clamped;
@@ -157,7 +157,7 @@ export const createAllocationModel = (
         afterWeightSum -= weights[lockedRow];
       }
       const order = count(weights.length).filter(
-        (j) => index !== j && unlockedRows.has(j)
+        j => index !== j && unlockedRows.has(j),
       );
       weights[index] = clamped;
       distributeProportionately(order, 0, afterWeightSum);
@@ -187,7 +187,7 @@ export const createAllocationModel = (
       }
 
       const [redistributeWeight] = weights.splice(index, 1);
-      const order = count(weights.length).filter((j) => unlockedRows.has(j));
+      const order = count(weights.length).filter(j => unlockedRows.has(j));
       distributeProportionately(order, 1, redistributeWeight);
     },
     addRow() {
@@ -204,15 +204,15 @@ export const createAllocationModel = (
     balanceUnlockedRows() {
       const countUnlocked = unlockedRows.size;
       if (countUnlocked < 2) return;
-      const order = count(weights.length).filter((j) => unlockedRows.has(j));
-      const unlockedSum = sum(order.map((i) => weights[i]));
+      const order = count(weights.length).filter(j => unlockedRows.has(j));
+      const unlockedSum = sum(order.map(i => weights[i]));
       const mean = Math.floor(unlockedSum / countUnlocked);
       const remnant = unlockedSum - mean * countUnlocked;
       for (const i of order) {
         weights[i] = mean;
       }
       // Distribute remaining single points to smallest first
-      order.sort(compareBy((i) => weights[i]));
+      order.sort(compareBy(i => weights[i]));
       distributeRemnant(order, remnant);
     },
     snapshot() {
@@ -228,7 +228,7 @@ export const createAllocationModel = (
   // Normalize any provided initial weights to sum to 100
   if (weights.length > 0) {
     const order = count(weights.length);
-    order.sort(compareBy((i) => weights[i]));
+    order.sort(compareBy(i => weights[i]));
     const initialSum = sum(weights);
     const factor = initialSum === 0 ? 0 : 100 / initialSum;
     const constant = initialSum === 0 ? 100 : 0;

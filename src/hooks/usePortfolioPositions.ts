@@ -1,8 +1,8 @@
-import { useMemo } from "react";
-import { usePortfolioStore } from "@/store";
-import { BASE_STRATEGIES } from "@/constants/strategies";
-import type { BaseStrategy } from "@/types/portfolio";
-import type { StrategyKey } from "@/constants/strategies";
+import { useMemo } from 'react';
+import { usePortfolioStore } from '@/store';
+import { BASE_STRATEGIES } from '@/constants/strategies';
+import type { BaseStrategy } from '@/types/portfolio';
+import type { StrategyKey } from '@/constants/strategies';
 
 export interface UnifiedPosition {
   key: StrategyKey;
@@ -26,7 +26,7 @@ export const usePortfolioPositions = (): UnifiedPosition[] => {
       .filter(([_, allocation]) => allocation > 0) // Only include strategies with > 0 allocation
       .map(([key, targetAllocation]) => {
         const strategyKey = key as StrategyKey;
-        const strategy = BASE_STRATEGIES.find((s) => s.key === strategyKey);
+        const strategy = BASE_STRATEGIES.find(s => s.key === strategyKey);
         const position = positions[strategyKey];
 
         if (!strategy) {
@@ -61,7 +61,7 @@ export const usePortfolioPositions = (): UnifiedPosition[] => {
               }
               return sum;
             },
-            0n
+            0n,
           );
 
           actualAllocation =
@@ -83,7 +83,7 @@ export const usePortfolioPositions = (): UnifiedPosition[] => {
       })
       .filter(
         (position): position is NonNullable<typeof position> =>
-          position !== null
+          position !== null,
       );
   }, [positions, data?.targetAllocations]);
 };

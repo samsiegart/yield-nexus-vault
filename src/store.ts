@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { create } from 'zustand';
 
 // Define Amount type based on the pattern used in the codebase
 type Amount<T> = { brand: Brand<T>; value: bigint };
@@ -7,9 +7,9 @@ type Brand<T> = { name: T };
 export interface PositionData {
   protocol: string;
   accountId: string;
-  netTransfers: Amount<"nat">;
-  totalIn: Amount<"nat">;
-  totalOut: Amount<"nat">;
+  netTransfers: Amount<'nat'>;
+  totalIn: Amount<'nat'>;
+  totalOut: Amount<'nat'>;
   balance?: {
     supplyBalance: bigint;
     borrowAmount: bigint;
@@ -64,7 +64,7 @@ export const usePortfolioStore = create<PortfolioStore>((set, get) => ({
     }),
 
   setPositionData: (positionKey: string, updates: Partial<Position>) => {
-    set((state) => ({
+    set(state => ({
       positions: {
         ...state.positions,
         [positionKey]: {
@@ -77,10 +77,13 @@ export const usePortfolioStore = create<PortfolioStore>((set, get) => ({
   },
 
   setPositions: (positions: Position[]) => {
-    const positionsMap = positions.reduce((acc, position) => {
-      acc[position.key] = position;
-      return acc;
-    }, {} as Record<string, Position>);
+    const positionsMap = positions.reduce(
+      (acc, position) => {
+        acc[position.key] = position;
+        return acc;
+      },
+      {} as Record<string, Position>,
+    );
 
     set({ positions: positionsMap });
   },

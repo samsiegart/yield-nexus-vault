@@ -1,4 +1,4 @@
-import StrategyDashboard from "@/components/StrategyDashboard";
+import StrategyDashboard from '@/components/StrategyDashboard';
 
 const Dashboard = () => {
   return (

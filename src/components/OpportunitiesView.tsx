@@ -1,12 +1,12 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardDescription,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -14,18 +14,18 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import EnterStrategyModal from "@/components/EnterStrategyModal";
-import { formatApy, formatUsdCompact } from "@/lib/utils";
-import { BASE_STRATEGIES } from "@/constants/strategies";
-import type { BaseStrategy } from "@/types/portfolio";
-import { chainIcons, protocolIcons } from "@/constants/icons";
-import { useApy, useTvl } from "@/hooks/useStrategyMetrics";
+} from '@/components/ui/table';
+import EnterStrategyModal from '@/components/EnterStrategyModal';
+import { formatApy, formatUsdCompact } from '@/lib/utils';
+import { BASE_STRATEGIES } from '@/constants/strategies';
+import type { BaseStrategy } from '@/types/portfolio';
+import { chainIcons, protocolIcons } from '@/constants/icons';
+import { useApy, useTvl } from '@/hooks/useStrategyMetrics';
 
 const OpportunitiesView: React.FC = () => {
   const [enterOpen, setEnterOpen] = useState(false);
   const [selectedStrategy, setSelectedStrategy] = useState<BaseStrategy | null>(
-    null
+    null,
   );
 
   const OpportunityRow: React.FC<{ strat: BaseStrategy }> = ({ strat }) => {
@@ -56,10 +56,10 @@ const OpportunitiesView: React.FC = () => {
           </div>
         </TableCell>
         <TableCell className="font-semibold">
-          {apyLoading ? "Loading..." : formatApy(apy)}
+          {apyLoading ? 'Loading...' : formatApy(apy)}
         </TableCell>
         <TableCell>
-          {tvlLoading ? "Loading..." : formatUsdCompact(tvl)}
+          {tvlLoading ? 'Loading...' : formatUsdCompact(tvl)}
         </TableCell>
         {/* TODO: add min deposit */}
         <TableCell>0</TableCell>
@@ -104,7 +104,7 @@ const OpportunitiesView: React.FC = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {BASE_STRATEGIES.map((s) => (
+              {BASE_STRATEGIES.map(s => (
                 <OpportunityRow key={s.key} strat={s} />
               ))}
             </TableBody>

@@ -1,7 +1,7 @@
-import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Clock, ArrowRight } from "lucide-react";
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Clock, ArrowRight } from 'lucide-react';
 
 interface InProgressActivity {
   id: string;
@@ -21,104 +21,104 @@ interface TransactionHistory {
   type: string;
   description: string;
   amount: string;
-  status: "completed" | "failed" | "pending";
+  status: 'completed' | 'failed' | 'pending';
 }
 
 const ActivityView: React.FC = () => {
   // Mock data for In Progress activities
   const inProgressActivities: InProgressActivity[] = [
     {
-      id: "1",
-      title: "Rebalancing portfolio to target allocations",
-      timestamp: "5m ago",
+      id: '1',
+      title: 'Rebalancing portfolio to target allocations',
+      timestamp: '5m ago',
       transfers: [
         {
-          from: "Aave USDC",
-          to: "Compound USDT",
-          amount: "$7,216",
+          from: 'Aave USDC',
+          to: 'Compound USDT',
+          amount: '$7,216',
         },
         {
-          from: "Compound USDT",
-          to: "Aave USDC",
-          amount: "$0",
+          from: 'Compound USDT',
+          to: 'Aave USDC',
+          amount: '$0',
         },
       ],
-      totalAmount: "$7,216",
+      totalAmount: '$7,216',
     },
     {
-      id: "2",
-      title: "Deposit $5,000 using current allocation",
-      timestamp: "2m ago",
+      id: '2',
+      title: 'Deposit $5,000 using current allocation',
+      timestamp: '2m ago',
       transfers: [
         {
-          from: "Wallet",
-          to: "Aave USDC (40%)",
-          amount: "$2,000",
+          from: 'Wallet',
+          to: 'Aave USDC (40%)',
+          amount: '$2,000',
         },
         {
-          from: "Wallet",
-          to: "Compound USDT (35%)",
-          amount: "$1,750",
+          from: 'Wallet',
+          to: 'Compound USDT (35%)',
+          amount: '$1,750',
         },
         {
-          from: "Wallet",
-          to: "Yearn DAI (25%)",
-          amount: "$1,250",
+          from: 'Wallet',
+          to: 'Yearn DAI (25%)',
+          amount: '$1,250',
         },
       ],
-      totalAmount: "$5,000",
+      totalAmount: '$5,000',
     },
   ];
 
   // Mock data for Transaction History
   const transactionHistory: TransactionHistory[] = [
     {
-      id: "1",
-      time: "2d ago",
-      type: "Entry",
-      description: "Entered Boost USDN position",
-      amount: "$15,000",
-      status: "completed",
+      id: '1',
+      time: '2d ago',
+      type: 'Entry',
+      description: 'Entered Boost USDN position',
+      amount: '$15,000',
+      status: 'completed',
     },
     {
-      id: "2",
-      time: "3d ago",
-      type: "Optimization",
-      description: "Shifted from Compound to Aave",
-      amount: "$8,500",
-      status: "completed",
+      id: '2',
+      time: '3d ago',
+      type: 'Optimization',
+      description: 'Shifted from Compound to Aave',
+      amount: '$8,500',
+      status: 'completed',
     },
     {
-      id: "3",
-      time: "5d ago",
-      type: "Withdrawal",
-      description: "Withdrawal to agoricf1... failed",
-      amount: "$2,000",
-      status: "failed",
+      id: '3',
+      time: '5d ago',
+      type: 'Withdrawal',
+      description: 'Withdrawal to agoricf1... failed',
+      amount: '$2,000',
+      status: 'failed',
     },
   ];
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "completed":
-        return "bg-green-500/20 text-green-400 border-green-500/30";
-      case "failed":
-        return "bg-red-500/20 text-red-400 border-red-500/30";
-      case "pending":
-        return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
+      case 'completed':
+        return 'bg-green-500/20 text-green-400 border-green-500/30';
+      case 'failed':
+        return 'bg-red-500/20 text-red-400 border-red-500/30';
+      case 'pending':
+        return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
       default:
-        return "bg-slate-500/20 text-slate-400 border-slate-500/30";
+        return 'bg-slate-500/20 text-slate-400 border-slate-500/30';
     }
   };
 
   const getStatusText = (status: string) => {
     switch (status) {
-      case "completed":
-        return "completed";
-      case "failed":
-        return "failed";
-      case "pending":
-        return "pending";
+      case 'completed':
+        return 'completed';
+      case 'failed':
+        return 'failed';
+      case 'pending':
+        return 'pending';
       default:
         return status;
     }
@@ -135,7 +135,7 @@ const ActivityView: React.FC = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {inProgressActivities.map((activity) => (
+          {inProgressActivities.map(activity => (
             <div
               key={activity.id}
               className="bg-slate-900/50 border border-slate-700 rounded-lg p-4"
@@ -194,7 +194,7 @@ const ActivityView: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {transactionHistory.map((transaction) => (
+              {transactionHistory.map(transaction => (
                 <tr
                   key={transaction.id}
                   className="border-b border-slate-700 hover:bg-slate-700/50"
@@ -215,7 +215,7 @@ const ActivityView: React.FC = () => {
                     <Badge
                       variant="secondary"
                       className={`${getStatusColor(
-                        transaction.status
+                        transaction.status,
                       )} text-xs`}
                     >
                       {getStatusText(transaction.status)}

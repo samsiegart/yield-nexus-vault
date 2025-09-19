@@ -1,6 +1,9 @@
-
 import React from 'react';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid } from 'recharts';
 
 const portfolioData = [
@@ -14,12 +17,12 @@ const portfolioData = [
 
 const chartConfig = {
   totalBalance: {
-    label: "Total Balance",
-    color: "#10B981",
+    label: 'Total Balance',
+    color: '#10B981',
   },
   totalDeposits: {
-    label: "Total Deposits", 
-    color: "#3B82F6",
+    label: 'Total Deposits',
+    color: '#3B82F6',
   },
 };
 
@@ -28,39 +31,38 @@ interface PortfolioChartProps {
   height?: string;
 }
 
-const PortfolioChart: React.FC<PortfolioChartProps> = ({ 
-  showDeposits = false, 
-  height = "h-32" 
+const PortfolioChart: React.FC<PortfolioChartProps> = ({
+  showDeposits = false,
+  height = 'h-32',
 }) => {
   return (
     <div className={`w-full ${height}`}>
       <ChartContainer config={chartConfig} className="w-full h-full">
-        <LineChart data={portfolioData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+        <LineChart
+          data={portfolioData}
+          margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+        >
           <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-          <XAxis 
-            dataKey="date" 
+          <XAxis dataKey="date" stroke="#9CA3AF" fontSize={12} />
+          <YAxis
             stroke="#9CA3AF"
             fontSize={12}
-          />
-          <YAxis 
-            stroke="#9CA3AF"
-            fontSize={12}
-            tickFormatter={(value) => `$${value.toLocaleString()}`}
+            tickFormatter={value => `$${value.toLocaleString()}`}
           />
           <ChartTooltip content={<ChartTooltipContent />} />
-          <Line 
-            type="monotone" 
-            dataKey="totalBalance" 
-            stroke="#10B981" 
+          <Line
+            type="monotone"
+            dataKey="totalBalance"
+            stroke="#10B981"
             strokeWidth={3}
             dot={{ fill: '#10B981', strokeWidth: 2, r: 4 }}
             name="Total Balance"
           />
           {showDeposits && (
-            <Line 
-              type="monotone" 
-              dataKey="totalDeposits" 
-              stroke="#3B82F6" 
+            <Line
+              type="monotone"
+              dataKey="totalDeposits"
+              stroke="#3B82F6"
               strokeWidth={2}
               strokeDasharray="5 5"
               dot={{ fill: '#3B82F6', strokeWidth: 2, r: 4 }}

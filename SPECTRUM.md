@@ -68,16 +68,16 @@ GET /pool-balance?pool=compound&chain=base&address=0xdB20A894d2CDEa7F6AA288188f8
 Below is a TypeScript snippet demonstrating how to query both endpoints using `fetch`.
 
 ```ts
-const BASE_URL = "https://pools-api.spectrumnodes.com";
+const BASE_URL = 'https://pools-api.spectrumnodes.com';
 
 type Chain =
-  | "ethereum"
-  | "optimism"
-  | "polygon"
-  | "arbitrum"
-  | "base"
-  | "avalanche";
-type Pool = "aave" | "compound";
+  | 'ethereum'
+  | 'optimism'
+  | 'polygon'
+  | 'arbitrum'
+  | 'base'
+  | 'avalanche';
+type Pool = 'aave' | 'compound';
 
 /**
  * Fetch APR data for a specific pool and chain.
@@ -86,7 +86,7 @@ async function fetchApr(chain: Chain, pool: Pool) {
   const res = await fetch(`${BASE_URL}/apr?chain=${chain}&pool=${pool}`);
   if (!res.ok) throw new Error(`Failed to fetch APR: ${res.statusText}`);
   const data = await res.json();
-  console.log("APR Response:", data);
+  console.log('APR Response:', data);
 }
 
 /**
@@ -94,20 +94,20 @@ async function fetchApr(chain: Chain, pool: Pool) {
  */
 async function fetchPoolBalance(chain: Chain, pool: Pool, address: string) {
   const res = await fetch(
-    `${BASE_URL}/pool-balance?pool=${pool}&chain=${chain}&address=${address}`
+    `${BASE_URL}/pool-balance?pool=${pool}&chain=${chain}&address=${address}`,
   );
   if (!res.ok)
     throw new Error(`Failed to fetch pool balance: ${res.statusText}`);
   const data = await res.json();
-  console.log("Pool Balance Response:", data);
+  console.log('Pool Balance Response:', data);
 }
 
 // Example usage
-fetchApr("ethereum", "aave");
+fetchApr('ethereum', 'aave');
 fetchPoolBalance(
-  "base",
-  "compound",
-  "0xdB20A894d2CDEa7F6AA288188f826F18bB2082DD"
+  'base',
+  'compound',
+  '0xdB20A894d2CDEa7F6AA288188f826F18bB2082DD',
 );
 ```
 

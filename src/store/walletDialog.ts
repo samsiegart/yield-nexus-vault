@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { create } from 'zustand';
 
 interface WalletDialogStore {
   isOpen: boolean;
@@ -6,7 +6,7 @@ interface WalletDialogStore {
   closeDialog: () => void;
 }
 
-export const useWalletDialogStore = create<WalletDialogStore>((set) => ({
+export const useWalletDialogStore = create<WalletDialogStore>(set => ({
   isOpen: false,
   openDialog: () => set({ isOpen: true }),
   closeDialog: () => set({ isOpen: false }),

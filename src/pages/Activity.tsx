@@ -1,4 +1,4 @@
-import ActivityView from "@/components/ActivityView";
+import ActivityView from '@/components/ActivityView';
 
 const Activity = () => {
   return (

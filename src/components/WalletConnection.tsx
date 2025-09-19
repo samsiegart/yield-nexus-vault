@@ -1,17 +1,17 @@
-import { useAgoric } from "@agoric/react-components";
-import { useEffect, useState } from "react";
-import { Button } from "./ui/button";
+import { useAgoric } from '@agoric/react-components';
+import { useEffect, useState } from 'react';
+import { Button } from './ui/button';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "./ui/dialog";
-import { Copy, LogOut, Check } from "lucide-react";
-import { useWalletManager } from "@/hooks/useWalletManager";
-import { useToast } from "@/hooks/use-toast";
-import { useWalletDialog } from "@/hooks/useWalletDialog";
+} from './ui/dialog';
+import { Copy, LogOut, Check } from 'lucide-react';
+import { useWalletManager } from '@/hooks/useWalletManager';
+import { useToast } from '@/hooks/use-toast';
+import { useWalletDialog } from '@/hooks/useWalletDialog';
 
 const WalletConnection = () => {
   const { purses } = useAgoric();
@@ -23,7 +23,7 @@ const WalletConnection = () => {
 
   useEffect(() => {
     if (purses) {
-      console.debug("Purse Balances:", purses);
+      console.debug('Purse Balances:', purses);
     }
   }, [purses]);
 
@@ -34,12 +34,12 @@ const WalletConnection = () => {
       setShowCopySuccess(true);
       setTimeout(() => setShowCopySuccess(false), 2000); // Hide after 2 seconds
     } catch (error) {
-      console.error("Failed to copy address:", error);
+      console.error('Failed to copy address:', error);
       // Only show toast for errors
       toast({
-        title: "Copy failed",
-        description: "Failed to copy address to clipboard",
-        variant: "destructive",
+        title: 'Copy failed',
+        description: 'Failed to copy address to clipboard',
+        variant: 'destructive',
       });
     }
   };
@@ -48,15 +48,15 @@ const WalletConnection = () => {
     disconnect();
     setIsDialogOpen(false);
     toast({
-      title: "Wallet disconnected",
-      description: "You have been disconnected from your wallet",
+      title: 'Wallet disconnected',
+      description: 'You have been disconnected from your wallet',
     });
   };
 
   const truncate = (text: string, startChars: number, endChars: number) => {
     const start = text.substring(0, startChars);
     const end = text.substring(text.length - endChars, text.length);
-    return start + "..." + end;
+    return start + '...' + end;
   };
 
   if (address) {
@@ -74,7 +74,7 @@ const WalletConnection = () => {
                 src="/ui-icons/keplr.svg"
                 alt="Keplr"
                 className="w-14 h-14 mx-auto my-3"
-              />{" "}
+              />{' '}
             </div>
             <DialogTitle className="text-3xl font-heading font-normal text-white text-center">
               Keplr Connected
@@ -91,7 +91,7 @@ const WalletConnection = () => {
                   size="icon"
                   onClick={handleCopyAddress}
                   className={`shrink-0 mr-2 transition-colors duration-200 ${
-                    showCopySuccess ? "text-green-500 bg-green-500/10" : ""
+                    showCopySuccess ? 'text-green-500 bg-green-500/10' : ''
                   }`}
                 >
                   {showCopySuccess ? (

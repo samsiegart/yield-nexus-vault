@@ -1,9 +1,9 @@
-import React, { useRef, useState } from "react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import React, { useRef, useState } from 'react';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Table,
   TableBody,
@@ -11,21 +11,21 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from '@/components/ui/table';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { AgoricChainStoragePathKind as Kind } from "@agoric/rpc";
+} from '@/components/ui/dialog';
+import { AgoricChainStoragePathKind as Kind } from '@agoric/rpc';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from '@/components/ui/select';
 import {
   Target,
   Trash2,
@@ -35,28 +35,28 @@ import {
   Lock,
   Unlock,
   Scale,
-} from "lucide-react";
-import { useAgoric, AmountInput } from "@agoric/react-components";
-import { formatApy, formatUsdCompact } from "@/lib/utils";
-import { BASE_STRATEGIES } from "@/constants/strategies";
-import { depositSourceChains } from "@/constants/chains";
-import { protocolIcons, chainIcons } from "@/constants/icons";
-import { useApy, useTvl } from "@/hooks/useStrategyMetrics";
-import type { BaseStrategy, SelectedStrategy } from "@/types/portfolio";
-import type { StrategyKey } from "@/constants/strategies";
-import { stringifyValue } from "@agoric/web-components";
-import { usePurse } from "@/hooks/usePurse";
-import { Slider } from "@/components/ui/slider";
-import { Checkbox } from "@/components/ui/checkbox";
-import Divider from "@/components/ui/divider";
+} from 'lucide-react';
+import { useAgoric, AmountInput } from '@agoric/react-components';
+import { formatApy, formatUsdCompact } from '@/lib/utils';
+import { BASE_STRATEGIES } from '@/constants/strategies';
+import { depositSourceChains } from '@/constants/chains';
+import { protocolIcons, chainIcons } from '@/constants/icons';
+import { useApy, useTvl } from '@/hooks/useStrategyMetrics';
+import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
+import type { StrategyKey } from '@/constants/strategies';
+import { stringifyValue } from '@agoric/web-components';
+import { usePurse } from '@/hooks/usePurse';
+import { Slider } from '@/components/ui/slider';
+import { Checkbox } from '@/components/ui/checkbox';
+import Divider from '@/components/ui/divider';
 import {
   createAllocationModel,
   type AllocationModel,
-} from "@/lib/allocationModel";
-import Icon from "@/components/ui/icon";
-import StrategyCard from "@/components/StrategyCard";
-import { useWalletManager } from "@/hooks/useWalletManager";
-import { useWalletDialog } from "@/hooks/useWalletDialog";
+} from '@/lib/allocationModel';
+import Icon from '@/components/ui/icon';
+import StrategyCard from '@/components/StrategyCard';
+import { useWalletManager } from '@/hooks/useWalletManager';
+import { useWalletDialog } from '@/hooks/useWalletDialog';
 
 // Component for displaying APY with loading state
 const ApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
@@ -108,7 +108,7 @@ const CreatePortfolioView: React.FC = () => {
   >([]);
   const [initialFunding, setInitialFunding] = useState<bigint>(0n);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [selectedChain, setSelectedChain] = useState("agoric");
+  const [selectedChain, setSelectedChain] = useState('agoric');
   const modelRef = useRef<AllocationModel>(createAllocationModel());
 
   // Get top 3 strategies from available strategies
@@ -118,7 +118,7 @@ const CreatePortfolioView: React.FC = () => {
   // Calculate total allocation
   const totalAllocation = selectedStrategies.reduce(
     (sum, strategy) => sum + strategy.allocation,
-    0
+    0,
   );
 
   const syncAllocationsFromModel = (list: SelectedStrategy[]) => {
@@ -130,8 +130,8 @@ const CreatePortfolioView: React.FC = () => {
   };
 
   const handleAddStrategy = (strategy: BaseStrategy) => {
-    setSelectedStrategies((prev) => {
-      if (prev.some((s) => s.strategy.key === strategy.key)) return prev;
+    setSelectedStrategies(prev => {
+      if (prev.some(s => s.strategy.key === strategy.key)) return prev;
       modelRef.current.addRow();
       const next = [...prev, { strategy, allocation: 0 }];
       return syncAllocationsFromModel(next);
@@ -139,8 +139,8 @@ const CreatePortfolioView: React.FC = () => {
   };
 
   const handleRemoveStrategy = (strategy: BaseStrategy) => {
-    setSelectedStrategies((prev) => {
-      const index = prev.findIndex((s) => s.strategy.key === strategy.key);
+    setSelectedStrategies(prev => {
+      const index = prev.findIndex(s => s.strategy.key === strategy.key);
       if (index < 0) return prev;
       modelRef.current.deleteRow(index);
       const next = prev.filter((_, i) => i !== index);
@@ -150,10 +150,10 @@ const CreatePortfolioView: React.FC = () => {
 
   const handleAllocationChange = (
     strategy: BaseStrategy,
-    allocation: number
+    allocation: number,
   ) => {
-    setSelectedStrategies((prev) => {
-      const index = prev.findIndex((s) => s.strategy.key === strategy.key);
+    setSelectedStrategies(prev => {
+      const index = prev.findIndex(s => s.strategy.key === strategy.key);
       if (index < 0) return prev;
       try {
         modelRef.current.setWeightAndRedistribute(index, allocation);
@@ -166,8 +166,8 @@ const CreatePortfolioView: React.FC = () => {
   };
 
   const handleLockToggle = (strategy: BaseStrategy, locked: boolean) => {
-    setSelectedStrategies((prev) => {
-      const index = prev.findIndex((s) => s.strategy.key === strategy.key);
+    setSelectedStrategies(prev => {
+      const index = prev.findIndex(s => s.strategy.key === strategy.key);
       if (index < 0) return prev;
       try {
         modelRef.current.lock(index, locked);
@@ -175,12 +175,12 @@ const CreatePortfolioView: React.FC = () => {
         return prev;
       }
       // allocations may shift when unlocking; resync either way
-      return syncAllocationsFromModel(prev.map((s) => ({ ...s })));
+      return syncAllocationsFromModel(prev.map(s => ({ ...s })));
     });
   };
 
   const handleRebalance = () => {
-    setSelectedStrategies((prev) => {
+    setSelectedStrategies(prev => {
       modelRef.current.balanceUnlockedRows();
       return syncAllocationsFromModel(prev);
     });
@@ -188,15 +188,15 @@ const CreatePortfolioView: React.FC = () => {
 
   const isStrategySelected = (strategy: BaseStrategy) => {
     return selectedStrategies.some(
-      (selected) => selected.strategy.key === strategy.key
+      selected => selected.strategy.key === strategy.key,
     );
   };
 
   const isTopStrategy = (strategy: BaseStrategy) => {
-    return topStrategies.some((top) => top.key === strategy.key);
+    return topStrategies.some(top => top.key === strategy.key);
   };
 
-  const usdcPurse = usePurse("usdc");
+  const usdcPurse = usePurse('usdc');
   const availableBalance = usdcPurse?.currentAmount.value;
 
   const canCreatePortfolio =
@@ -268,7 +268,7 @@ const CreatePortfolioView: React.FC = () => {
                             <div>
                               <div className="flex items-center space-x-2">
                                 <span className="text-white font-medium">
-                                  {selected.strategy.protocol}{" "}
+                                  {selected.strategy.protocol}{' '}
                                   {selected.strategy.name}
                                 </span>
                                 <Badge
@@ -281,7 +281,7 @@ const CreatePortfolioView: React.FC = () => {
                                 </Badge>
                               </div>
                               <div className="text-sm text-slate-400">
-                                {selected.strategy.chain} •{" "}
+                                {selected.strategy.chain} •{' '}
                                 <TvlDisplay
                                   strategyKey={selected.strategy.key}
                                 />
@@ -296,12 +296,12 @@ const CreatePortfolioView: React.FC = () => {
                               <Input
                                 type="number"
                                 value={selected.allocation}
-                                onChange={(e) =>
+                                onChange={e =>
                                   handleAllocationChange(
                                     selected.strategy,
                                     Number.isFinite(Number(e.target.value))
                                       ? Number(e.target.value)
-                                      : 0
+                                      : 0,
                                   )
                                 }
                                 className="w-20 bg-slate-700/50 border-slate-600 text-white text-center"
@@ -319,11 +319,11 @@ const CreatePortfolioView: React.FC = () => {
                               disabled={lockDisabled}
                               className={`p-1.5 rounded-md border ${
                                 locked
-                                  ? "border-green-500 text-green-400 hover:bg-green-500/10"
-                                  : "border-slate-600 text-slate-300 hover:bg-slate-700/50"
+                                  ? 'border-green-500 text-green-400 hover:bg-green-500/10'
+                                  : 'border-slate-600 text-slate-300 hover:bg-slate-700/50'
                               } disabled:opacity-50 disabled:cursor-not-allowed`}
-                              aria-label={locked ? "Unlock" : "Lock"}
-                              title={locked ? "Unlock" : "Lock"}
+                              aria-label={locked ? 'Unlock' : 'Lock'}
+                              title={locked ? 'Unlock' : 'Lock'}
                             >
                               {locked ? (
                                 <Lock className="w-4 h-4" />
@@ -346,10 +346,10 @@ const CreatePortfolioView: React.FC = () => {
                         <div className="px-1">
                           <Slider
                             value={[selected.allocation]}
-                            onValueChange={(val) =>
+                            onValueChange={val =>
                               handleAllocationChange(
                                 selected.strategy,
-                                val[0] ?? 0
+                                val[0] ?? 0,
                               )
                             }
                             min={0}
@@ -372,8 +372,8 @@ const CreatePortfolioView: React.FC = () => {
                     <span
                       className={`${
                         totalAllocation === 100
-                          ? "text-green-400"
-                          : "text-yellow-400"
+                          ? 'text-green-400'
+                          : 'text-yellow-400'
                       }`}
                     >
                       {totalAllocation}%
@@ -399,19 +399,19 @@ const CreatePortfolioView: React.FC = () => {
                   <SelectValue placeholder="Select chain" />
                 </SelectTrigger>
                 <SelectContent className="bg-slate-800 border-slate-600 text-white">
-                  {depositSourceChains.map((chain) => (
+                  {depositSourceChains.map(chain => (
                     <SelectItem
                       key={chain.id}
                       value={chain.id}
                       disabled={!chain.available}
                       className={`${
                         chain.available
-                          ? "text-white hover:bg-slate-700"
-                          : "text-slate-500 cursor-not-allowed"
+                          ? 'text-white hover:bg-slate-700'
+                          : 'text-slate-500 cursor-not-allowed'
                       }`}
                     >
                       {chain.name}
-                      {!chain.available && " (Coming Soon)"}
+                      {!chain.available && ' (Coming Soon)'}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -428,18 +428,18 @@ const CreatePortfolioView: React.FC = () => {
                 onChange={(value: bigint) => setInitialFunding(value)}
                 className="w-full bg-slate-700/50 border border-slate-600 text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-md px-3 py-2 text-sm transition-colors"
               />
-              {walletConnection && selectedChain === "agoric" && (
+              {walletConnection && selectedChain === 'agoric' && (
                 <p
                   className={`text-sm mt-1 ${
                     availableBalance && initialFunding > availableBalance
-                      ? "text-red-400"
-                      : "text-slate-400"
+                      ? 'text-red-400'
+                      : 'text-slate-400'
                   }`}
                 >
-                  Available Balance:{" "}
+                  Available Balance:{' '}
                   {availableBalance
-                    ? stringifyValue(availableBalance, "nat", 6)
-                    : "0.00"}{" "}
+                    ? stringifyValue(availableBalance, 'nat', 6)
+                    : '0.00'}{' '}
                   USDC
                 </p>
               )}
@@ -450,7 +450,7 @@ const CreatePortfolioView: React.FC = () => {
               disabled={walletConnection && !canCreatePortfolio}
               onClick={() => clickCreatePortfolio()}
             >
-              {walletConnection ? "Create Portfolio" : "Connect Wallet"}
+              {walletConnection ? 'Create Portfolio' : 'Connect Wallet'}
             </Button>
 
             <div className="h-5 flex items-center justify-center">
@@ -477,7 +477,7 @@ const CreatePortfolioView: React.FC = () => {
               Top Opportunities
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {topStrategies.map((strategy) => (
+              {topStrategies.map(strategy => (
                 <StrategyCard
                   key={strategy.key}
                   strategy={strategy}
@@ -509,7 +509,7 @@ const CreatePortfolioView: React.FC = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {BASE_STRATEGIES.map((strategy) => (
+                  {BASE_STRATEGIES.map(strategy => (
                     <TableRow key={strategy.key}>
                       <TableCell>
                         <div className="flex items-center space-x-2">
@@ -557,12 +557,12 @@ const CreatePortfolioView: React.FC = () => {
                           variant="secondary"
                           className={`${
                             isStrategySelected(strategy) &&
-                            "bg-slate-600 text-slate-300 cursor-not-allowed border-0"
+                            'bg-slate-600 text-slate-300 cursor-not-allowed border-0'
                           }`}
                           onClick={() => handleAddStrategy(strategy)}
                           disabled={isStrategySelected(strategy)}
                         >
-                          {isStrategySelected(strategy) ? "Applied" : "Apply"}
+                          {isStrategySelected(strategy) ? 'Applied' : 'Apply'}
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -587,8 +587,8 @@ const CreatePortfolioView: React.FC = () => {
               <span className="text-white font-semibold">
                 $
                 {initialFunding === 0n
-                  ? "0"
-                  : stringifyValue(initialFunding, "nat", 6)}{" "}
+                  ? '0'
+                  : stringifyValue(initialFunding, 'nat', 6)}{' '}
                 USDC
               </span>
             </div>
@@ -604,10 +604,9 @@ const CreatePortfolioView: React.FC = () => {
               <span className="text-slate-300">Funding Source:</span>
               <span className="text-white font-semibold">
                 {
-                  depositSourceChains.find(
-                    (chain) => chain.id === selectedChain
-                  )?.name
-                }{" "}
+                  depositSourceChains.find(chain => chain.id === selectedChain)
+                    ?.name
+                }{' '}
                 Wallet
               </span>
             </div>
@@ -615,10 +614,10 @@ const CreatePortfolioView: React.FC = () => {
 
           <Button
             onClick={async () => {
-              console.log("Creating portfolio...", selectedStrategies);
+              console.log('Creating portfolio...', selectedStrategies);
 
               if (!walletConnection) {
-                console.error("Wallet not connected");
+                console.error('Wallet not connected');
                 return;
               }
 
@@ -626,25 +625,25 @@ const CreatePortfolioView: React.FC = () => {
               const targetAllocation: Record<string, bigint> = {};
               for (const selected of selectedStrategies) {
                 targetAllocation[selected.strategy.key] = BigInt(
-                  selected.allocation
+                  selected.allocation,
                 );
               }
 
               const args = { targetAllocation };
-              console.log("Args:", args);
+              console.log('Args:', args);
 
               const getPoc26Brand = async () => {
                 const res = await watcher?.queryOnce<
                   Array<[string, { brand: Brand }]>
-                >([Kind.Data, "published.agoricNames.vbankAsset"]);
-                const found = res?.find(([name]) => name === "upoc26");
+                >([Kind.Data, 'published.agoricNames.vbankAsset']);
+                const found = res?.find(([name]) => name === 'upoc26');
                 return found?.[1]?.brand;
               };
 
               const poc26Brand = await getPoc26Brand();
 
               if (!poc26Brand) {
-                console.error("PoC26 brand not found");
+                console.error('PoC26 brand not found');
                 return;
               }
 
@@ -659,12 +658,12 @@ const CreatePortfolioView: React.FC = () => {
               if (initialFunding > 0n) {
                 const USDCBrand = usdcPurse?.brand;
                 if (!USDCBrand) {
-                  console.error("USDC brand not found from purse");
+                  console.error('USDC brand not found from purse');
                   return;
                 }
 
                 const usdcAmount = {
-                  brand: USDCBrand as Brand<"nat">,
+                  brand: USDCBrand as Brand<'nat'>,
                   value: initialFunding,
                 };
 
@@ -685,14 +684,14 @@ const CreatePortfolioView: React.FC = () => {
               if (initialFunding > 0n) {
                 const USDCBrand = usdcPurse?.brand;
                 const usdcAmount = {
-                  brand: USDCBrand as Brand<"nat">,
+                  brand: USDCBrand as Brand<'nat'>,
                   value: initialFunding,
                 };
 
                 offerArgs.flow = [
                   {
-                    src: "<Deposit>",
-                    dest: "+agoric",
+                    src: '<Deposit>',
+                    dest: '+agoric',
                     amount: usdcAmount,
                   },
                 ];
@@ -701,16 +700,16 @@ const CreatePortfolioView: React.FC = () => {
               // Make the offer
               walletConnection.makeOffer(
                 {
-                  source: "agoricContract",
-                  instancePath: ["ymax0"],
-                  callPipe: [["makeOpenPortfolioInvitation", []]],
+                  source: 'agoricContract',
+                  instancePath: ['ymax0'],
+                  callPipe: [['makeOpenPortfolioInvitation', []]],
                 },
                 { give },
                 offerArgs,
-                (update) => {
-                  console.log("Create portfolio offer update", update.data);
+                update => {
+                  console.log('Create portfolio offer update', update.data);
                 },
-                offerId
+                offerId,
               );
             }}
           >
