@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Table,
   TableBody,
@@ -19,23 +18,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { AgoricChainStoragePathKind as Kind } from '@agoric/rpc';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
-  Target,
-  Trash2,
-  Plus,
-  ArrowRight,
-  Info,
-  Lock,
-  Unlock,
-  Scale,
-} from 'lucide-react';
+// removed select UI in the deposit card for the new design
+import { Trash2, ArrowRight, Info, Lock, Unlock, Scale } from 'lucide-react';
 import { useAgoric, AmountInput } from '@agoric/react-components';
 import { formatApy, formatUsdCompact } from '@/lib/utils';
 import { BASE_STRATEGIES } from '@/constants/strategies';
@@ -47,7 +31,6 @@ import type { StrategyKey } from '@/constants/strategies';
 import { stringifyValue } from '@agoric/web-components';
 import { usePurse } from '@/hooks/usePurse';
 import { Slider } from '@/components/ui/slider';
-import { Checkbox } from '@/components/ui/checkbox';
 import Divider from '@/components/ui/divider';
 import {
   createAllocationModel,
@@ -85,36 +68,54 @@ const TvlDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
   return <span>{formatUsdCompact(tvl)}</span>;
 };
 
-// Component for displaying strategy APY in cards
-const StrategyApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
-  strategyKey,
-}) => {
-  const { data: apy, isLoading } = useApy(strategyKey);
+// Custom hook for portfolio validation
+const usePortfolioValidation = (
+  selectedStrategies: SelectedStrategy[],
+  totalAllocation: number,
+  initialFunding: bigint | undefined,
+  availableBalance: bigint | undefined,
+) => {
+  const validationErrors: string[] = [];
+  const infoMessages: string[] = [];
 
-  if (isLoading) {
-    return <span className="text-slate-400">Loading...</span>;
+  if (selectedStrategies.length === 0) {
+    infoMessages.push('Add pools to enable creation');
   }
 
-  return (
-    <span className="text-2xl font-bold text-green-400">{formatApy(apy)}</span>
-  );
+  if (totalAllocation !== 100 && selectedStrategies.length > 0) {
+    validationErrors.push('Total allocation must equal 100%');
+  }
+
+  if (
+    initialFunding &&
+    initialFunding > 0n &&
+    availableBalance !== undefined &&
+    initialFunding > availableBalance
+  ) {
+    validationErrors.push('Insufficient balance for selected amount');
+  }
+
+  const canCreatePortfolio =
+    validationErrors.length === 0 &&
+    selectedStrategies.length > 0 &&
+    initialFunding &&
+    initialFunding > 0n;
+
+  return { validationErrors, infoMessages, canCreatePortfolio };
 };
 
 const CreatePortfolioView: React.FC = () => {
   const { walletConnection, chainStorageWatcher: watcher } = useAgoric();
-  const { connectWallet } = useWalletManager();
   const { openDialog } = useWalletDialog();
   const [selectedStrategies, setSelectedStrategies] = useState<
     SelectedStrategy[]
   >([]);
-  const [initialFunding, setInitialFunding] = useState<bigint>(0n);
+  const [initialFunding, setInitialFunding] = useState<bigint | undefined>(
+    undefined,
+  );
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [selectedChain, setSelectedChain] = useState('agoric');
+  const selectedChain = 'agoric';
   const modelRef = useRef<AllocationModel>(createAllocationModel());
-
-  // Get top 3 strategies from available strategies
-  // XXX: Hardcode for now before AI/Algo determines top
-  const topStrategies = [...BASE_STRATEGIES].slice(0, 3);
 
   // Calculate total allocation
   const totalAllocation = selectedStrategies.reduce(
@@ -193,17 +194,16 @@ const CreatePortfolioView: React.FC = () => {
     );
   };
 
-  const isTopStrategy = (strategy: BaseStrategy) => {
-    return topStrategies.some(top => top.key === strategy.key);
-  };
-
   const usdcPurse = usePurse('usdc');
   const availableBalance = usdcPurse?.currentAmount.value;
 
-  const canCreatePortfolio =
-    selectedStrategies.length > 0 &&
-    totalAllocation === 100 &&
-    (availableBalance ?? 0n) >= initialFunding;
+  const { validationErrors, infoMessages, canCreatePortfolio } =
+    usePortfolioValidation(
+      selectedStrategies,
+      totalAllocation,
+      initialFunding,
+      availableBalance,
+    );
 
   const clickCreatePortfolio = () => {
     if (!walletConnection) {
@@ -224,7 +224,7 @@ const CreatePortfolioView: React.FC = () => {
                 Create Your Portfolio
               </h1>
               <p className="text-sublabel font-medium">
-                Build your diversified yield portfolio
+                Build your yield portfolio
               </p>
             </CardHeader>
             <CardContent>
@@ -387,86 +387,87 @@ const CreatePortfolioView: React.FC = () => {
         </div>
 
         <Card className="max-h-fit">
-          <h2 className="text-2xl font-bold text-white mb-6">
-            Initial Funding
+          <h2 className="text-2xl font-heading text-white mb-5">
+            Deposit Amount:
           </h2>
-          <CardContent className="px-6 space-y-4">
-            <div>
-              <Label htmlFor="funding-chain" className="text-white text-sm">
-                Funding Chain
-              </Label>
-              <Select value={selectedChain} onValueChange={setSelectedChain}>
-                <SelectTrigger className="bg-slate-700/50 border-slate-600 text-white">
-                  <SelectValue placeholder="Select chain" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-600 text-white">
-                  {depositSourceChains.map(chain => (
-                    <SelectItem
-                      key={chain.id}
-                      value={chain.id}
-                      disabled={!chain.available}
-                      className={`${
-                        chain.available
-                          ? 'text-white hover:bg-slate-700'
-                          : 'text-slate-500 cursor-not-allowed'
-                      }`}
-                    >
-                      {chain.name}
-                      {!chain.available && ' (Coming Soon)'}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <Label htmlFor="funding-amount" className="text-white text-sm">
-                Total Amount (USDC)
-              </Label>
-              <AmountInput
-                decimalPlaces={6}
-                value={initialFunding}
-                onChange={(value: bigint) => setInitialFunding(value)}
-                className="w-full bg-slate-700/50 border border-slate-600 text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-md px-3 py-2 text-sm transition-colors"
-              />
-              <div className="mt-2 flex items-center justify-between">
-                {walletConnection && selectedChain === 'agoric' && (
-                  <p
-                    className={`text-sm ${
-                      availableBalance && initialFunding > availableBalance
-                        ? 'text-red-400'
-                        : 'text-slate-400'
-                    }`}
-                  >
-                    Available Balance:{' '}
-                    {availableBalance
-                      ? stringifyValue(availableBalance, 'nat', 6)
-                      : '0.00'}{' '}
-                    USDC
-                  </p>
-                )}
-                <GetUsdcButton />
+          <CardContent className="space-y-5">
+            {/* Available balance row */}
+            {walletConnection && (
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-white">Available Balance:</span>
+                <span className="text-sublabel">
+                  $
+                  {availableBalance
+                    ? stringifyValue(availableBalance, 'nat', 6)
+                    : '0.00'}
+                </span>
               </div>
+            )}
+
+            <GetUsdcButton />
+
+            {/* Amount input with MAX */}
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex-1 flex items-center">
+                <span className="text-white font-heading text-6xl md:text-7xl leading-none mr-2">
+                  $
+                </span>
+                <AmountInput
+                  decimalPlaces={6}
+                  value={initialFunding}
+                  onChange={(value: bigint) => setInitialFunding(value)}
+                  className="w-full bg-transparent border-0 text-white font-heading text-6xl md:text-7xl leading-none p-0 focus:ring-0 focus:outline-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield]"
+                />
+              </div>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-8 px-3 rounded-xl border border-borderCard text-white/90 hover:bg-white/5"
+                onClick={() => setInitialFunding(availableBalance ?? 0n)}
+              >
+                MAX
+              </Button>
             </div>
 
-            <Button
-              className="w-full"
-              disabled={walletConnection && !canCreatePortfolio}
-              onClick={() => clickCreatePortfolio()}
-            >
-              {walletConnection ? 'Create Portfolio' : 'Connect Wallet'}
-            </Button>
+            {/* Gas info row */}
+            <div className="flex items-center justify-between text-sm text-white">
+              <span>Gas</span>
+              <span>Paid by Ymax</span>
+            </div>
 
-            <div className="h-5 flex items-center justify-center">
-              {availableBalance && initialFunding > availableBalance ? (
-                <p className="text-red-400 text-sm text-center">
-                  Insufficient balance for selected amount
-                </p>
-              ) : selectedStrategies.length === 0 ? (
-                <p className="text-slate-400 text-sm text-center">
-                  Add pools to enable creation
-                </p>
-              ) : null}
+            {/* Call to action */}
+            <div>
+              <Button
+                className="w-full h-12 text-base rounded-button"
+                disabled={walletConnection && !canCreatePortfolio}
+                onClick={() => clickCreatePortfolio()}
+              >
+                {walletConnection ? 'Create Portfolio' : 'Connect Wallet'}
+              </Button>
+            </div>
+
+            {/* Validation errors and info messages */}
+            <div className="flex flex-col items-center justify-center space-y-1">
+              {walletConnection && (
+                <>
+                  {validationErrors.map((error, index) => (
+                    <p
+                      key={`error-${index}`}
+                      className="text-red-400 text-sm text-center"
+                    >
+                      {error}
+                    </p>
+                  ))}
+                  {infoMessages.map((message, index) => (
+                    <p
+                      key={`info-${index}`}
+                      className="text-sublabel text-sm text-center"
+                    >
+                      {message}
+                    </p>
+                  ))}
+                </>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -475,105 +476,88 @@ const CreatePortfolioView: React.FC = () => {
       {/* Opportunities Card */}
       <Card>
         <CardContent className="p-6">
-          {/* Top Opportunities Section */}
-          <div className="mb-8">
-            <h2 className="text-xl font-medium text-white mb-6">
-              Top Opportunities
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {topStrategies.map(strategy => (
-                <StrategyCard
-                  key={strategy.key}
-                  strategy={strategy}
-                  onEnter={() => handleAddStrategy(strategy)}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Divider */}
-          <Divider className="mb-8" />
-
-          {/* Available Opportunities Section */}
-          <div>
-            <h2 className="text-2xl font-bold text-white mb-6">
-              Available Opportunities
-            </h2>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Protocol</TableHead>
-                    <TableHead>Pool</TableHead>
-                    <TableHead>Chain</TableHead>
-                    <TableHead>APY</TableHead>
-                    <TableHead>TVL</TableHead>
-                    <TableHead>Min</TableHead>
-                    <TableHead>Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {BASE_STRATEGIES.map(strategy => (
-                    <TableRow key={strategy.key}>
-                      <TableCell>
-                        <div className="flex items-center space-x-2">
-                          {protocolIcons[strategy.protocol] ? (
-                            <img
-                              src={protocolIcons[strategy.protocol]}
-                              alt={strategy.protocol}
-                              className="w-5 h-5 object-contain"
-                            />
-                          ) : (
-                            <Badge>{strategy.protocol.charAt(0)}</Badge>
-                          )}
-                          <span>{strategy.protocol}</span>
-                          {isTopStrategy(strategy) && (
-                            <Badge className="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs">
-                              Top
-                            </Badge>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>{strategy.name}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center space-x-2">
-                          {chainIcons[strategy.chain] && (
-                            <img
-                              src={chainIcons[strategy.chain]}
-                              alt={strategy.chain}
-                              className="w-5 h-5 object-contain"
-                            />
-                          )}
-                          <span>{strategy.chain}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="font-semibold text-green-400">
-                        <ApyDisplay strategyKey={strategy.key} />
-                      </TableCell>
-                      <TableCell>
-                        <TvlDisplay strategyKey={strategy.key} />
-                      </TableCell>
-                      <TableCell>
-                        <span className="text-slate-400">TBD</span>
-                      </TableCell>
-                      <TableCell>
+          <h2 className="text-2xl font-bold text-white mb-6">
+            Available Opportunities
+          </h2>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Protocol</TableHead>
+                  <TableHead>Pool</TableHead>
+                  <TableHead>Chain</TableHead>
+                  <TableHead>APY</TableHead>
+                  <TableHead>TVL</TableHead>
+                  <TableHead>Min</TableHead>
+                  <TableHead>Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {BASE_STRATEGIES.map(strategy => (
+                  <TableRow
+                    key={strategy.key}
+                    selected={isStrategySelected(strategy)}
+                  >
+                    <TableCell>
+                      <div className="flex items-center space-x-2">
+                        {protocolIcons[strategy.protocol] ? (
+                          <img
+                            src={protocolIcons[strategy.protocol]}
+                            alt={strategy.protocol}
+                            className="w-5 h-5 object-contain"
+                          />
+                        ) : (
+                          <Badge>{strategy.protocol.charAt(0)}</Badge>
+                        )}
+                        <span>{strategy.protocol}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>{strategy.name}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center space-x-2">
+                        {chainIcons[strategy.chain] && (
+                          <img
+                            src={chainIcons[strategy.chain]}
+                            alt={strategy.chain}
+                            className="w-5 h-5 object-contain"
+                          />
+                        )}
+                        <span>{strategy.chain}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="font-semibold text-green-400">
+                      <ApyDisplay strategyKey={strategy.key} />
+                    </TableCell>
+                    <TableCell>
+                      <TvlDisplay strategyKey={strategy.key} />
+                    </TableCell>
+                    <TableCell>
+                      <span className="text-slate-400">TBD</span>
+                    </TableCell>
+                    <TableCell>
+                      {isStrategySelected(strategy) ? (
                         <Button
-                          variant="secondary"
-                          className={`${
-                            isStrategySelected(strategy) &&
-                            'bg-slate-600 text-slate-300 cursor-not-allowed border-0'
-                          }`}
-                          onClick={() => handleAddStrategy(strategy)}
-                          disabled={isStrategySelected(strategy)}
+                          key={`remove-${strategy.key}`}
+                          variant="destructive"
+                          onClick={() => handleRemoveStrategy(strategy)}
                         >
-                          {isStrategySelected(strategy) ? 'Applied' : 'Apply'}
+                          <Icon name="delete-bin-7-line" size={16} />
+                          Remove
                         </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                      ) : (
+                        <Button
+                          key={`add-${strategy.key}`}
+                          variant="secondary"
+                          onClick={() => handleAddStrategy(strategy)}
+                        >
+                          Add
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
         </CardContent>
       </Card>
