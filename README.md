@@ -4,10 +4,10 @@ UI for the proof-of-concept version of YMax. Generated with Lovable initially, b
 
 ## How to run it
 
-- Use node `v20.18.0` ([nvm](https://github.com/nvm-sh/nvm?tab=readme-ov-file#installing-and-updating) is preferred to manage node versions)
-- Install yarn via corepack: https://yarnpkg.com/getting-started/install
-- Clone this repo
-- In the root of this repo, run `yarn install`
+- Use a Node runtime per `.node-version`
+  - [fnm](https://github.com/Schniz/fnm) or [nvm](https://github.com/nvm-sh/nvm?tab=readme-ov-file#installing-and-updating) will do this automatically
+- `corepack enable` to get [Yarn](https://yarnpkg.com/getting-started/install)
+- `yarn install`
 - `yarn dev` for a dev server or `yarn build && yarn preview` to test a production build
 
 ## Environment Variables
