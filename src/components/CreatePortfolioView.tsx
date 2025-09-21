@@ -57,6 +57,7 @@ import Icon from '@/components/ui/icon';
 import StrategyCard from '@/components/StrategyCard';
 import { useWalletManager } from '@/hooks/useWalletManager';
 import { useWalletDialog } from '@/hooks/useWalletDialog';
+import { GetUsdcButton } from '@/components/GetUsdcButton';
 
 // Component for displaying APY with loading state
 const ApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
@@ -428,21 +429,24 @@ const CreatePortfolioView: React.FC = () => {
                 onChange={(value: bigint) => setInitialFunding(value)}
                 className="w-full bg-slate-700/50 border border-slate-600 text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-md px-3 py-2 text-sm transition-colors"
               />
-              {walletConnection && selectedChain === 'agoric' && (
-                <p
-                  className={`text-sm mt-1 ${
-                    availableBalance && initialFunding > availableBalance
-                      ? 'text-red-400'
-                      : 'text-slate-400'
-                  }`}
-                >
-                  Available Balance:{' '}
-                  {availableBalance
-                    ? stringifyValue(availableBalance, 'nat', 6)
-                    : '0.00'}{' '}
-                  USDC
-                </p>
-              )}
+              <div className="mt-2 flex items-center justify-between">
+                {walletConnection && selectedChain === 'agoric' && (
+                  <p
+                    className={`text-sm ${
+                      availableBalance && initialFunding > availableBalance
+                        ? 'text-red-400'
+                        : 'text-slate-400'
+                    }`}
+                  >
+                    Available Balance:{' '}
+                    {availableBalance
+                      ? stringifyValue(availableBalance, 'nat', 6)
+                      : '0.00'}{' '}
+                    USDC
+                  </p>
+                )}
+                <GetUsdcButton />
+              </div>
             </div>
 
             <Button
