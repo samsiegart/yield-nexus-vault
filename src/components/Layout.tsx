@@ -59,7 +59,7 @@ const Layout = ({ children }: LayoutProps) => {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <header className="border-b border-header-border bg-header-bg backdrop-blur-sm sticky top-0 z-5">
+      <header className="border-b border-header-border bg-header-bg backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-8">

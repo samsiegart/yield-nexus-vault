@@ -16,6 +16,7 @@ import { useWalletManager } from './hooks/useWalletManager';
 import { useWalletAutoReconnect } from './hooks/useWalletAutoReconnect';
 import { useToast } from '@/hooks/use-toast';
 import { WalletConnectionDialog } from '@/components/WalletConnectionDialog';
+import { GetUsdcDialog } from '@/components/GetUsdcDialog';
 
 const queryClient = new QueryClient();
 
@@ -46,6 +47,7 @@ const InnerApp = () => {
         <Sonner />
         <FeedbackButton />
         <WalletConnectionDialog />
+        <GetUsdcDialog />
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />

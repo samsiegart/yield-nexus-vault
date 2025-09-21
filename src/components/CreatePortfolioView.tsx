@@ -35,7 +35,6 @@ import {
   Lock,
   Unlock,
   Scale,
-  Loader2,
 } from 'lucide-react';
 import { useAgoric, AmountInput } from '@agoric/react-components';
 import { formatApy, formatUsdCompact } from '@/lib/utils';
@@ -58,10 +57,7 @@ import Icon from '@/components/ui/icon';
 import StrategyCard from '@/components/StrategyCard';
 import { useWalletManager } from '@/hooks/useWalletManager';
 import { useWalletDialog } from '@/hooks/useWalletDialog';
-// Lazy-load the Skip widget so it only downloads when needed
-const SkipWidget = React.lazy(() =>
-  import('@skip-go/widget').then(m => ({ default: m.Widget })),
-);
+import { GetUsdcButton } from '@/components/GetUsdcButton';
 
 // Component for displaying APY with loading state
 const ApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
@@ -106,14 +102,13 @@ const StrategyApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
 
 const CreatePortfolioView: React.FC = () => {
   const { walletConnection, chainStorageWatcher: watcher } = useAgoric();
-  const { connectWallet, address, offlineSigner } = useWalletManager();
+  const { connectWallet } = useWalletManager();
   const { openDialog } = useWalletDialog();
   const [selectedStrategies, setSelectedStrategies] = useState<
     SelectedStrategy[]
   >([]);
   const [initialFunding, setInitialFunding] = useState<bigint>(0n);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [showGetUsdc, setShowGetUsdc] = useState(false);
   const [selectedChain, setSelectedChain] = useState('agoric');
   const modelRef = useRef<AllocationModel>(createAllocationModel());
 
@@ -450,15 +445,7 @@ const CreatePortfolioView: React.FC = () => {
                     USDC
                   </p>
                 )}
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="secondary"
-                  className="px-3 py-1 rounded-md text-xs"
-                  onClick={() => setShowGetUsdc(true)}
-                >
-                  Get USDC
-                </Button>
+                <GetUsdcButton />
               </div>
             </div>
 
@@ -748,56 +735,6 @@ const CreatePortfolioView: React.FC = () => {
                 assets involve risk and may lose value.
               </div>
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Get USDC Modal (Skip Go Widget) */}
-      <Dialog open={showGetUsdc} onOpenChange={setShowGetUsdc}>
-        <DialogContent className="max-w-[520px] p-0 overflow-hidden">
-          <div className="p-4 border-b border-slate-700 ">
-            <h3 className="text-white font-medium">Get USDC</h3>
-            <p className="text-slate-400 text-sm">Bridge or swap into USDC.</p>
-          </div>
-          <div className="p-2">
-            {/* Render only when modal open to avoid SSR issues */}
-            {showGetUsdc && (
-              <div className="w-full max-w-[500px] mx-auto">
-                <React.Suspense
-                  fallback={
-                    <div className="h-[560px] flex items-center justify-center">
-                      <Loader2
-                        className="h-6 w-6 animate-spin text-slate-400"
-                        aria-label="Loading"
-                      />
-                    </div>
-                  }
-                >
-                  <SkipWidget
-                    theme="dark"
-                    brandColor="#3b82f6"
-                    defaultRoute={{
-                      // leave src flexible; users pick where funds are
-                      destChainId: 'agoric-3',
-                      // Default to USDC on Agoric (IBC denom from Noble)
-                      destAssetDenom:
-                        'ibc/FE98AAD68F02F03565E9FA39A5E627946699B2B07115889ED812D8BA639576A9',
-                    }}
-                    filter={{
-                      destination: {
-                        'agoric-3': [
-                          'ibc/FE98AAD68F02F03565E9FA39A5E627946699B2B07115889ED812D8BA639576A9',
-                        ],
-                      },
-                    }}
-                    // If we have a connected Agoric address, use it for destination
-                    connectedAddresses={
-                      address ? { 'agoric-3': address } : undefined
-                    }
-                  />
-                </React.Suspense>
-              </div>
-            )}
           </div>
         </DialogContent>
       </Dialog>

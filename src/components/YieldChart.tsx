@@ -56,7 +56,7 @@ const YieldChart: React.FC<YieldChartProps> = ({ height = 'h-44' }) => {
   return (
     <div className={`w-full h-52 relative`}>
       {/* Time range buttons */}
-      <div className="absolute top-2 left-4 z-2 flex space-x-1">
+      <div className="absolute top-2 left-4 z-20 flex space-x-1">
         {['1 H', '4 H', '1 D', '1 W', '1 M', 'All'].map(period => (
           <button
             key={period}
@@ -71,7 +71,7 @@ const YieldChart: React.FC<YieldChartProps> = ({ height = 'h-44' }) => {
 
       <ChartContainer
         config={chartConfig}
-        className="w-full h-full relative z-1 [&_.recharts-cartesian-axis-tick_text]:fill-[hsla(0,0%,87%,1)] [&_.recharts-curve.recharts-tooltip-cursor]:stroke-[hsla(196,61%,30%,1)]"
+        className="w-full h-full relative z-10 [&_.recharts-cartesian-axis-tick_text]:fill-[hsla(0,0%,87%,1)] [&_.recharts-curve.recharts-tooltip-cursor]:stroke-[hsla(196,61%,30%,1)]"
       >
         <ComposedChart
           data={yieldData}
