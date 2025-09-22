@@ -89,6 +89,8 @@ export default {
         },
         table: {
           text: 'hsla(0, 0%, 87%, 1)',
+          'row-selected-bg': 'var(--table-row-selected-bg)',
+          'row-selected-border': 'var(--table-row-selected-border)',
         },
         green: {
           gains:
@@ -99,6 +101,13 @@ export default {
           'default-foreground': 'hsl(var(--button-default-foreground))',
           secondary: 'hsl(var(--button-secondary))',
           'secondary-foreground': 'hsl(var(--button-secondary-foreground))',
+          destructive: {
+            bg: 'var(--button-destructive-bg)',
+            'bg-hover': 'var(--button-destructive-bg-hover)',
+            'bg-disabled': 'var(--button-destructive-bg-disabled)',
+            text: 'var(--button-destructive-text)',
+            border: 'var(--button-destructive-border)',
+          },
         },
         primary: {
           DEFAULT: 'hsl(var(--primary))',

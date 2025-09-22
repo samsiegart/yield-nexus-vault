@@ -9,7 +9,10 @@ const Table = React.forwardRef<
   <div className="relative w-full overflow-auto">
     <table
       ref={ref}
-      className={cn('w-full caption-bottom text-sm text-table-text', className)}
+      className={cn(
+        'w-full caption-bottom text-sm text-table-text border-separate border-spacing-y-2 border-spacing-x-0',
+        className,
+      )}
       {...props}
     />
   </div>
@@ -51,19 +54,25 @@ const TableFooter = React.forwardRef<
 ));
 TableFooter.displayName = 'TableFooter';
 
-const TableRow = React.forwardRef<
-  HTMLTableRowElement,
-  React.HTMLAttributes<HTMLTableRowElement>
->(({ className, ...props }, ref) => (
-  <tr
-    ref={ref}
-    className={cn(
-      'transition-colors data-[state=selected]:bg-muted [&:nth-child(even)]:bg-page-bg [&:nth-child(even)_td:first-child]:rounded-l-xl [&:nth-child(even)_td:last-child]:rounded-r-xl',
-      className,
-    )}
-    {...props}
-  />
-));
+interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
+  selected?: boolean;
+}
+
+const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
+  ({ className, selected, ...props }, ref) => (
+    <tr
+      ref={ref}
+      className={cn(
+        'transition-colors data-[state=selected]:bg-muted [&_td:first-child]:rounded-l-xl [&_td:last-child]:rounded-r-xl',
+        selected
+          ? '[&_td]:bg-table-row-selected-bg [&_td]:border-table-row-selected-border [&_td]:border-t [&_td]:border-b [&_td:first-child]:border-l [&_td:last-child]:border-r [&_td:not(:first-child)]:border-l-0 [&_td:not(:last-child)]:border-r-0'
+          : '[&:nth-child(even)]:bg-page-bg',
+        className,
+      )}
+      {...props}
+    />
+  ),
+);
 TableRow.displayName = 'TableRow';
 
 const TableHead = React.forwardRef<

@@ -81,6 +81,17 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
+    /* Destructive button colors (Figma design) */
+    --button-destructive-bg: rgba(31, 22, 29, 0.5);
+    --button-destructive-bg-hover: rgba(31, 22, 29, 0.9);
+    --button-destructive-bg-disabled: rgba(31, 22, 29, 0.3);
+    --button-destructive-text: #ff99a5;
+    --button-destructive-border: #621e2a;
+
+    /* Table row selected background */
+    --table-row-selected-bg: rgba(115, 249, 196, 0.04);
+    --table-row-selected-border: rgba(115, 249, 196, 0.4);
+
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
@@ -120,7 +131,7 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
 
     /* Custom color variables */
-    --sublabel: 0 0% 71%;
+    --sublabel: 0 0% 87%;
     --border-action-cta: 195 100% 68%;
     --border-card: 195 68% 20%;
     --nav-active: 156 92% 71%;
