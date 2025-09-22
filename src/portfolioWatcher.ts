@@ -98,8 +98,11 @@ export function setupPortfolioWatcher(
   let portfolioPath: string | undefined;
   let portfolioOfferId: string | undefined;
 
-  const iterate =
+  const unsortedOffers =
     offers instanceof Map ? offers.entries() : Object.entries(offers);
+
+  const iterate = Array.from(unsortedOffers);
+  iterate.sort((a, b) => b[0].localeCompare(a[0]));
 
   for (const [id, entry] of iterate) {
     if (entry && typeof entry === 'object' && 'portfolio' in entry) {
