@@ -1,6 +1,10 @@
-import { StrategyKey } from '@/constants/strategies';
-import { usePortfolioStore } from '@/store';
-import { useEffect, useState } from 'react';
+import { useGetOptimizationCandidates } from '@/services/yds/client';
+import type {
+  OptimizationCandidate,
+  OptimizationCandidatesResponse,
+} from '@/services/yds/schemas';
+import type { StrategyKey } from '@/constants/strategies';
+import { usePortfolioData } from '@/hooks/usePortfolioData';
 
 export interface OptimizationSuggestion {
   id: string;
@@ -12,134 +16,81 @@ export interface OptimizationSuggestion {
   percent: number;
 }
 
-interface OptimizationCandidateAction {
-  kind: string;
-  fromPoolId?: string;
-  toPoolId?: string;
-  amountStable?: number;
-  reason?: string;
-  impact?: {
-    deltaScore?: number;
-    deltaMu?: number;
-    deltaSigma?: number;
+const mapCandidateToSuggestion = (
+  candidate: OptimizationCandidate,
+  index: number,
+): OptimizationSuggestion | null => {
+  const primaryAction = candidate.actions?.[0];
+  if (!primaryAction) {
+    return null;
+  }
+
+  const percentFromReason = primaryAction.reason?.match(/(\d+(?:\.\d+)?)%/);
+  const weightPercent = primaryAction.toPoolId
+    ? (candidate.targetWeights?.[primaryAction.toPoolId] ?? null)
+    : null;
+
+  const percent = Math.round(
+    percentFromReason
+      ? Number.parseFloat(percentFromReason[1])
+      : weightPercent !== null && weightPercent !== undefined
+        ? weightPercent * 100
+        : 0,
+  );
+
+  const gain = Math.max(
+    0,
+    Math.round(
+      (primaryAction.impact?.deltaMu ?? 0) * (primaryAction.amountStable ?? 0),
+    ),
+  );
+
+  return {
+    id: `${candidate.label}-${index}`,
+    title: candidate.label,
+    subtitle: primaryAction.reason ?? candidate.summary ?? '',
+    gain,
+    sourceKey: primaryAction.fromPoolId ?? '',
+    targetKey: primaryAction.toPoolId ?? '',
+    percent,
   };
-}
+};
 
-interface OptimizationCandidate {
-  label: string;
-  summary?: string;
-  targetWeights?: Record<string, number>;
-  actions?: OptimizationCandidateAction[];
-}
+export const useOptimizationSuggestions = () => {
+  const { portfolio } = usePortfolioData();
+  console.log('PORTFOLIO DATA', portfolio);
+  const portfolioId = portfolio?.data?.portfolioId;
 
-interface OptimizationCandidateResponse {
-  message?: string;
-  data?: OptimizationCandidate[];
-}
+  const query = useGetOptimizationCandidates(
+    { portfolioId: portfolioId ?? '' },
+    {
+      query: {
+        enabled: Boolean(portfolioId),
+        staleTime: 60_000,
+      },
+    },
+  );
 
-export const useOptimizationSuggestions = (): {
-  optimizationSuggestions: OptimizationSuggestion[];
-} => {
-  const { data } = usePortfolioStore();
+  const response = query.data;
+  const candidatesResponse =
+    response && response.status === 200
+      ? (response.data as OptimizationCandidatesResponse)
+      : undefined;
 
-  const [optimizationSuggestions, setOptimizationSuggestions] = useState<
-    OptimizationSuggestion[]
-  >([]);
+  const candidates = candidatesResponse?.data ?? [];
 
-  const portfolioId = data?.portfolioOfferId ?? null;
-
-  // TODO handle data service and current portfolio globally
-  const resolvedPortfolioId = portfolioId ?? 'mock-1';
-  const endpoint = `https://ymax-data-service.agoric-core.workers.dev/optimization/candidates?portfolioId=${encodeURIComponent(
-    resolvedPortfolioId,
-  )}`;
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const mapCandidateToSuggestion = (
-      candidate: OptimizationCandidate,
-      index: number,
-    ): OptimizationSuggestion | null => {
-      const primaryAction = candidate.actions?.[0];
-      if (!primaryAction) {
-        return null;
-      }
-
-      const percentFromReason = primaryAction.reason?.match(/(\d+(?:\.\d+)?)%/);
-      const weightPercent = primaryAction.toPoolId
-        ? (candidate.targetWeights?.[primaryAction.toPoolId] ?? null)
-        : null;
-
-      const percent = Math.round(
-        percentFromReason
-          ? Number.parseFloat(percentFromReason[1])
-          : weightPercent !== null && weightPercent !== undefined
-            ? weightPercent * 100
-            : 0,
-      );
-
-      const gain = Math.max(
-        0,
-        Math.round(
-          (primaryAction.impact?.deltaMu ?? 0) *
-            (primaryAction.amountStable ?? 0),
-        ),
-      );
-
-      return {
-        id: `${candidate.label}-${index}`,
-        title: candidate.label,
-        subtitle: primaryAction.reason ?? candidate.summary ?? '',
-        gain,
-        sourceKey: primaryAction.fromPoolId ?? '',
-        targetKey: primaryAction.toPoolId ?? '',
-        percent,
-      };
-    };
-
-    const fetchCandidates = async () => {
-      try {
-        const response = await fetch(endpoint, {
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error(
-            `Failed to fetch optimization candidates: ${response.status}`,
-          );
-        }
-
-        const payload =
-          (await response.json()) as OptimizationCandidateResponse;
-        const parsedSuggestions = (payload.data ?? [])
-          .map(mapCandidateToSuggestion)
-          .filter(
-            (candidate): candidate is OptimizationSuggestion => !!candidate,
-          );
-
-        setOptimizationSuggestions(parsedSuggestions);
-      } catch (error) {
-        if ((error as Error).name === 'AbortError') {
-          return;
-        }
-        console.error('[useOptimizationSuggestions]', error);
-      }
-    };
-
-    fetchCandidates();
-
-    return () => {
-      controller.abort();
-    };
-  }, [endpoint]);
-
-  useEffect(() => {
-    // Context needed for the optimization query implementation
-    console.log('[useOptimizationSuggestions] portfolioId', portfolioId);
-  }, [portfolioId]);
+  const optimizationSuggestions = candidates
+    .map(mapCandidateToSuggestion)
+    .filter(
+      (candidate): candidate is OptimizationSuggestion => candidate !== null,
+    )
+    .slice(0, 3);
 
   return {
     optimizationSuggestions,
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    isError: query.isError,
+    error: query.error,
   };
 };
