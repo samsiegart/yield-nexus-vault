@@ -124,7 +124,7 @@ const EditPortfolioInterstitial: React.FC<EditPortfolioInterstitialProps> = ({
             offerSpec,
             proposal,
             args,
-            (update: any) => {
+            update => {
               if (update.status === 'error' || update.status === 'rejected') {
                 const errorMessage =
                   update.data?.message ||

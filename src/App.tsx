@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard';
 import Discover from './pages/Discover';
 import Activity from './pages/Activity';
 import NotFound from './pages/NotFound';
+import EditPortfolioPage from './components/EditPortfolioPage';
 import { setupPortfolioWatcher } from './portfolioWatcher';
 import { FeedbackButton } from './components/FeedbackButton';
 import { useWalletManager } from './hooks/useWalletManager';
@@ -72,6 +73,14 @@ const InnerApp = () => {
               element={
                 <Layout>
                   <Activity />
+                </Layout>
+              }
+            />
+            <Route
+              path="/edit-portfolio"
+              element={
+                <Layout>
+                  <EditPortfolioPage onBack={() => window.history.back()} />
                 </Layout>
               }
             />

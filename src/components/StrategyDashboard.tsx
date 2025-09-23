@@ -52,7 +52,6 @@ import Icon from './ui/icon';
 import { useOptimizationSuggestions } from '@/hooks/useOptimizationSuggestions';
 import YieldChart from './YieldChart';
 import { useNavigate } from 'react-router-dom';
-import EditPortfolioModal from './EditPortfolioModal';
 
 const StrategyDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -79,7 +78,6 @@ const StrategyDashboard: React.FC = () => {
     useState<BaseStrategy | null>(null);
 
   // edit portfolio modal
-  const [editPortfolioOpen, setEditPortfolioOpen] = useState(false);
 
   const handleQuickWithdraw = () => {
     console.log(`Withdrawing $${withdrawAmount} USDC`);
@@ -543,7 +541,9 @@ const StrategyDashboard: React.FC = () => {
       <Card>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-medium text-white">Current Portfolio</h2>
-          <Button onClick={() => setEditPortfolioOpen(true)}>Edit Portfolio</Button>
+          <Button onClick={() => navigate('/edit-portfolio')}>
+            Edit Portfolio
+          </Button>
         </div>
 
         {!walletConnection ? (
@@ -583,11 +583,6 @@ const StrategyDashboard: React.FC = () => {
         strategy={selectedEnterStrategy}
         open={enterOpen}
         onOpenChange={setEnterOpen}
-      />
-
-      <EditPortfolioModal
-        open={editPortfolioOpen}
-        onOpenChange={setEditPortfolioOpen}
       />
     </div>
   );
