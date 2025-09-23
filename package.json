@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "preview": "vite preview",
-    "deploy": "gh-pages -d dist --cname ymax.app"
+    "deploy": "gh-pages -d dist --cname ymax.app",
+    "generate:api": "orval --config orval.config.ts"
   },
   "dependencies": {
     "@agoric/react-components": "0.5.0",
@@ -97,6 +98,7 @@
     "eslint-plugin-react-refresh": "^0.4.9",
     "globals": "^15.9.0",
     "lovable-tagger": "^1.1.7",
+    "orval": "^7.11.2",
     "postcss": "^8.4.47",
     "prettier": "^3.6.2",
     "ses": "^1.10.0",
