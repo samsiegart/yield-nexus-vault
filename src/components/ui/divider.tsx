@@ -6,7 +6,7 @@ interface DividerProps {
 }
 
 const Divider: React.FC<DividerProps> = ({ className }) => {
-  return <div className={cn('border-t border-white/5', className)} />;
+  return <div className={cn('border-t border-divider', className)} />;
 };
 
 export default Divider;

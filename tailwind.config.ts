@@ -92,6 +92,17 @@ export default {
           'row-selected-bg': 'var(--table-row-selected-bg)',
           'row-selected-border': 'var(--table-row-selected-border)',
         },
+        slider: {
+          active: 'hsl(var(--slider-active))',
+        },
+        divider: 'hsla(var(--divider))',
+        badge: {
+          apy: {
+            bg: 'var(--badge-apy-bg)',
+            border: 'var(--badge-apy-border)',
+            text: 'hsla(var(--badge-apy-text))',
+          },
+        },
         green: {
           gains:
             'hsl(var(--button-default))' /* #73F9C4 - same as button default */,
@@ -108,6 +119,12 @@ export default {
             text: 'var(--button-destructive-text)',
             border: 'var(--button-destructive-border)',
           },
+        },
+        control: {
+          border: 'hsla(195, 68%, 20%, 1)',
+        },
+        lock: {
+          bg: 'hsl(var(--lock-bg))',
         },
         primary: {
           DEFAULT: 'hsl(var(--primary))',

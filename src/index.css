@@ -92,6 +92,17 @@
     --table-row-selected-bg: rgba(115, 249, 196, 0.04);
     --table-row-selected-border: rgba(115, 249, 196, 0.4);
 
+    /* Divider color (Figma: hsla(0, 0%, 100%, 0.05)) */
+    --divider: 0, 0%, 100%, 0.05;
+
+    /* Slider colors */
+    --slider-active: 156 92% 71%;
+
+    /* APY badge tokens (Figma) */
+    --badge-apy-bg: rgba(3, 65, 41, 0.3);
+    --badge-apy-border: rgba(255, 255, 255, 0.1);
+    --badge-apy-text: 156, 92%, 71%, 1;
+
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
@@ -149,6 +160,9 @@
 
     /* Dialog button background */
     --dialog-button-bg: 0 0% 100% 0.05;
+
+    /* Controls */
+    --lock-bg: 196 69% 14%;
   }
 
   .dark {
