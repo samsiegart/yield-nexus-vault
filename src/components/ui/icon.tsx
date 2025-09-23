@@ -23,7 +23,10 @@ const Icon: React.FC<IconProps> = ({
   useEffect(() => {
     const loadSvg = async () => {
       try {
-        const response = await fetch(`/ui-icons/${name}.svg`);
+        const response = await fetch(`/ui-icons/${name}.svg`, {
+          // Enable browser caching
+          cache: 'force-cache',
+        });
         const svgText = await response.text();
         setSvgContent(svgText);
       } catch (error) {

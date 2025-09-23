@@ -17,6 +17,7 @@ const badgeVariants = cva(
         outline: 'text-foreground',
         primary: 'border-transparent bg-badgePrimary text-[hsla(0,0%,4%,1)]',
         brand: 'border-transparent bg-brand-gradient text-[hsla(0,0%,4%,1)]',
+        apy: 'bg-badge-apy-bg text-badge-apy-text border border-badge-apy-border px-2.5 py-[3px] rounded-md uppercase text-xs leading-4',
       },
     },
     defaultVariants: {
