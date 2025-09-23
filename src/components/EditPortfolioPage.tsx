@@ -19,13 +19,11 @@ import { useApy, useTvl } from '@/hooks/useStrategyMetrics';
 import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
 import type { StrategyKey } from '@/constants/strategies';
 import { Slider } from '@/components/ui/slider';
-import Divider from '@/components/ui/divider';
 import {
   createAllocationModel,
   type AllocationModel,
 } from '@/lib/allocationModel';
 import Icon from '@/components/ui/icon';
-import StrategyCard from '@/components/StrategyCard';
 import { useWalletManager } from '@/hooks/useWalletManager';
 import { useWalletDialog } from '@/hooks/useWalletDialog';
 import { usePortfolioPositions } from '@/hooks/usePortfolioPositions';
@@ -99,8 +97,6 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
     }
   }, [unifiedPositions]);
 
-  // Get top 3 strategies from available strategies
-  const topStrategies = [...BASE_STRATEGIES].slice(0, 3);
 
   // Calculate total allocation
   const totalAllocation = selectedStrategies.reduce(
@@ -177,9 +173,6 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
     );
   };
 
-  const isTopStrategy = (strategy: BaseStrategy) => {
-    return topStrategies.some(top => top.key === strategy.key);
-  };
 
   const canEditPortfolio =
     selectedStrategies.length > 0 && totalAllocation === 100;
@@ -622,24 +615,6 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
           {/* Available Opportunities Section */}
           <div className="rounded-2xl bg-gradient-to-b from-[rgba(17,20,23,0.4)] to-[rgba(5,13,19,0.4)] backdrop-blur-md border border-[rgba(255,255,255,0.05)]">
             <div className="p-8">
-              {/* Top Opportunities Section */}
-              <div className="mb-8">
-                <h3 className="text-lg font-medium text-white mb-4">
-                  Top Opportunities
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {topStrategies.map(strategy => (
-                    <StrategyCard
-                      key={strategy.key}
-                      strategy={strategy}
-                      onEnter={() => handleAddStrategy(strategy)}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* Divider */}
-              <Divider className="mb-8" />
 
               {/* Available Opportunities Table */}
               <div>
@@ -673,11 +648,6 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                                 <Badge>{strategy.protocol.charAt(0)}</Badge>
                               )}
                               <span>{strategy.protocol}</span>
-                              {isTopStrategy(strategy) && (
-                                <Badge className="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs">
-                                  Top
-                                </Badge>
-                              )}
                             </div>
                           </TableCell>
                           <TableCell>{strategy.name}</TableCell>
