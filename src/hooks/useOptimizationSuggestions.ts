@@ -1,113 +1,96 @@
-import { useEffect, useMemo } from 'react';
-import { StrategyKey } from '@/constants/strategies';
-import { usePortfolioStore } from '@/store';
-import { useApy } from '@/hooks/useStrategyMetrics';
+import { useGetOptimizationCandidates } from '@/services/yds/client';
+import type {
+  OptimizationCandidate,
+  OptimizationCandidatesResponse,
+} from '@/services/yds/schemas';
+import type { StrategyKey } from '@/constants/strategies';
+import { usePortfolioData } from '@/hooks/usePortfolioData';
 
 export interface OptimizationSuggestion {
   id: string;
   title: string;
   subtitle: string;
   gain: number;
-  sourceKey: StrategyKey;
-  targetKey: StrategyKey;
+  sourceKey: StrategyKey | string;
+  targetKey: StrategyKey | string;
   percent: number;
 }
 
-// TODO: Query these from MCP or elsewhere instead of hardcoding for demo purposes
-export const useOptimizationSuggestions = (): {
-  optimizationSuggestions: OptimizationSuggestion[];
-} => {
-  const { data, positions } = usePortfolioStore();
-  const { data: apyUSDN } = useApy('USDN');
-  const { data: apyUSDNVault } = useApy('USDNVault');
-  const { data: apyAaveEthereum } = useApy('Aave_Ethereum');
-  const { data: apyAaveArbitrum } = useApy('Aave_Arbitrum');
-  const { data: apyCompoundEthereum } = useApy('Compound_Ethereum');
+const mapCandidateToSuggestion = (
+  candidate: OptimizationCandidate,
+  index: number,
+): OptimizationSuggestion | null => {
+  const primaryAction = candidate.actions?.[0];
+  if (!primaryAction) {
+    return null;
+  }
 
-  const portfolioId = data?.portfolioOfferId ?? null;
+  const percentFromReason = primaryAction.reason?.match(/(\d+(?:\.\d+)?)%/);
+  const weightPercent = primaryAction.toPoolId
+    ? (candidate.targetWeights?.[primaryAction.toPoolId] ?? null)
+    : null;
 
-  const actualAllocations = useMemo(() => {
-    const totalPortfolioValue = Object.values(positions).reduce((sum, pos) => {
-      if (pos?.data) {
-        if (pos.data.balance) {
-          return sum + pos.data.balance.netBalance;
-        }
-        return sum + (pos.data.netTransfers.value as bigint);
-      }
-      return sum;
-    }, 0n);
-
-    const allocationMap: Record<string, number> = {};
-
-    Object.values(positions).forEach(pos => {
-      if (!pos?.data) return;
-      const balance = pos.data.balance
-        ? pos.data.balance.netBalance
-        : (pos.data.netTransfers.value as bigint);
-      const percent =
-        totalPortfolioValue > 0n
-          ? Number((balance * 100n) / totalPortfolioValue)
-          : 0;
-      allocationMap[pos.key] = percent;
-    });
-
-    return allocationMap;
-  }, [positions]);
-
-  const apys = useMemo(
-    () => ({
-      USDN: apyUSDN ?? null,
-      USDNVault: apyUSDNVault ?? null,
-      Aave_Ethereum: apyAaveEthereum ?? null,
-      Aave_Arbitrum: apyAaveArbitrum ?? null,
-      Compound_Ethereum: apyCompoundEthereum ?? null,
-    }),
-    [
-      apyUSDN,
-      apyUSDNVault,
-      apyAaveEthereum,
-      apyAaveArbitrum,
-      apyCompoundEthereum,
-    ],
+  const percent = Math.round(
+    percentFromReason
+      ? Number.parseFloat(percentFromReason[1])
+      : weightPercent !== null && weightPercent !== undefined
+        ? weightPercent * 100
+        : 0,
   );
 
-  useEffect(() => {
-    // Context needed for the optimization query implementation
-    console.log('[useOptimizationSuggestions] portfolioId', portfolioId);
-    console.log(
-      '[useOptimizationSuggestions] targetAllocations',
-      data?.targetAllocations ?? {},
-    );
-    console.log(
-      '[useOptimizationSuggestions] currentActualAllocations',
-      actualAllocations,
-    );
-    console.log('[useOptimizationSuggestions] apys', apys);
-  }, [portfolioId, data?.targetAllocations, actualAllocations, apys]);
+  const gain = Math.max(
+    0,
+    Math.round(
+      (primaryAction.impact?.deltaMu ?? 0) * (primaryAction.amountStable ?? 0),
+    ),
+  );
 
-  const optimizationSuggestions: OptimizationSuggestion[] = [
+  return {
+    id: `${candidate.label}-${index}`,
+    title: candidate.label,
+    subtitle: primaryAction.reason ?? candidate.summary ?? '',
+    gain,
+    sourceKey: primaryAction.fromPoolId ?? '',
+    targetKey: primaryAction.toPoolId ?? '',
+    percent,
+  };
+};
+
+export const useOptimizationSuggestions = () => {
+  const { portfolio } = usePortfolioData();
+  console.log('PORTFOLIO DATA', portfolio);
+  const portfolioId = portfolio?.data?.portfolioId;
+
+  const query = useGetOptimizationCandidates(
+    { portfolioId: portfolioId ?? '' },
     {
-      id: '1',
-      title: 'Move AAVE allocation from Arbitrum to Ethereum',
-      subtitle: 'Ethereum has a 1.4% higher APY for AAVE',
-      gain: 1234, // USD per year
-      sourceKey: 'Aave_Arbitrum',
-      targetKey: 'Aave_Ethereum',
-      percent: 100, // 100% of the allocation
+      query: {
+        enabled: Boolean(portfolioId),
+        staleTime: 60_000,
+      },
     },
-    {
-      id: '2',
-      title: 'Move Compound allocation to Boost USDN',
-      subtitle:
-        'Boost USDN provides significantly higher yield with acceptable increase in exposure',
-      gain: 506, // USD per year
-      sourceKey: 'Compound_Ethereum',
-      targetKey: 'USDNVault',
-      percent: 100, // 100% of the allocation
-    },
-  ];
+  );
+
+  const response = query.data;
+  const candidatesResponse =
+    response && response.status === 200
+      ? (response.data as OptimizationCandidatesResponse)
+      : undefined;
+
+  const candidates = candidatesResponse?.data ?? [];
+
+  const optimizationSuggestions = candidates
+    .map(mapCandidateToSuggestion)
+    .filter(
+      (candidate): candidate is OptimizationSuggestion => candidate !== null,
+    )
+    .slice(0, 3);
 
   return {
     optimizationSuggestions,
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    isError: query.isError,
+    error: query.error,
   };
 };
