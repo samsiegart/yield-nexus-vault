@@ -5,6 +5,19 @@
  * Public read-only API for YMax portfolios.
  * OpenAPI spec version: 1.0.0
  */
+import { useQuery } from '@tanstack/react-query';
+import type {
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
+  QueryClient,
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
+  UseQueryOptions,
+  UseQueryResult,
+} from '@tanstack/react-query';
+
 import type {
   ErrorResponse,
   GetOptimizationCandidatesParams,
@@ -58,6 +71,126 @@ export const getInstruments = async (
   } as getInstrumentsResponse;
 };
 
+export const getGetInstrumentsQueryKey = () => {
+  return [
+    `https://ymax-data-service-devnet.agoric-core.workers.dev/instruments`,
+  ] as const;
+};
+
+export const getGetInstrumentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getInstruments>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getInstruments>>, TError, TData>
+  >;
+  fetch?: RequestInit;
+}) => {
+  const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetInstrumentsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getInstruments>>> = ({
+    signal,
+  }) => getInstruments({ signal, ...fetchOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getInstruments>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetInstrumentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getInstruments>>
+>;
+export type GetInstrumentsQueryError = unknown;
+
+export function useGetInstruments<
+  TData = Awaited<ReturnType<typeof getInstruments>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getInstruments>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInstruments>>,
+          TError,
+          Awaited<ReturnType<typeof getInstruments>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetInstruments<
+  TData = Awaited<ReturnType<typeof getInstruments>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getInstruments>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInstruments>>,
+          TError,
+          Awaited<ReturnType<typeof getInstruments>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetInstruments<
+  TData = Awaited<ReturnType<typeof getInstruments>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getInstruments>>, TError, TData>
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetInstruments<
+  TData = Awaited<ReturnType<typeof getInstruments>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getInstruments>>, TError, TData>
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetInstrumentsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
 export type getHealthResponse200 = {
   data: HealthResponse;
   status: 200;
@@ -90,6 +223,126 @@ export const getHealth = async (
     headers: res.headers,
   } as getHealthResponse;
 };
+
+export const getGetHealthQueryKey = () => {
+  return [
+    `https://ymax-data-service-devnet.agoric-core.workers.dev/health`,
+  ] as const;
+};
+
+export const getGetHealthQueryOptions = <
+  TData = Awaited<ReturnType<typeof getHealth>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getHealth>>, TError, TData>
+  >;
+  fetch?: RequestInit;
+}) => {
+  const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetHealthQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getHealth>>> = ({
+    signal,
+  }) => getHealth({ signal, ...fetchOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getHealth>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetHealthQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getHealth>>
+>;
+export type GetHealthQueryError = unknown;
+
+export function useGetHealth<
+  TData = Awaited<ReturnType<typeof getHealth>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getHealth>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHealth>>,
+          TError,
+          Awaited<ReturnType<typeof getHealth>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetHealth<
+  TData = Awaited<ReturnType<typeof getHealth>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getHealth>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHealth>>,
+          TError,
+          Awaited<ReturnType<typeof getHealth>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetHealth<
+  TData = Awaited<ReturnType<typeof getHealth>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getHealth>>, TError, TData>
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetHealth<
+  TData = Awaited<ReturnType<typeof getHealth>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getHealth>>, TError, TData>
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetHealthQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
 
 export type getOptimizationCandidatesResponse200 = {
   data: OptimizationCandidatesResponse;
@@ -161,6 +414,164 @@ export const getOptimizationCandidates = async (
   } as getOptimizationCandidatesResponse;
 };
 
+export const getGetOptimizationCandidatesQueryKey = (
+  params?: GetOptimizationCandidatesParams,
+) => {
+  return [
+    `https://ymax-data-service-devnet.agoric-core.workers.dev/optimization/candidates`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetOptimizationCandidatesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getOptimizationCandidates>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  params: GetOptimizationCandidatesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOptimizationCandidates>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+) => {
+  const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetOptimizationCandidatesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getOptimizationCandidates>>
+  > = ({ signal }) =>
+    getOptimizationCandidates(params, { signal, ...fetchOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getOptimizationCandidates>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetOptimizationCandidatesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getOptimizationCandidates>>
+>;
+export type GetOptimizationCandidatesQueryError =
+  | ErrorResponse
+  | ErrorResponse
+  | ErrorResponse;
+
+export function useGetOptimizationCandidates<
+  TData = Awaited<ReturnType<typeof getOptimizationCandidates>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  params: GetOptimizationCandidatesParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOptimizationCandidates>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOptimizationCandidates>>,
+          TError,
+          Awaited<ReturnType<typeof getOptimizationCandidates>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetOptimizationCandidates<
+  TData = Awaited<ReturnType<typeof getOptimizationCandidates>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  params: GetOptimizationCandidatesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOptimizationCandidates>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOptimizationCandidates>>,
+          TError,
+          Awaited<ReturnType<typeof getOptimizationCandidates>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetOptimizationCandidates<
+  TData = Awaited<ReturnType<typeof getOptimizationCandidates>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  params: GetOptimizationCandidatesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOptimizationCandidates>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetOptimizationCandidates<
+  TData = Awaited<ReturnType<typeof getOptimizationCandidates>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  params: GetOptimizationCandidatesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOptimizationCandidates>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetOptimizationCandidatesQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
 export type getPortfoliosResponse200ApplicationJson = {
   data: PortfoliosResponse;
   status: 200;
@@ -200,6 +611,126 @@ export const getPortfolios = async (
     headers: res.headers,
   } as getPortfoliosResponse;
 };
+
+export const getGetPortfoliosQueryKey = () => {
+  return [
+    `https://ymax-data-service-devnet.agoric-core.workers.dev/portfolios`,
+  ] as const;
+};
+
+export const getGetPortfoliosQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPortfolios>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getPortfolios>>, TError, TData>
+  >;
+  fetch?: RequestInit;
+}) => {
+  const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPortfoliosQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPortfolios>>> = ({
+    signal,
+  }) => getPortfolios({ signal, ...fetchOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPortfolios>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetPortfoliosQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPortfolios>>
+>;
+export type GetPortfoliosQueryError = unknown;
+
+export function useGetPortfolios<
+  TData = Awaited<ReturnType<typeof getPortfolios>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPortfolios>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPortfolios>>,
+          TError,
+          Awaited<ReturnType<typeof getPortfolios>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetPortfolios<
+  TData = Awaited<ReturnType<typeof getPortfolios>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPortfolios>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPortfolios>>,
+          TError,
+          Awaited<ReturnType<typeof getPortfolios>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetPortfolios<
+  TData = Awaited<ReturnType<typeof getPortfolios>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPortfolios>>, TError, TData>
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetPortfolios<
+  TData = Awaited<ReturnType<typeof getPortfolios>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPortfolios>>, TError, TData>
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetPortfoliosQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
 
 export type getPortfoliosPortfolioIdResponse200 = {
   data: GetPortfoliosPortfolioId200;
@@ -256,6 +787,166 @@ export const getPortfoliosPortfolioId = async (
     headers: res.headers,
   } as getPortfoliosPortfolioIdResponse;
 };
+
+export const getGetPortfoliosPortfolioIdQueryKey = (portfolioId?: string) => {
+  return [
+    `https://ymax-data-service-devnet.agoric-core.workers.dev/portfolios/${portfolioId}`,
+  ] as const;
+};
+
+export const getGetPortfoliosPortfolioIdQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioId>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioId>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+) => {
+  const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetPortfoliosPortfolioIdQueryKey(portfolioId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPortfoliosPortfolioId>>
+  > = ({ signal }) =>
+    getPortfoliosPortfolioId(portfolioId, { signal, ...fetchOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!portfolioId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPortfoliosPortfolioId>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetPortfoliosPortfolioIdQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPortfoliosPortfolioId>>
+>;
+export type GetPortfoliosPortfolioIdQueryError =
+  | ErrorResponse
+  | ErrorResponse
+  | ErrorResponse;
+
+export function useGetPortfoliosPortfolioId<
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioId>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioId>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPortfoliosPortfolioId>>,
+          TError,
+          Awaited<ReturnType<typeof getPortfoliosPortfolioId>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetPortfoliosPortfolioId<
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioId>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioId>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPortfoliosPortfolioId>>,
+          TError,
+          Awaited<ReturnType<typeof getPortfoliosPortfolioId>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetPortfoliosPortfolioId<
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioId>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioId>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetPortfoliosPortfolioId<
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioId>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioId>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetPortfoliosPortfolioIdQueryOptions(
+    portfolioId,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
 
 export type getPortfoliosByWalletWalletAddressResponse200 = {
   data: GetPortfoliosByWalletWalletAddress200;
@@ -317,6 +1008,172 @@ export const getPortfoliosByWalletWalletAddress = async (
     headers: res.headers,
   } as getPortfoliosByWalletWalletAddressResponse;
 };
+
+export const getGetPortfoliosByWalletWalletAddressQueryKey = (
+  walletAddress?: string,
+) => {
+  return [
+    `https://ymax-data-service-devnet.agoric-core.workers.dev/portfolios/by-wallet/${walletAddress}`,
+  ] as const;
+};
+
+export const getGetPortfoliosByWalletWalletAddressQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  walletAddress: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+) => {
+  const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetPortfoliosByWalletWalletAddressQueryKey(walletAddress);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>
+  > = ({ signal }) =>
+    getPortfoliosByWalletWalletAddress(walletAddress, {
+      signal,
+      ...fetchOptions,
+    });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!walletAddress,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetPortfoliosByWalletWalletAddressQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>
+>;
+export type GetPortfoliosByWalletWalletAddressQueryError =
+  | ErrorResponse
+  | ErrorResponse
+  | ErrorResponse;
+
+export function useGetPortfoliosByWalletWalletAddress<
+  TData = Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  walletAddress: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>,
+          TError,
+          Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetPortfoliosByWalletWalletAddress<
+  TData = Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  walletAddress: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>,
+          TError,
+          Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetPortfoliosByWalletWalletAddress<
+  TData = Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  walletAddress: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetPortfoliosByWalletWalletAddress<
+  TData = Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  walletAddress: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosByWalletWalletAddress>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetPortfoliosByWalletWalletAddressQueryOptions(
+    walletAddress,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
 
 export type getPortfoliosPortfolioIdHistoryResponse200 = {
   data: GetPortfoliosPortfolioIdHistory200;
@@ -392,3 +1249,177 @@ export const getPortfoliosPortfolioIdHistory = async (
     headers: res.headers,
   } as getPortfoliosPortfolioIdHistoryResponse;
 };
+
+export const getGetPortfoliosPortfolioIdHistoryQueryKey = (
+  portfolioId?: string,
+  params?: GetPortfoliosPortfolioIdHistoryParams,
+) => {
+  return [
+    `https://ymax-data-service-devnet.agoric-core.workers.dev/portfolios/${portfolioId}/history`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetPortfoliosPortfolioIdHistoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  params?: GetPortfoliosPortfolioIdHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+) => {
+  const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetPortfoliosPortfolioIdHistoryQueryKey(portfolioId, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>
+  > = ({ signal }) =>
+    getPortfoliosPortfolioIdHistory(portfolioId, params, {
+      signal,
+      ...fetchOptions,
+    });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!portfolioId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetPortfoliosPortfolioIdHistoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>
+>;
+export type GetPortfoliosPortfolioIdHistoryQueryError =
+  | ErrorResponse
+  | ErrorResponse
+  | ErrorResponse;
+
+export function useGetPortfoliosPortfolioIdHistory<
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  params: undefined | GetPortfoliosPortfolioIdHistoryParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetPortfoliosPortfolioIdHistory<
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  params?: GetPortfoliosPortfolioIdHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetPortfoliosPortfolioIdHistory<
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  params?: GetPortfoliosPortfolioIdHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetPortfoliosPortfolioIdHistory<
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  params?: GetPortfoliosPortfolioIdHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioIdHistory>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetPortfoliosPortfolioIdHistoryQueryOptions(
+    portfolioId,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}

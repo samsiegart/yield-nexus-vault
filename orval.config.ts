@@ -11,8 +11,9 @@ export default defineConfig({
     output: {
       target: 'src/services/yds/client.ts',
       schemas: 'src/services/yds/schemas',
-      client: 'fetch',
+      client: 'react-query',
       clean: true,
+      httpClient: 'fetch',
       prettier: true,
       baseUrl: 'https://ymax-data-service-devnet.agoric-core.workers.dev',
     },
