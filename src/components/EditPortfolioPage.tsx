@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Trash, Lock, Unlock, Scale, ArrowRight } from 'lucide-react';
+import { Lock, Unlock, Scale } from 'lucide-react';
 import { formatApy, formatUsdCompact } from '@/lib/utils';
 import { BASE_STRATEGIES } from '@/constants/strategies';
 import { protocolIcons, chainIcons } from '@/constants/icons';
@@ -573,14 +573,14 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                               {/* Delete Button Column */}
                               <TableCell className="pl-1 pr-0 py-4">
                                 <Button
+                                  size="icon"
+                                  variant="destructive"
                                   onClick={() =>
                                     handleRemoveStrategy(selected.strategy)
                                   }
-                                  variant="ghost"
-                                  size="sm"
-                                  className="w-8 h-8 p-0 bg-[rgba(31,22,29,0.5)] border border-[#621E2A] rounded-lg hover:bg-[rgba(31,22,29,0.7)]"
+                                  aria-label="Remove"
                                 >
-                                  <Trash className="w-3.5 h-3.5 text-[#FF99A5]" />
+                                  <Icon name="delete-bin-7-line" size={16} />
                                 </Button>
                               </TableCell>
                             </TableRow>

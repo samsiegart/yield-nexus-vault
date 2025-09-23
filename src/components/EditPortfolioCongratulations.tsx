@@ -55,7 +55,7 @@ const EditPortfolioCongratulations: React.FC<
         <CardContent className="p-8 text-center">
           {/* Success Icon and Animation */}
           <div className="mb-8">
-            <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+            <div className="w-20 h-20 bg-green-gains/20 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
               <CheckCircle className="w-12 h-12 text-green-400" />
             </div>
             <h1 className="text-3xl font-bold text-white mb-2">
