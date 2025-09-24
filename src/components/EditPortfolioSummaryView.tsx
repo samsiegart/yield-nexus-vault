@@ -9,11 +9,9 @@ import {
   TrendingDown,
   Minus,
 } from 'lucide-react';
-import { formatApy } from '@/lib/utils';
-import { useApy } from '@/hooks/useStrategyMetrics';
-import { protocolIcons, chainIcons } from '@/constants/icons';
+import { protocolIcons } from '@/constants/icons';
 import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
-import type { StrategyKey } from '@/constants/strategies';
+import ApyDisplay from '@/components/shared/ApyDisplay';
 
 interface ChangedStrategy {
   strategy: BaseStrategy;
@@ -30,18 +28,6 @@ interface EditPortfolioSummaryViewProps {
   onBack: () => void;
 }
 
-// Component for displaying APY with loading state
-const ApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
-  strategyKey,
-}) => {
-  const { data: apy, isLoading } = useApy(strategyKey);
-
-  if (isLoading) {
-    return <span className="text-slate-400">Loading...</span>;
-  }
-
-  return <span className="text-green-400">{formatApy(apy)}</span>;
-};
 
 const EditPortfolioSummaryView: React.FC<EditPortfolioSummaryViewProps> = ({
   selectedStrategies,

@@ -12,12 +12,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Lock, Unlock, Scale } from 'lucide-react';
-import { formatApy, formatUsdCompact } from '@/lib/utils';
 import { BASE_STRATEGIES } from '@/constants/strategies';
 import { protocolIcons, chainIcons } from '@/constants/icons';
-import { useApy, useTvl } from '@/hooks/useStrategyMetrics';
 import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
-import type { StrategyKey } from '@/constants/strategies';
 import { Slider } from '@/components/ui/slider';
 import {
   createAllocationModel,
@@ -30,32 +27,9 @@ import { usePortfolioPositions } from '@/hooks/usePortfolioPositions';
 import EditPortfolioSummaryView from './EditPortfolioSummaryView';
 import EditPortfolioInterstitial from './EditPortfolioInterstitial';
 import EditPortfolioCongratulations from './EditPortfolioCongratulations';
+import ApyDisplay from '@/components/shared/ApyDisplay';
+import TvlDisplay from '@/components/shared/TvlDisplay';
 
-// Component for displaying APY with loading state
-const ApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
-  strategyKey,
-}) => {
-  const { data: apy, isLoading } = useApy(strategyKey);
-
-  if (isLoading) {
-    return <span className="text-slate-400">Loading...</span>;
-  }
-
-  return <span className="text-green-400">{formatApy(apy)}</span>;
-};
-
-// Component for displaying TVL with loading state
-const TvlDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
-  strategyKey,
-}) => {
-  const { data: tvl, isLoading } = useTvl(strategyKey);
-
-  if (isLoading) {
-    return <span className="text-slate-400">Loading...</span>;
-  }
-
-  return <span>{formatUsdCompact(tvl)}</span>;
-};
 
 type EditStep = 'edit' | 'summary' | 'interstitial' | 'congratulations';
 

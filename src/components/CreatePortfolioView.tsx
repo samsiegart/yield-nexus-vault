@@ -20,12 +20,9 @@ import {
 import { AgoricChainStoragePathKind as Kind } from '@agoric/rpc';
 import { ArrowRight, Info, Lock, Unlock, Scale } from 'lucide-react';
 import { useAgoric, AmountInput } from '@agoric/react-components';
-import { formatApy, formatUsdCompact } from '@/lib/utils';
 import { depositSourceChains } from '@/constants/chains';
 import { protocolIcons, chainIcons } from '@/constants/icons';
-import { useApy } from '@/hooks/useStrategyMetrics';
 import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
-import type { StrategyKey } from '@/constants/strategies';
 import { stringifyValue } from '@agoric/web-components';
 import { usePurse } from '@/hooks/usePurse';
 import { Slider } from '@/components/ui/slider';
@@ -37,28 +34,9 @@ import {
 import Icon from '@/components/ui/icon';
 import { useWalletDialog } from '@/hooks/useWalletDialog';
 import { GetUsdcButton } from '@/components/GetUsdcButton';
+import ApyDisplay from '@/components/shared/ApyDisplay';
+import TvlDisplay from '@/components/shared/TvlDisplay';
 import { useInstruments } from '@/hooks/useInstruments';
-
-// Component for displaying APY with loading state
-const ApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
-  strategyKey,
-}) => {
-  const { data: apy, isLoading } = useApy(strategyKey);
-
-  if (isLoading) {
-    return <span className="text-slate-400">Loading...</span>;
-  }
-
-  return <span>{formatApy(apy)}</span>;
-};
-
-// Component for displaying TVL with loading state
-const TvlDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
-  strategyKey,
-}) => {
-  // TODO: fetch real TVL from YDS
-  return <span>{formatUsdCompact(0)}</span>;
-};
 
 // Custom hook for portfolio validation
 const usePortfolioValidation = (

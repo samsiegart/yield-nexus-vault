@@ -4,29 +4,15 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, ArrowRight, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { formatApy } from '@/lib/utils';
-import { useApy } from '@/hooks/useStrategyMetrics';
 import { protocolIcons } from '@/constants/icons';
 import type { SelectedStrategy } from '@/types/portfolio';
-import type { StrategyKey } from '@/constants/strategies';
 import Icon from '@/components/ui/icon';
+import ApyDisplay from '@/components/shared/ApyDisplay';
 
 interface EditPortfolioCongratulationsProps {
   selectedStrategies: SelectedStrategy[];
 }
 
-// Component for displaying APY with loading state
-const ApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
-  strategyKey,
-}) => {
-  const { data: apy, isLoading } = useApy(strategyKey);
-
-  if (isLoading) {
-    return <span className="text-slate-400">Loading...</span>;
-  }
-
-  return <span className="text-green-400">{formatApy(apy)}</span>;
-};
 
 const EditPortfolioCongratulations: React.FC<
   EditPortfolioCongratulationsProps
