@@ -17,50 +17,55 @@ import {
 } from '@/components/ui/table';
 import EnterStrategyModal from '@/components/EnterStrategyModal';
 import { formatApy, formatUsdCompact } from '@/lib/utils';
-import { BASE_STRATEGIES } from '@/constants/strategies';
 import type { BaseStrategy } from '@/types/portfolio';
 import { chainIcons, protocolIcons } from '@/constants/icons';
-import { useApy, useTvl } from '@/hooks/useStrategyMetrics';
+import { useApy } from '@/hooks/useStrategyMetrics';
+import { useInstruments } from '@/hooks/useInstruments';
+import { type InstrumentsResponseDataItem } from '@/services/yds/schemas';
 
 const OpportunitiesView: React.FC = () => {
   const [enterOpen, setEnterOpen] = useState(false);
   const [selectedStrategy, setSelectedStrategy] = useState<BaseStrategy | null>(
     null,
   );
-
-  const OpportunityRow: React.FC<{ strat: BaseStrategy }> = ({ strat }) => {
-    const { data: apy, isLoading: apyLoading } = useApy(strat.key);
-    const { data: tvl, isLoading: tvlLoading } = useTvl(strat.key);
+  const { instruments } = useInstruments();
+  const OpportunityRow: React.FC<{ strat: InstrumentsResponseDataItem }> = ({
+    strat,
+  }) => {
+    const { data: apy, isLoading: apyLoading } = useApy(strat.id);
+    const tvl = 0;
 
     return (
       <TableRow>
         <TableCell>
           <div className="flex items-center space-x-2">
-            {protocolIcons[strat.protocol] ? (
+            {protocolIcons[strat.protocol.id] ? (
               <img
-                src={protocolIcons[strat.protocol]}
-                alt="p"
+                src={protocolIcons[strat.protocol.id]}
+                alt={strat.protocol.name}
                 className="w-5 h-5"
               />
             ) : null}
-            <span>{strat.protocol}</span>
+            <span>{strat.protocol.name}</span>
           </div>
         </TableCell>
-        <TableCell>{strat.name}</TableCell>
+        <TableCell>{strat.id}</TableCell>
         <TableCell>
           <div className="flex items-center space-x-2">
-            {chainIcons[strat.chain] && (
-              <img src={chainIcons[strat.chain]} alt="c" className="w-5 h-5" />
+            {chainIcons[strat.network.id] && (
+              <img
+                src={chainIcons[strat.network.id]}
+                alt={strat.network.name}
+                className="w-5 h-5"
+              />
             )}
-            <span>{strat.chain}</span>
+            <span>{strat.network.name}</span>
           </div>
         </TableCell>
         <TableCell className="font-semibold">
           {apyLoading ? 'Loading...' : formatApy(apy)}
         </TableCell>
-        <TableCell>
-          {tvlLoading ? 'Loading...' : formatUsdCompact(tvl)}
-        </TableCell>
+        <TableCell>{formatUsdCompact(tvl)}</TableCell>
         {/* TODO: add min deposit */}
         <TableCell>0</TableCell>
         <TableCell>
@@ -68,7 +73,12 @@ const OpportunitiesView: React.FC = () => {
             variant="secondary"
             size="sm"
             onClick={() => {
-              setSelectedStrategy(strat);
+              setSelectedStrategy({
+                key: strat.id,
+                name: strat.id,
+                chain: strat.network.id,
+                protocol: strat.protocol.id,
+              });
               setEnterOpen(true);
             }}
           >
@@ -104,8 +114,8 @@ const OpportunitiesView: React.FC = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {BASE_STRATEGIES.map(s => (
-                <OpportunityRow key={s.key} strat={s} />
+              {instruments.map(s => (
+                <OpportunityRow key={s.id} strat={s} />
               ))}
             </TableBody>
           </Table>

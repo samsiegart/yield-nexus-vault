@@ -58,8 +58,7 @@ const mapCandidateToSuggestion = (
 
 export const useOptimizationSuggestions = () => {
   const { portfolio } = usePortfolioData();
-  console.log('PORTFOLIO DATA', portfolio);
-  const portfolioId = portfolio?.data?.portfolioId;
+  const portfolioId = portfolio?.portfolioOfferId;
 
   const query = useGetOptimizationCandidates(
     { portfolioId: portfolioId ?? '' },

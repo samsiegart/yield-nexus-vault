@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -33,7 +33,6 @@ import { useAgoric } from '@agoric/react-components';
 import WalletConnection from '@/components/WalletConnection';
 import { usePortfolioStore } from '@/store';
 import EnterStrategyModal from '@/components/EnterStrategyModal';
-import { BASE_STRATEGIES } from '@/constants/strategies';
 import { useApy } from '@/hooks/useStrategyMetrics';
 import { formatApy } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -173,13 +172,6 @@ const StrategyDashboard: React.FC = () => {
     );
   };
 
-  // Hard-coded Top Opportunities until live APYs are available
-  const topAllocationKeys = ['Compound_Ethereum', 'Aave_Arbitrum', 'USDN'];
-
-  const topStrategies = topAllocationKeys.map(key =>
-    BASE_STRATEGIES.find(s => s.key === key),
-  );
-
   const [selectedChain, setSelectedChain] = useState('agoric');
 
   // Helper function to determine badge color based on target vs actual percentage
@@ -197,33 +189,39 @@ const StrategyDashboard: React.FC = () => {
     const { data: apy, isLoading } = useApy(position.key);
     const apyDisplay = isLoading || apy === undefined ? '—' : formatApy(apy);
 
+    const protocolId = position.strategy?.protocolId ?? position.key;
+    const protocolName = position.strategy?.protocolName ?? protocolId;
+    const networkId = position.strategy?.networkId ?? 'unknown';
+    const networkName = position.strategy?.networkName ?? networkId;
+    const displayInstrument = position.strategy?.instrumentId ?? position.key;
+
     return (
       <TableRow onClick={onClick}>
         <TableCell>
           <div className="flex items-center space-x-2">
-            {protocolIcons[position.strategy.protocol] ? (
+            {protocolIcons[protocolId] ? (
               <img
-                src={protocolIcons[position.strategy.protocol]}
-                alt={position.strategy.protocol}
+                src={protocolIcons[protocolId]}
+                alt={protocolName}
                 className="w-5 h-5 object-contain"
               />
             ) : (
-              <Badge>{position.strategy.protocol.charAt(0)}</Badge>
+              <Badge>{protocolName.charAt(0)}</Badge>
             )}
-            <span>{position.strategy.protocol}</span>
+            <span>{protocolName}</span>
           </div>
         </TableCell>
-        <TableCell>{position.strategy.name}</TableCell>
+        <TableCell>{displayInstrument}</TableCell>
         <TableCell>
           <div className="flex items-center space-x-2">
-            {chainIcons[position.strategy.chain] && (
+            {chainIcons[networkId] && (
               <img
-                src={chainIcons[position.strategy.chain]}
-                alt={position.strategy.chain}
+                src={chainIcons[networkId]}
+                alt={networkName}
                 className="w-5 h-5 object-contain"
               />
             )}
-            <span>{position.strategy.chain}</span>
+            <span>{networkName}</span>
           </div>
         </TableCell>
         <TableCell className="font-semibold">{apyDisplay}</TableCell>
@@ -374,8 +372,8 @@ const StrategyDashboard: React.FC = () => {
                       <ul className="space-y-1">
                         {Object.values(unifiedPositions).map(position => (
                           <li key={position.key}>
-                            • {position.strategy.protocol}: $
-                            {stringifyValue(position.balance, 'nat', 6, 2)} |
+                            • {position.strategy?.protocolName ?? position.key}:
+                            ${stringifyValue(position.balance, 'nat', 6, 2)} |
                             Target {position.targetAllocation.toFixed(0)}%
                           </li>
                         ))}
@@ -433,7 +431,7 @@ const StrategyDashboard: React.FC = () => {
                       <ul className="space-y-1">
                         {unifiedPositions.map(position => (
                           <li key={position.key}>
-                            • {position.strategy.protocol}:{' '}
+                            • {position.strategy?.protocolName ?? position.key}:{' '}
                             {position.targetAllocation.toFixed(0)}%
                           </li>
                         ))}
@@ -533,33 +531,6 @@ const StrategyDashboard: React.FC = () => {
                 </div>
               ))}
             </div>
-            <div className="mb-2 flex flex-row items-center justify-between">
-              <h2 className="text-lg font-medium text-white">
-                Top Opportunities
-              </h2>
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  navigate('/discover');
-                }}
-              >
-                View All{' '}
-                <Icon name="arrow-right-line" color="white" size={16} />
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {topStrategies.map(strategy => (
-                <StrategyCard
-                  key={strategy.key}
-                  strategy={strategy}
-                  onEnter={() => {
-                    setSelectedEnterStrategy(strategy);
-                    setEnterOpen(true);
-                  }}
-                />
-              ))}
-            </div>
           </div>
         </Card>
       </div>
@@ -605,16 +576,7 @@ const StrategyDashboard: React.FC = () => {
       </Card>
 
       <EnterStrategyModal
-        strategy={
-          selectedEnterStrategy
-            ? {
-                ...BASE_STRATEGIES.find(
-                  s => s.key === selectedEnterStrategy.key,
-                ),
-                ...selectedEnterStrategy,
-              }
-            : null
-        }
+        strategy={selectedEnterStrategy}
         open={enterOpen}
         onOpenChange={setEnterOpen}
       />
