@@ -1,5 +1,4 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -12,7 +11,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Lock, Unlock, Scale } from 'lucide-react';
-import { BASE_STRATEGIES } from '@/constants/strategies';
 import { protocolIcons, chainIcons } from '@/constants/icons';
 import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
 import { Slider } from '@/components/ui/slider';
@@ -29,7 +27,7 @@ import EditPortfolioInterstitial from './EditPortfolioInterstitial';
 import EditPortfolioCongratulations from './EditPortfolioCongratulations';
 import ApyDisplay from '@/components/shared/ApyDisplay';
 import TvlDisplay from '@/components/shared/TvlDisplay';
-
+import AvailableOpportunitiesTable from '@/components/shared/AvailableOpportunitiesTable';
 
 type EditStep = 'edit' | 'summary' | 'interstitial' | 'congratulations';
 
@@ -52,7 +50,12 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
     if (unifiedPositions.length > 0) {
       const currentStrategies: SelectedStrategy[] = unifiedPositions.map(
         position => ({
-          strategy: position.strategy,
+          strategy: {
+            ...position.strategy,
+            protocol: position.strategy.protocolId,
+            name: position.strategy.protocolName,
+            chain: position.strategy.networkId,
+          },
           allocation: position.targetAllocation,
         }),
       );
@@ -70,7 +73,6 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
       setCurrentStep('edit');
     }
   }, [unifiedPositions]);
-
 
   // Calculate total allocation
   const totalAllocation = selectedStrategies.reduce(
@@ -141,13 +143,6 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
     });
   };
 
-  const isStrategySelected = (strategy: BaseStrategy) => {
-    return selectedStrategies.some(
-      selected => selected.strategy.key === strategy.key,
-    );
-  };
-
-
   const canEditPortfolio =
     selectedStrategies.length > 0 && totalAllocation === 100;
 
@@ -194,7 +189,12 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
       if (newStrategy) {
         if (newStrategy.allocation !== position.targetAllocation) {
           changes.push({
-            strategy: position.strategy,
+            strategy: {
+              ...position.strategy,
+              protocol: position.strategy.protocolId,
+              name: position.strategy.protocolName,
+              chain: position.strategy.networkId,
+            },
             oldAllocation: position.targetAllocation,
             newAllocation: newStrategy.allocation,
             isNew: false,
@@ -204,7 +204,12 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
       } else {
         // Strategy was removed
         changes.push({
-          strategy: position.strategy,
+          strategy: {
+            ...position.strategy,
+            protocol: position.strategy.protocolId,
+            name: position.strategy.protocolName,
+            chain: position.strategy.networkId,
+          },
           oldAllocation: position.targetAllocation,
           newAllocation: 0,
           isNew: false,
@@ -302,7 +307,7 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                     <Scale className="w-4 h-4 mr-2" />
                     Balance Evenly
                   </Button>
-                  <Button 
+                  <Button
                     className="bg-[#5DD4A5] text-[#0A0A0A] hover:bg-[#5DD4A5]/80 border-0"
                     onClick={handlePreviewChanges}
                     disabled={!canEditPortfolio}
@@ -593,80 +598,16 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
           {/* Available Opportunities Section */}
           <div className="rounded-2xl bg-gradient-to-b from-[rgba(17,20,23,0.4)] to-[rgba(5,13,19,0.4)] backdrop-blur-md border border-[rgba(255,255,255,0.05)]">
             <div className="p-8">
-
-              {/* Available Opportunities Table */}
-              <div>
-                <h3 className="text-lg font-medium text-white mb-4">
-                  Available Opportunities
-                </h3>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Protocol</TableHead>
-                        <TableHead>Pool</TableHead>
-                        <TableHead>Chain</TableHead>
-                        <TableHead>APY</TableHead>
-                        <TableHead>TVL</TableHead>
-                        <TableHead>Action</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {BASE_STRATEGIES.map(strategy => (
-                        <TableRow key={strategy.key}>
-                          <TableCell>
-                            <div className="flex items-center space-x-2">
-                              {protocolIcons[strategy.protocol] ? (
-                                <img
-                                  src={protocolIcons[strategy.protocol]}
-                                  alt={strategy.protocol}
-                                  className="w-5 h-5 object-contain"
-                                />
-                              ) : (
-                                <Badge>{strategy.protocol.charAt(0)}</Badge>
-                              )}
-                              <span>{strategy.protocol}</span>
-                            </div>
-                          </TableCell>
-                          <TableCell>{strategy.name}</TableCell>
-                          <TableCell>
-                            <div className="flex items-center space-x-2">
-                              {chainIcons[strategy.chain] && (
-                                <img
-                                  src={chainIcons[strategy.chain]}
-                                  alt={strategy.chain}
-                                  className="w-5 h-5 object-contain"
-                                />
-                              )}
-                              <span>{strategy.chain}</span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="font-semibold text-green-400">
-                            <ApyDisplay strategyKey={strategy.key} />
-                          </TableCell>
-                          <TableCell>
-                            <TvlDisplay strategyKey={strategy.key} />
-                          </TableCell>
-                          <TableCell>
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              className={`${
-                                isStrategySelected(strategy) &&
-                                'bg-slate-600 text-slate-300 cursor-not-allowed border-0'
-                              }`}
-                              onClick={() => handleAddStrategy(strategy)}
-                              disabled={isStrategySelected(strategy)}
-                            >
-                              {isStrategySelected(strategy) ? 'Added' : 'Add'}
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              </div>
+              <h3 className="text-lg font-medium text-white mb-4">
+                Available Opportunities
+              </h3>
+              <AvailableOpportunitiesTable
+                selectedStrategyKeys={selectedStrategies.map(
+                  s => s.strategy.key,
+                )}
+                onAddStrategy={handleAddStrategy}
+                onRemoveStrategy={handleRemoveStrategy}
+              />
             </div>
           </div>
         </div>

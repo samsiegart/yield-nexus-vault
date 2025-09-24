@@ -5,20 +5,16 @@ import type { StrategyKey } from '@/constants/strategies';
 
 interface ApyDisplayProps {
   strategyKey: StrategyKey;
-  className?: string;
 }
 
-const ApyDisplay: React.FC<ApyDisplayProps> = ({
-  strategyKey,
-  className = 'text-green-400',
-}) => {
+const ApyDisplay: React.FC<ApyDisplayProps> = ({ strategyKey }) => {
   const { data: apy, isLoading } = useApy(strategyKey);
 
   if (isLoading) {
     return <span className="text-slate-400">Loading...</span>;
   }
 
-  return <span className={className}>{formatApy(apy)}</span>;
+  return <span className="text-badge-apy-text">{formatApy(apy)}</span>;
 };
 
 export default ApyDisplay;

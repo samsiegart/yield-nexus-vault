@@ -1,16 +1,8 @@
-import React, { useRef, useState, useMemo } from 'react';
+import React, { useRef, useState } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import {
   Dialog,
   DialogContent,
@@ -21,7 +13,6 @@ import { AgoricChainStoragePathKind as Kind } from '@agoric/rpc';
 import { ArrowRight, Info, Lock, Unlock, Scale } from 'lucide-react';
 import { useAgoric, AmountInput } from '@agoric/react-components';
 import { depositSourceChains } from '@/constants/chains';
-import { protocolIcons, chainIcons } from '@/constants/icons';
 import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
 import { stringifyValue } from '@agoric/web-components';
 import { usePurse } from '@/hooks/usePurse';
@@ -35,8 +26,8 @@ import Icon from '@/components/ui/icon';
 import { useWalletDialog } from '@/hooks/useWalletDialog';
 import { GetUsdcButton } from '@/components/GetUsdcButton';
 import ApyDisplay from '@/components/shared/ApyDisplay';
-import TvlDisplay from '@/components/shared/TvlDisplay';
-import { useInstruments } from '@/hooks/useInstruments';
+import AvailableOpportunitiesTable from '@/components/shared/AvailableOpportunitiesTable';
+import { chainIcons, protocolIcons } from '@/constants/icons';
 
 // Custom hook for portfolio validation
 const usePortfolioValidation = (
@@ -154,12 +145,6 @@ const CreatePortfolioView: React.FC = () => {
     });
   };
 
-  const isStrategySelected = (strategy: BaseStrategy) => {
-    return selectedStrategies.some(
-      selected => selected.strategy.key === strategy.key,
-    );
-  };
-
   const usdcPurse = usePurse('usdc');
   const availableBalance = usdcPurse?.currentAmount.value;
 
@@ -178,21 +163,6 @@ const CreatePortfolioView: React.FC = () => {
       setShowConfirmModal(true);
     }
   };
-
-  const { instruments: rawInstruments } = useInstruments();
-  const instruments = useMemo(
-    () =>
-      rawInstruments.map(instrument => ({
-        key: instrument.id,
-        protocol: instrument.protocol?.id ?? instrument.id,
-        protocolLabel:
-          instrument.protocol?.name ?? instrument.protocol?.id ?? instrument.id,
-        name: instrument.id,
-        chain: instrument.network?.id ?? '',
-        chainLabel: instrument.network?.name ?? instrument.network?.id ?? '',
-      })),
-    [rawInstruments],
-  );
 
   return (
     <div className="space-y-8">
@@ -486,86 +456,11 @@ const CreatePortfolioView: React.FC = () => {
           <h2 className="text-2xl font-bold text-white mb-6">
             Available Opportunities
           </h2>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Protocol</TableHead>
-                  <TableHead>Pool</TableHead>
-                  <TableHead>Chain</TableHead>
-                  <TableHead>APY</TableHead>
-                  <TableHead>TVL</TableHead>
-                  <TableHead>Min</TableHead>
-                  <TableHead>Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {instruments.map(strategy => (
-                  <TableRow
-                    key={strategy.key}
-                    selected={isStrategySelected(strategy)}
-                  >
-                    <TableCell>
-                      <div className="flex items-center space-x-2">
-                        {protocolIcons[strategy.protocol] ? (
-                          <img
-                            src={protocolIcons[strategy.protocol]}
-                            alt={strategy.protocolLabel}
-                            className="w-5 h-5 object-contain"
-                          />
-                        ) : (
-                          <Badge>{strategy.protocolLabel.charAt(0)}</Badge>
-                        )}
-                        <span>{strategy.protocolLabel}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>{strategy.key}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center space-x-2">
-                        {chainIcons[strategy.chain] && (
-                          <img
-                            src={chainIcons[strategy.chain]}
-                            alt={strategy.chainLabel}
-                            className="w-5 h-5 object-contain"
-                          />
-                        )}
-                        <span>{strategy.chainLabel}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="font-semibold text-green-400">
-                      <ApyDisplay strategyKey={strategy.key} />
-                    </TableCell>
-                    <TableCell>
-                      <TvlDisplay strategyKey={strategy.key} />
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-slate-400">TBD</span>
-                    </TableCell>
-                    <TableCell>
-                      {isStrategySelected(strategy) ? (
-                        <Button
-                          key={`remove-${strategy.key}`}
-                          variant="destructive"
-                          onClick={() => handleRemoveStrategy(strategy)}
-                        >
-                          <Icon name="delete-bin-7-line" size={16} />
-                          Remove
-                        </Button>
-                      ) : (
-                        <Button
-                          key={`add-${strategy.key}`}
-                          variant="secondary"
-                          onClick={() => handleAddStrategy(strategy)}
-                        >
-                          Add
-                        </Button>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+          <AvailableOpportunitiesTable
+            selectedStrategyKeys={selectedStrategies.map(s => s.strategy.key)}
+            onAddStrategy={handleAddStrategy}
+            onRemoveStrategy={handleRemoveStrategy}
+          />
         </CardContent>
       </Card>
 
