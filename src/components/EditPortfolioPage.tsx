@@ -328,7 +328,11 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                     <Scale className="w-4 h-4 mr-2" />
                     Balance Evenly
                   </Button>
-                  <Button className="bg-[#5DD4A5] text-[#0A0A0A] hover:bg-[#5DD4A5]/80 border-0">
+                  <Button 
+                    className="bg-[#5DD4A5] text-[#0A0A0A] hover:bg-[#5DD4A5]/80 border-0"
+                    onClick={handlePreviewChanges}
+                    disabled={!canEditPortfolio}
+                  >
                     Confirm Changes
                   </Button>
                 </div>
