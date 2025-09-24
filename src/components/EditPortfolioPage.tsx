@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -11,9 +12,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Lock, Unlock, Scale } from 'lucide-react';
-import { protocolIcons, chainIcons } from '@/constants/icons';
 import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
 import { Slider } from '@/components/ui/slider';
+import { protocolIcons, chainIcons } from '@/constants/icons';
 import {
   createAllocationModel,
   type AllocationModel,
@@ -282,12 +283,12 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-2">
       <div className="container mx-auto px-4">
         <div className="space-y-6">
           {/* Current Portfolio Section */}
-          <div className="rounded-2xl bg-gradient-to-b from-[rgba(17,20,23,0.4)] to-[rgba(5,13,19,0.4)] backdrop-blur-md border border-[rgba(255,255,255,0.05)]">
-            <div className="p-8 pb-4">
+          <Card>
+            <CardHeader>
               <div className="flex justify-between items-center">
                 <div>
                   <h2 className="text-xl font-medium text-white mb-1">
@@ -316,8 +317,8 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                   </Button>
                 </div>
               </div>
-            </div>
-            <div className="px-8 pb-8">
+            </CardHeader>
+            <CardContent>
               {selectedStrategies.length === 0 ? (
                 <div className="text-center py-8">
                   <Icon name="coin-line" size={32} color="white" />
@@ -355,10 +356,10 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                           return (
                             <TableRow
                               key={selected.strategy.key}
-                              className="border-b border-[rgba(255,255,255,0.05)] hover:bg-[rgba(255,255,255,0.02)]"
+                              className="!bg-transparent hover:!bg-transparent"
                             >
                               {/* Allocations Column */}
-                              <TableCell className="px-6 py-4 w-[560px]">
+                              <TableCell className="px-6 py-4 w-[560px] border-b border-slate-600/30">
                                 <div className="flex items-center space-x-3">
                                   {/* Protocol Icon */}
                                   {protocolIcons[selected.strategy.protocol] ? (
@@ -423,7 +424,7 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                               </TableCell>
 
                               {/* Target Column */}
-                              <TableCell className="px-6 py-4 w-[80px]">
+                              <TableCell className="px-6 py-4 w-[80px] border-b border-slate-600/30">
                                 <div className="flex items-center space-x-2">
                                   <Input
                                     type="number"
@@ -448,7 +449,7 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                               </TableCell>
 
                               {/* Current Column with Slider */}
-                              <TableCell className="pl-6 pr-1 py-4 w-[390px]">
+                              <TableCell className="pl-6 pr-1 py-4 w-[390px] border-b border-slate-600/30">
                                 <div className="flex items-center space-x-6">
                                   {/* Slider with markers */}
                                   <div className="flex-1 min-w-[285px] max-w-[95%] mt-6">
@@ -554,7 +555,7 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                               </TableCell>
 
                               {/* Delete Button Column */}
-                              <TableCell className="pl-1 pr-0 py-4">
+                              <TableCell className="pl-1 pr-0 py-4 border-b border-slate-600/30">
                                 <Button
                                   size="icon"
                                   variant="destructive"
@@ -592,25 +593,25 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                   </div>
                 </div>
               )}
-            </div>
-          </div>
-
-          {/* Available Opportunities Section */}
-          <div className="rounded-2xl bg-gradient-to-b from-[rgba(17,20,23,0.4)] to-[rgba(5,13,19,0.4)] backdrop-blur-md border border-[rgba(255,255,255,0.05)]">
-            <div className="p-8">
-              <h3 className="text-lg font-medium text-white mb-4">
-                Available Opportunities
-              </h3>
-              <AvailableOpportunitiesTable
-                selectedStrategyKeys={selectedStrategies.map(
-                  s => s.strategy.key,
-                )}
-                onAddStrategy={handleAddStrategy}
-                onRemoveStrategy={handleRemoveStrategy}
-              />
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         </div>
+      </div>
+
+      {/* Opportunities Card */}
+      <div className="container mx-auto px-4">
+        <Card>
+          <CardContent className="p-6">
+            <h2 className="text-2xl font-bold text-white mb-6">
+              Available Opportunities
+            </h2>
+            <AvailableOpportunitiesTable
+              selectedStrategyKeys={selectedStrategies.map(s => s.strategy.key)}
+              onAddStrategy={handleAddStrategy}
+              onRemoveStrategy={handleRemoveStrategy}
+            />
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
