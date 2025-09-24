@@ -54,7 +54,7 @@ const EditPortfolioCongratulations: React.FC<
           </div>
 
           {/* Portfolio Summary Stats */}
-          <div className="bg-gradient-to-r from-green-500/10 to-blue-500/10 border border-green-500/30 rounded-lg p-6 mb-8">
+          <div className="bg-brand-gradient/10 border border-green-500/30 rounded-lg p-6 mb-8">
             <div className="grid grid-cols-2 gap-6">
               <div>
                 <div className="flex items-center justify-center mb-2">
