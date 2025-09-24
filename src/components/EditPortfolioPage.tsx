@@ -303,7 +303,7 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#010B0E] to-[#0A131A] py-8">
+    <div className="space-y-8">
       <div className="container mx-auto px-4">
         <div className="space-y-6">
           {/* Current Portfolio Section */}
