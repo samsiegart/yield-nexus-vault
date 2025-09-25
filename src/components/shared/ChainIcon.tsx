@@ -17,7 +17,7 @@ const ChainIcon: React.FC<ChainIconProps> = ({ chainId, chainName }) => {
     );
   }
 
-  return <Badge>{initial}</Badge>;
+  return <Badge variant="icon">{initial}</Badge>;
 };
 
 export default ChainIcon;

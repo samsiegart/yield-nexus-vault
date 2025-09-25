@@ -24,7 +24,7 @@ const ProtocolIcon: React.FC<ProtocolIconProps> = ({
     );
   }
 
-  return <Badge>{initial}</Badge>;
+  return <Badge variant="icon">{initial}</Badge>;
 };
 
 export default ProtocolIcon;

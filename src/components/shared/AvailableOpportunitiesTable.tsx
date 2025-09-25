@@ -89,6 +89,7 @@ const AvailableOpportunitiesTable: React.FC<
                       variant="destructive"
                       size="sm"
                       onClick={() => onRemoveStrategy(strategy)}
+                      key={`${strategy.key}-remove`}
                     >
                       <Icon name="delete-bin-7-line" size={16} />
                       Remove
@@ -99,6 +100,7 @@ const AvailableOpportunitiesTable: React.FC<
                       size="sm"
                       className="bg-slate-600 text-slate-300 cursor-not-allowed border-0"
                       disabled
+                      key={`${strategy.key}-added`}
                     >
                       Added
                     </Button>
@@ -108,6 +110,7 @@ const AvailableOpportunitiesTable: React.FC<
                     variant="secondary"
                     size="sm"
                     onClick={() => onAddStrategy(strategy)}
+                    key={`${strategy.key}-add`}
                   >
                     Add
                   </Button>
