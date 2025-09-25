@@ -79,8 +79,7 @@ const usePortfolioValidation = (
   }
 
   if (
-    initialFunding &&
-    initialFunding > 0n &&
+    initialFunding !== undefined &&
     availableBalance !== undefined &&
     initialFunding > availableBalance
   ) {
@@ -88,10 +87,7 @@ const usePortfolioValidation = (
   }
 
   const canCreatePortfolio =
-    validationErrors.length === 0 &&
-    selectedStrategies.length > 0 &&
-    initialFunding &&
-    initialFunding > 0n;
+    validationErrors.length === 0 && selectedStrategies.length > 0;
 
   return { validationErrors, infoMessages, canCreatePortfolio };
 };
@@ -676,7 +672,7 @@ const CreatePortfolioView: React.FC = () => {
               };
 
               // Add USDC deposit if initial funding amount is greater than 0
-              if (initialFunding > 0n) {
+              if (initialFunding !== undefined && initialFunding > 0n) {
                 const USDCBrand = usdcPurse?.brand;
                 if (!USDCBrand) {
                   console.error('USDC brand not found from purse');
