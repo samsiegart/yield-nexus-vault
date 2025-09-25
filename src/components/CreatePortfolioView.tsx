@@ -27,7 +27,10 @@ import { useWalletDialog } from '@/hooks/useWalletDialog';
 import { GetUsdcButton } from '@/components/GetUsdcButton';
 import ApyDisplay from '@/components/shared/ApyDisplay';
 import AvailableOpportunitiesTable from '@/components/shared/AvailableOpportunitiesTable';
-import { chainIcons, protocolIcons } from '@/constants/icons';
+import NetworkDisplay from './shared/NetworkDisplay';
+import ProtocolIcon from './shared/ProtocolIcon';
+import TruncatedText from './shared/TruncatedText';
+import { capitalize } from '@/lib/utils';
 
 // Custom hook for portfolio validation
 const usePortfolioValidation = (
@@ -95,6 +98,7 @@ const CreatePortfolioView: React.FC = () => {
       const next = [...prev, { strategy, allocation: 0 }];
       return syncAllocationsFromModel(next);
     });
+    handleRebalance();
   };
 
   const handleRemoveStrategy = (strategy: BaseStrategy) => {
@@ -180,7 +184,7 @@ const CreatePortfolioView: React.FC = () => {
                     Build your yield portfolio
                   </p>
                 </div>
-                {selectedStrategies.length > 0 && (
+                {selectedStrategies.length > 1 && (
                   <Button
                     size="sm"
                     variant="secondary"
@@ -215,21 +219,16 @@ const CreatePortfolioView: React.FC = () => {
                       >
                         {/* Left: icon + names */}
                         <div className="flex items-center gap-3 min-w-0">
-                          {protocolIcons[selected.strategy.protocol] ? (
-                            <img
-                              src={protocolIcons[selected.strategy.protocol]}
-                              alt={selected.strategy.protocol}
-                              className="w-8 h-8 object-contain"
-                            />
-                          ) : (
-                            <Badge>
-                              {selected.strategy.protocol.charAt(0)}
-                            </Badge>
-                          )}
+                          <ProtocolIcon
+                            protocolId={selected.strategy.protocol}
+                            protocolName={capitalize(
+                              selected.strategy.protocol,
+                            )}
+                          />
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 min-w-0">
                               <span className="text-white font-semibold truncate">
-                                {selected.strategy.protocol}
+                                {capitalize(selected.strategy.protocol)}
                               </span>
                               <Badge
                                 variant="apy"
@@ -241,20 +240,12 @@ const CreatePortfolioView: React.FC = () => {
                               </Badge>
                             </div>
                             <div className="flex items-center gap-2 text-sublabel text-sm mt-1">
-                              <span>{selected.strategy.name}</span>
+                              <TruncatedText text={selected.strategy.name} />
                               <span className="text-divider">|</span>
-                              <div className="flex items-center gap-1">
-                                {chainIcons[selected.strategy.chain] && (
-                                  <img
-                                    src={chainIcons[selected.strategy.chain]}
-                                    alt={selected.strategy.chain}
-                                    className="w-4 h-4 object-contain"
-                                  />
-                                )}
-                                <span className="truncate max-w-[140px]">
-                                  {selected.strategy.chain}
-                                </span>
-                              </div>
+                              <NetworkDisplay
+                                chainId={selected.strategy.chain}
+                                chainName={capitalize(selected.strategy.chain)}
+                              />
                             </div>
                           </div>
                         </div>
@@ -274,7 +265,7 @@ const CreatePortfolioView: React.FC = () => {
                             step={1}
                             disabled={locked}
                           />
-                          <div className="mt-1 flex justify-between text-sublabel text-xs">
+                          <div className="mt-2 flex justify-between text-sublabel text-xs">
                             <span>0%</span>
                             <span>20%</span>
                             <span>50%</span>
@@ -310,7 +301,7 @@ const CreatePortfolioView: React.FC = () => {
                             }
                             disabled={lockDisabled}
                             className={`px-3 flex items-center justify-center border-l border-control-border bg-lock-bg ${
-                              locked ? 'text-green-400' : 'text-slate-300'
+                              locked ? 'text-badge-apy-text' : 'text-white'
                             } hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed`}
                             aria-label={locked ? 'Unlock' : 'Lock'}
                             title={locked ? 'Unlock' : 'Lock'}

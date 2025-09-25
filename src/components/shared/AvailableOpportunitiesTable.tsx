@@ -8,11 +8,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { protocolIcons, chainIcons } from '@/constants/icons';
 import type { BaseStrategy } from '@/types/portfolio';
 import Icon from '@/components/ui/icon';
 import ApyDisplay from '@/components/shared/ApyDisplay';
 import TvlDisplay from '@/components/shared/TvlDisplay';
+import ProtocolDisplay from '@/components/shared/ProtocolDisplay';
+import NetworkDisplay from '@/components/shared/NetworkDisplay';
 import { useInstruments } from '@/hooks/useInstruments';
 
 interface AvailableOpportunitiesTableProps {
@@ -63,35 +64,17 @@ const AvailableOpportunitiesTable: React.FC<
               selected={isStrategySelected(strategy)}
             >
               <TableCell>
-                <div className="flex items-center space-x-2">
-                  {protocolIcons[strategy.protocol] ? (
-                    <img
-                      src={protocolIcons[strategy.protocol]}
-                      alt={strategy.protocol}
-                      className="w-5 h-5 object-contain"
-                    />
-                  ) : (
-                    <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
-                      <span className="text-white font-semibold text-sm">
-                        {strategy.protocol.charAt(0)}
-                      </span>
-                    </div>
-                  )}
-                  <span>{strategy.protocol}</span>
-                </div>
+                <ProtocolDisplay
+                  protocolId={strategy.protocol}
+                  protocolName={strategy.protocolLabel}
+                />
               </TableCell>
               <TableCell>{strategy.name}</TableCell>
               <TableCell>
-                <div className="flex items-center space-x-2">
-                  {chainIcons[strategy.chain] && (
-                    <img
-                      src={chainIcons[strategy.chain]}
-                      alt={strategy.chain}
-                      className="w-5 h-5 object-contain"
-                    />
-                  )}
-                  <span>{strategy.chain}</span>
-                </div>
+                <NetworkDisplay
+                  chainId={strategy.chain}
+                  chainName={strategy.chainLabel || strategy.chain}
+                />
               </TableCell>
               <TableCell className="font-semibold">
                 <ApyDisplay strategyKey={strategy.key} />

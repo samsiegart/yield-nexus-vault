@@ -3,7 +3,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import { useAgoric } from '@agoric/react-components';
-import { AgoricChainStoragePathKind as Kind } from '@agoric/rpc';
 import { usePortfolioStore } from '@/store';
 import { useToast } from '@/hooks/use-toast';
 import type { SelectedStrategy } from '@/types/portfolio';

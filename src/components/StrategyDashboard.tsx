@@ -37,7 +37,6 @@ import { useApy } from '@/hooks/useStrategyMetrics';
 import { formatApy } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import type { BaseStrategy } from '@/types/portfolio';
-import { protocolIcons, chainIcons } from '@/constants/icons';
 import { depositSourceChains } from '@/constants/chains';
 import { useUSDCBalance } from '@/hooks/useUSDCBalance';
 import { usePortfolioBalance } from '@/hooks/usePortfolioBalance';
@@ -52,6 +51,8 @@ import Icon from './ui/icon';
 import { useOptimizationSuggestions } from '@/hooks/useOptimizationSuggestions';
 import YieldChart from './YieldChart';
 import { useNavigate } from 'react-router-dom';
+import ProtocolDisplay from '@/components/shared/ProtocolDisplay';
+import NetworkDisplay from '@/components/shared/NetworkDisplay';
 
 const StrategyDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -200,31 +201,14 @@ const StrategyDashboard: React.FC = () => {
     return (
       <TableRow onClick={onClick}>
         <TableCell>
-          <div className="flex items-center space-x-2">
-            {protocolIcons[protocolId] ? (
-              <img
-                src={protocolIcons[protocolId]}
-                alt={protocolName}
-                className="w-5 h-5 object-contain"
-              />
-            ) : (
-              <Badge>{protocolName.charAt(0)}</Badge>
-            )}
-            <span>{protocolName}</span>
-          </div>
+          <ProtocolDisplay
+            protocolId={protocolId}
+            protocolName={protocolName}
+          />
         </TableCell>
         <TableCell>{displayInstrument}</TableCell>
         <TableCell>
-          <div className="flex items-center space-x-2">
-            {chainIcons[networkId] && (
-              <img
-                src={chainIcons[networkId]}
-                alt={networkName}
-                className="w-5 h-5 object-contain"
-              />
-            )}
-            <span>{networkName}</span>
-          </div>
+          <NetworkDisplay chainId={networkId} chainName={networkName} />
         </TableCell>
         <TableCell className="font-semibold">{apyDisplay}</TableCell>
         <TableCell className="font-semibold">

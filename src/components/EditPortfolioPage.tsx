@@ -14,7 +14,6 @@ import {
 import { Lock, Unlock, Scale } from 'lucide-react';
 import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
 import { Slider } from '@/components/ui/slider';
-import { protocolIcons, chainIcons } from '@/constants/icons';
 import {
   createAllocationModel,
   type AllocationModel,
@@ -29,6 +28,10 @@ import EditPortfolioCongratulations from './EditPortfolioCongratulations';
 import ApyDisplay from '@/components/shared/ApyDisplay';
 import TvlDisplay from '@/components/shared/TvlDisplay';
 import AvailableOpportunitiesTable from '@/components/shared/AvailableOpportunitiesTable';
+import ProtocolIcon from '@/components/shared/ProtocolIcon';
+import NetworkDisplay from '@/components/shared/NetworkDisplay';
+import TruncatedText from '@/components/shared/TruncatedText';
+import { capitalize } from '@/lib/utils';
 
 type EditStep = 'edit' | 'summary' | 'interstitial' | 'congratulations';
 
@@ -302,14 +305,12 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                   <Button
                     size="sm"
                     variant="secondary"
-                    className="bg-[#0B303D] text-[#E3FEF3] border-0 hover:bg-[#0B303D]/80"
                     onClick={handleRebalance}
                   >
                     <Scale className="w-4 h-4 mr-2" />
                     Balance Evenly
                   </Button>
                   <Button
-                    className="bg-[#5DD4A5] text-[#0A0A0A] hover:bg-[#5DD4A5]/80 border-0"
                     onClick={handlePreviewChanges}
                     disabled={!canEditPortfolio}
                   >
@@ -336,15 +337,9 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                     <Table>
                       <TableHeader>
                         <TableRow className="border-b border-[rgba(255,255,255,0.05)] hover:bg-transparent">
-                          <TableHead className="text-[#DEDEDE] font-medium text-xs tracking-wider h-12 px-6 w-[560px]">
-                            Allocations
-                          </TableHead>
-                          <TableHead className="text-[#DEDEDE] font-medium text-xs tracking-wider h-12 px-6 w-[80px]">
-                            Target
-                          </TableHead>
-                          <TableHead className="text-[#DEDEDE] font-medium text-xs tracking-wider h-12 px-6 w-[390px]">
-                            Current
-                          </TableHead>
+                          <TableHead>Allocations</TableHead>
+                          <TableHead>Current</TableHead>
+                          <TableHead>Target</TableHead>
                           <TableHead className="w-16 px-0"></TableHead>
                         </TableRow>
                       </TableHeader>
@@ -359,100 +354,61 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                               className="!bg-transparent hover:!bg-transparent"
                             >
                               {/* Allocations Column */}
-                              <TableCell className="px-6 py-4 w-[560px] border-b border-slate-600/30">
-                                <div className="flex items-center space-x-3">
-                                  {/* Protocol Icon */}
-                                  {protocolIcons[selected.strategy.protocol] ? (
-                                    <img
-                                      src={
-                                        protocolIcons[
-                                          selected.strategy.protocol
-                                        ]
-                                      }
-                                      alt={selected.strategy.protocol}
-                                      className="w-8 h-8 object-contain"
-                                    />
-                                  ) : (
-                                    <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
-                                      <span className="text-white font-semibold text-sm">
-                                        {selected.strategy.protocol.charAt(0)}
-                                      </span>
-                                    </div>
-                                  )}
-                                  <div>
-                                    {/* Protocol Name */}
-                                    <div className="flex items-center space-x-2">
-                                      <span className="text-white font-medium">
-                                        {selected.strategy.protocol}
+                              <TableCell className="px-6 py-4 w-[560px]">
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <ProtocolIcon
+                                    protocolId={selected.strategy.protocol}
+                                    protocolName={capitalize(
+                                      selected.strategy.protocol,
+                                    )}
+                                  />
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      <span className="text-white font-semibold truncate">
+                                        {capitalize(selected.strategy.protocol)}
                                       </span>
                                       <Badge
-                                        variant="secondary"
-                                        className="bg-slate-700 text-slate-300"
+                                        variant="apy"
+                                        className="uppercase tracking-wide text-xs font-bold"
                                       >
                                         <ApyDisplay
                                           strategyKey={selected.strategy.key}
                                         />
                                       </Badge>
                                     </div>
-                                    {/* Complete Name & Chain */}
-                                    <div className="text-sm text-slate-400 flex items-center space-x-2">
-                                      <span>{selected.strategy.name}</span>
-                                      <span> </span>
-                                      <div className="flex items-center space-x-1">
-                                        {chainIcons[
-                                          selected.strategy.chain
-                                        ] && (
-                                          <img
-                                            src={
-                                              chainIcons[
-                                                selected.strategy.chain
-                                              ]
-                                            }
-                                            alt={selected.strategy.chain}
-                                            className="w-4 h-4 object-contain"
-                                          />
+                                    <div className="flex items-center gap-2 text-sublabel text-sm mt-1">
+                                      <TruncatedText
+                                        text={selected.strategy.name}
+                                      />
+                                      <span className="text-divider">|</span>
+                                      <NetworkDisplay
+                                        chainId={selected.strategy.chain}
+                                        chainName={capitalize(
+                                          selected.strategy.chain,
                                         )}
-                                        <span>{selected.strategy.chain}</span>
-                                      </div>
-                                      <span> </span>
-                                      <TvlDisplay
-                                        strategyKey={selected.strategy.key}
                                       />
                                     </div>
                                   </div>
                                 </div>
                               </TableCell>
 
-                              {/* Target Column */}
-                              <TableCell className="px-6 py-4 w-[80px] border-b border-slate-600/30">
+                              {/* Current Column */}
+                              <TableCell className="px-6 py-4 w-[80px]">
                                 <div className="flex items-center space-x-2">
-                                  <Input
-                                    type="number"
-                                    value={selected.allocation}
-                                    onChange={e =>
-                                      handleAllocationChange(
-                                        selected.strategy,
-                                        Number.isFinite(Number(e.target.value))
-                                          ? Number(e.target.value)
-                                          : 0,
-                                      )
-                                    }
-                                    className="w-16 bg-slate-700/50 border-slate-600 text-white text-center text-sm"
-                                    min={0}
-                                    max={100}
-                                    disabled={locked}
-                                  />
-                                  <span className="text-sm text-slate-400">
-                                    %
+                                  <span
+                                    className="text-sm"
+                                    style={{ color: 'hsla(0, 0%, 87%, 1)' }}
+                                  >
+                                    {selected.allocation.toFixed(0)}%
                                   </span>
                                 </div>
                               </TableCell>
 
-                              {/* Current Column with Slider */}
-                              <TableCell className="pl-6 pr-1 py-4 w-[390px] border-b border-slate-600/30">
-                                <div className="flex items-center space-x-6">
+                              {/* Target Column with Slider */}
+                              <TableCell className="pl-6 pr-1 py-4 w-[390px]">
+                                <div className="flex items-end space-x-6">
                                   {/* Slider with markers */}
-                                  <div className="flex-1 min-w-[285px] max-w-[95%] mt-6">
+                                  <div className="flex-1 min-w-[285px] max-w-[95%]">
                                     <div className="relative">
                                       <Slider
                                         value={[selected.allocation]}
@@ -466,54 +422,10 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                                         max={100}
                                         step={1}
                                         disabled={locked}
-                                        className="w-full [&_[role=slider]]:h-[14px] [&_[role=slider]]:w-[14px] [&_[role=slider]]:bg-[#051D24] [&_[role=slider]]:border-[3px] [&_[role=slider]]:border-[#73F9C4] [&_[role=slider]]:rounded-full [&_[role=slider]]:shadow-none [&_[role=slider]]:z-10 [&_.relative]:h-[6px] [&_.absolute]:h-[6px] [&_.absolute]:bg-[#73F9C4] [&_.absolute]:rounded-full [&>.relative]:bg-[#0B303D] [&>.relative]:rounded-full"
                                       />
-                                      {/* Slider track dots */}
-                                      <div className="absolute top-0 w-full h-[6px] pointer-events-none">
-                                        <div
-                                          className="absolute w-1 h-1 bg-[#73F9C4] rounded-full"
-                                          style={{
-                                            left: '0%',
-                                            top: '1px',
-                                            transform: 'translateX(-50%)',
-                                          }}
-                                        ></div>
-                                        <div
-                                          className="absolute w-1 h-1 bg-[#73F9C4] rounded-full"
-                                          style={{
-                                            left: '20%',
-                                            top: '1px',
-                                            transform: 'translateX(-50%)',
-                                          }}
-                                        ></div>
-                                        <div
-                                          className="absolute w-1 h-1 bg-[#73F9C4] rounded-full"
-                                          style={{
-                                            left: '50%',
-                                            top: '1px',
-                                            transform: 'translateX(-50%)',
-                                          }}
-                                        ></div>
-                                        <div
-                                          className="absolute w-1 h-1 bg-[#73F9C4] rounded-full"
-                                          style={{
-                                            left: '70%',
-                                            top: '1px',
-                                            transform: 'translateX(-50%)',
-                                          }}
-                                        ></div>
-                                        <div
-                                          className="absolute w-1 h-1 bg-[#73F9C4] rounded-full"
-                                          style={{
-                                            left: '100%',
-                                            top: '1px',
-                                            transform: 'translateX(-50%)',
-                                          }}
-                                        ></div>
-                                      </div>
                                     </div>
                                     {/* Slider markers */}
-                                    <div className="flex justify-between mt-3 text-xs font-bold text-[#DEDEDE] uppercase">
+                                    <div className="flex justify-between mt-2 text-sublabel text-xs">
                                       <span>0%</span>
                                       <span>20%</span>
                                       <span>50%</span>
@@ -521,15 +433,28 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                                       <span>100%</span>
                                     </div>
                                   </div>
-                                  {/* Percentage display with lock */}
-                                  <div className="flex items-center overflow-hidden border border-[#104455] rounded-lg bg-transparent h-8 w-24">
-                                    <div className="px-3 py-1 flex items-center bg-transparent w-20 justify-between">
-                                      <span className="text-sm font-semibold text-[#73F9C4] tracking-wider text-right min-w-[2ch]">
-                                        {selected.allocation.toFixed(0)}
-                                      </span>
-                                      <span className="text-sm font-semibold text-[#438B9B]">
-                                        %
-                                      </span>
+                                  {/* Percentage input + lock */}
+                                  <div className="flex items-stretch h-10 border border-control-border rounded-xl overflow-hidden">
+                                    <Input
+                                      type="number"
+                                      value={selected.allocation}
+                                      onChange={e =>
+                                        handleAllocationChange(
+                                          selected.strategy,
+                                          Number.isFinite(
+                                            Number(e.target.value),
+                                          )
+                                            ? Number(e.target.value)
+                                            : 0,
+                                        )
+                                      }
+                                      className="w-16 h-10 bg-transparent border-0 text-white text-center focus-visible:ring-0 focus:outline-none"
+                                      min={0}
+                                      max={100}
+                                      disabled={locked}
+                                    />
+                                    <div className="px-2 flex items-center text-control-border">
+                                      %
                                     </div>
                                     <button
                                       type="button"
@@ -540,14 +465,18 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                                         )
                                       }
                                       disabled={lockDisabled}
-                                      className="w-8 h-8 bg-[#0B303D] border-l border-[#104455] flex items-center justify-center hover:bg-[#104455] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                      className={`px-3 flex items-center justify-center border-l border-control-border bg-lock-bg ${
+                                        locked
+                                          ? 'text-badge-apy-text'
+                                          : 'text-white'
+                                      } hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed`}
                                       aria-label={locked ? 'Unlock' : 'Lock'}
                                       title={locked ? 'Unlock' : 'Lock'}
                                     >
                                       {locked ? (
-                                        <Lock className="w-3.5 h-3.5 text-white" />
+                                        <Lock className="w-4 h-4" />
                                       ) : (
-                                        <Unlock className="w-3.5 h-3.5 text-white" />
+                                        <Unlock className="w-4 h-4" />
                                       )}
                                     </button>
                                   </div>
@@ -555,7 +484,7 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                               </TableCell>
 
                               {/* Delete Button Column */}
-                              <TableCell className="pl-1 pr-0 py-4 border-b border-slate-600/30">
+                              <TableCell className="pl-1 pr-0 py-4">
                                 <Button
                                   size="icon"
                                   variant="destructive"

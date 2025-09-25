@@ -18,10 +18,11 @@ import {
 import EnterStrategyModal from '@/components/EnterStrategyModal';
 import { formatApy, formatUsdCompact } from '@/lib/utils';
 import type { BaseStrategy } from '@/types/portfolio';
-import { chainIcons, protocolIcons } from '@/constants/icons';
 import { useApy } from '@/hooks/useStrategyMetrics';
 import { useInstruments } from '@/hooks/useInstruments';
 import { type InstrumentsResponseDataItem } from '@/services/yds/schemas';
+import ProtocolDisplay from '@/components/shared/ProtocolDisplay';
+import NetworkDisplay from '@/components/shared/NetworkDisplay';
 
 const OpportunitiesView: React.FC = () => {
   const [enterOpen, setEnterOpen] = useState(false);
@@ -38,29 +39,17 @@ const OpportunitiesView: React.FC = () => {
     return (
       <TableRow>
         <TableCell>
-          <div className="flex items-center space-x-2">
-            {protocolIcons[strat.protocol.id] ? (
-              <img
-                src={protocolIcons[strat.protocol.id]}
-                alt={strat.protocol.name}
-                className="w-5 h-5"
-              />
-            ) : null}
-            <span>{strat.protocol.name}</span>
-          </div>
+          <ProtocolDisplay
+            protocolId={strat.protocol.id}
+            protocolName={strat.protocol.name}
+          />
         </TableCell>
         <TableCell>{strat.id}</TableCell>
         <TableCell>
-          <div className="flex items-center space-x-2">
-            {chainIcons[strat.network.id] && (
-              <img
-                src={chainIcons[strat.network.id]}
-                alt={strat.network.name}
-                className="w-5 h-5"
-              />
-            )}
-            <span>{strat.network.name}</span>
-          </div>
+          <NetworkDisplay
+            chainId={strat.network.id}
+            chainName={strat.network.name}
+          />
         </TableCell>
         <TableCell className="font-semibold">
           {apyLoading ? 'Loading...' : formatApy(apy)}

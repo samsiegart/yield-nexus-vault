@@ -13,7 +13,6 @@ interface EditPortfolioCongratulationsProps {
   selectedStrategies: SelectedStrategy[];
 }
 
-
 const EditPortfolioCongratulations: React.FC<
   EditPortfolioCongratulationsProps
 > = ({ selectedStrategies }) => {

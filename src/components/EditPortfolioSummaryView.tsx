@@ -28,7 +28,6 @@ interface EditPortfolioSummaryViewProps {
   onBack: () => void;
 }
 
-
 const EditPortfolioSummaryView: React.FC<EditPortfolioSummaryViewProps> = ({
   selectedStrategies,
   changedStrategies,

@@ -1,0 +1,30 @@
+import React from 'react';
+import { protocolIcons } from '@/constants/icons';
+import { Badge } from '@/components/ui/badge';
+
+interface ProtocolIconProps {
+  protocolId: string;
+  protocolName: string;
+}
+
+const ProtocolIcon: React.FC<ProtocolIconProps> = ({
+  protocolId,
+  protocolName,
+}) => {
+  const iconUrl = protocolIcons[protocolId];
+  const initial = (protocolName || protocolId).charAt(0).toUpperCase();
+
+  if (iconUrl) {
+    return (
+      <img
+        src={iconUrl}
+        alt={protocolName}
+        className="w-5 h-5 object-contain"
+      />
+    );
+  }
+
+  return <Badge>{initial}</Badge>;
+};
+
+export default ProtocolIcon;
