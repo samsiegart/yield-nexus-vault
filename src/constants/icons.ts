@@ -1,17 +1,24 @@
 export const protocolIcons: Record<string, string> = {
+  aave: '/icons/aave.png',
   'aave-v3': '/icons/aave.png',
+  compound: '/icons/compound.png',
   'compound-v3': '/icons/compound.png',
   beefy: '/icons/beefy.png',
-  noble: '/icons/USDN.svg',
+  yearn: '/icons/yearn.jpg',
+  curve: '/icons/curve.png',
+  convex: '/icons/convex.png',
+  usdn: '/icons/USDN.svg',
   boost: '',
 };
 
 export const chainIcons: Record<string, string> = {
   ethereum: '/icons/ethereum.png',
+  arbitrum: '/icons/arbitrum.svg',
   'arbitrum-one': '/icons/arbitrum.svg',
-  optimism: '/icons/optimism.png',
+  optimism: '/icons/optimism.svg',
   base: '/icons/base.png',
-  avalanche: '/icons/avalanche.png',
+  avalanche: '/icons/avalanche.svg',
+  polygon: '/icons/polygon.png',
   'polygon-pos': '/icons/polygon.png',
   'bnb-chain': '/icons/binance.png',
   noble: '/icons/noble.png',

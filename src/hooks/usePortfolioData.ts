@@ -30,13 +30,13 @@ function extractRawPortfolio(
   return undefined;
 }
 
-const MILLION = 1_000_000;
+const DISPLAY_SCALE = 1_000;
 
-const toMicroAmount = (value: number | null | undefined): bigint => {
+const toDenomAmount = (value: number | null | undefined): bigint => {
   if (value === null || value === undefined) {
     return 0n;
   }
-  return BigInt(Math.round(value * MILLION));
+  return BigInt(Math.round(value * DISPLAY_SCALE));
 };
 
 const mapPositions = (
@@ -57,7 +57,7 @@ const mapPositions = (
   const positions: PortfolioPositions = {};
 
   strategyKeys.forEach(key => {
-    const netBalance = toMicroAmount(balances[key]);
+    const netBalance = toDenomAmount(balances[key]);
 
     positions[key] = {
       key,
