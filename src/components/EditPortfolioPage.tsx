@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Lock, Unlock, Scale } from 'lucide-react';
+import { Lock, Unlock, Scale, Undo2 } from 'lucide-react';
 import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
 import { Slider } from '@/components/ui/slider';
 import {
@@ -32,6 +32,7 @@ import ProtocolIcon from '@/components/shared/ProtocolIcon';
 import NetworkDisplay from '@/components/shared/NetworkDisplay';
 import TruncatedText from '@/components/shared/TruncatedText';
 import { capitalize } from '@/lib/utils';
+import { stringifyValue } from '@agoric/web-components';
 import Divider from './ui/divider';
 
 type EditStep = 'edit' | 'summary' | 'interstitial' | 'congratulations';
@@ -49,6 +50,20 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
   const [currentStep, setCurrentStep] = useState<EditStep>('edit');
   const modelRef = useRef<AllocationModel>(createAllocationModel());
   const unifiedPositions = usePortfolioPositions();
+
+  const { actualAllocationByKey, actualBalanceByKey } = useMemo(() => {
+    return unifiedPositions.reduce<{
+      actualAllocationByKey: Record<string, number>;
+      actualBalanceByKey: Record<string, bigint>;
+    }>(
+      (acc, position) => {
+        acc.actualAllocationByKey[position.key] = position.actualAllocation;
+        acc.actualBalanceByKey[position.key] = position.balance;
+        return acc;
+      },
+      { actualAllocationByKey: {}, actualBalanceByKey: {} },
+    );
+  }, [unifiedPositions]);
 
   // Load current portfolio positions into selectedStrategies
   useEffect(() => {
@@ -302,6 +317,50 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                 </p>
               </div>
               <div className="flex items-center space-x-4">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    if (selectedStrategies.length === 0) return;
+                    if (unifiedPositions.length > 0) {
+                      const currentStrategies: SelectedStrategy[] =
+                        unifiedPositions.map(position => ({
+                          strategy: {
+                            ...position.strategy,
+                            protocol: position.strategy.protocolId,
+                            name: position.strategy.protocolName,
+                            chain: position.strategy.networkId,
+                          },
+                          allocation: position.targetAllocation,
+                        }));
+
+                      modelRef.current = createAllocationModel();
+                      currentStrategies.forEach(() =>
+                        modelRef.current.addRow(),
+                      );
+                      const weights = currentStrategies.map(s => s.allocation);
+                      weights.forEach((weight, index) => {
+                        modelRef.current.setWeightAndRedistribute(
+                          index,
+                          weight,
+                        );
+                      });
+                      setSelectedStrategies(currentStrategies);
+                    }
+                  }}
+                  disabled={selectedStrategies.every(selected => {
+                    const position = unifiedPositions.find(
+                      p => p.key === selected.strategy.key,
+                    );
+                    return (
+                      position === undefined ||
+                      position.targetAllocation === selected.allocation
+                    );
+                  })}
+                >
+                  <Undo2 className="w-4 h-4 mr-2" />
+                  Reset
+                </Button>
                 <Button size="sm" variant="secondary" onClick={handleRebalance}>
                   <Scale className="w-4 h-4 mr-2" />
                   Balance Evenly
@@ -380,6 +439,21 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                                         selected.strategy.chain,
                                       )}
                                     />
+                                    <span className="text-divider">|</span>
+                                    <span className="truncate text-sublabel">
+                                      {(() => {
+                                        const balance =
+                                          actualBalanceByKey[
+                                            selected.strategy.key
+                                          ] ?? 0n;
+                                        return `$${stringifyValue(
+                                          balance,
+                                          'nat',
+                                          6,
+                                          2,
+                                        )}`;
+                                      })()}
+                                    </span>
                                   </div>
                                 </div>
                               </div>
@@ -392,7 +466,13 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                                   className="text-sm"
                                   style={{ color: 'hsla(0, 0%, 87%, 1)' }}
                                 >
-                                  {selected.allocation.toFixed(0)}%
+                                  {Math.max(
+                                    0,
+                                    actualAllocationByKey[
+                                      selected.strategy.key
+                                    ] ?? 0,
+                                  ).toFixed(2)}
+                                  %
                                 </span>
                               </div>
                             </TableCell>
