@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -18,14 +18,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { AgoricChainStoragePathKind as Kind } from '@agoric/rpc';
-// removed select UI in the deposit card for the new design
-import { Trash2, ArrowRight, Info, Lock, Unlock, Scale } from 'lucide-react';
+import { ArrowRight, Info, Lock, Unlock, Scale } from 'lucide-react';
 import { useAgoric, AmountInput } from '@agoric/react-components';
 import { formatApy, formatUsdCompact } from '@/lib/utils';
-import { BASE_STRATEGIES } from '@/constants/strategies';
 import { depositSourceChains } from '@/constants/chains';
 import { protocolIcons, chainIcons } from '@/constants/icons';
-import { useApy, useTvl } from '@/hooks/useStrategyMetrics';
+import { useApy } from '@/hooks/useStrategyMetrics';
 import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
 import type { StrategyKey } from '@/constants/strategies';
 import { stringifyValue } from '@agoric/web-components';
@@ -37,10 +35,9 @@ import {
   type AllocationModel,
 } from '@/lib/allocationModel';
 import Icon from '@/components/ui/icon';
-import StrategyCard from '@/components/StrategyCard';
-import { useWalletManager } from '@/hooks/useWalletManager';
 import { useWalletDialog } from '@/hooks/useWalletDialog';
 import { GetUsdcButton } from '@/components/GetUsdcButton';
+import { useInstruments } from '@/hooks/useInstruments';
 
 // Component for displaying APY with loading state
 const ApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
@@ -59,13 +56,8 @@ const ApyDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
 const TvlDisplay: React.FC<{ strategyKey: StrategyKey }> = ({
   strategyKey,
 }) => {
-  const { data: tvl, isLoading } = useTvl(strategyKey);
-
-  if (isLoading) {
-    return <span className="text-slate-400">Loading...</span>;
-  }
-
-  return <span>{formatUsdCompact(tvl)}</span>;
+  // TODO: fetch real TVL from YDS
+  return <span>{formatUsdCompact(0)}</span>;
 };
 
 // Custom hook for portfolio validation
@@ -213,6 +205,21 @@ const CreatePortfolioView: React.FC = () => {
     }
   };
 
+  const { instruments: rawInstruments } = useInstruments();
+  const instruments = useMemo(
+    () =>
+      rawInstruments.map(instrument => ({
+        key: instrument.id,
+        protocol: instrument.protocol?.id ?? instrument.id,
+        protocolLabel:
+          instrument.protocol?.name ?? instrument.protocol?.id ?? instrument.id,
+        name: instrument.id,
+        chain: instrument.network?.id ?? '',
+        chainLabel: instrument.network?.name ?? instrument.network?.id ?? '',
+      })),
+    [rawInstruments],
+  );
+
   return (
     <div className="space-y-8">
       {/* Main Content Grid */}
@@ -290,7 +297,7 @@ const CreatePortfolioView: React.FC = () => {
                               </Badge>
                             </div>
                             <div className="flex items-center gap-2 text-sublabel text-sm mt-1">
-                              <span>USDC</span>
+                              <span>{selected.strategy.name}</span>
                               <span className="text-divider">|</span>
                               <div className="flex items-center gap-1">
                                 {chainIcons[selected.strategy.chain] && (
@@ -519,7 +526,7 @@ const CreatePortfolioView: React.FC = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {BASE_STRATEGIES.map(strategy => (
+                {instruments.map(strategy => (
                   <TableRow
                     key={strategy.key}
                     selected={isStrategySelected(strategy)}
@@ -529,26 +536,26 @@ const CreatePortfolioView: React.FC = () => {
                         {protocolIcons[strategy.protocol] ? (
                           <img
                             src={protocolIcons[strategy.protocol]}
-                            alt={strategy.protocol}
+                            alt={strategy.protocolLabel}
                             className="w-5 h-5 object-contain"
                           />
                         ) : (
-                          <Badge>{strategy.protocol.charAt(0)}</Badge>
+                          <Badge>{strategy.protocolLabel.charAt(0)}</Badge>
                         )}
-                        <span>{strategy.protocol}</span>
+                        <span>{strategy.protocolLabel}</span>
                       </div>
                     </TableCell>
-                    <TableCell>{strategy.name}</TableCell>
+                    <TableCell>{strategy.key}</TableCell>
                     <TableCell>
                       <div className="flex items-center space-x-2">
                         {chainIcons[strategy.chain] && (
                           <img
                             src={chainIcons[strategy.chain]}
-                            alt={strategy.chain}
+                            alt={strategy.chainLabel}
                             className="w-5 h-5 object-contain"
                           />
                         )}
-                        <span>{strategy.chain}</span>
+                        <span>{strategy.chainLabel}</span>
                       </div>
                     </TableCell>
                     <TableCell className="font-semibold text-green-400">

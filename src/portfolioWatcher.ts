@@ -1,10 +1,5 @@
 import { AgoricChainStoragePathKind as Kind } from '@agoric/rpc';
-import {
-  Position,
-  PositionData,
-  PortfolioData,
-  usePortfolioStore,
-} from './store';
+import { PositionData, PortfolioData, usePortfolioStore } from './store';
 import { fetchPositionBalance } from './lib/spectrumApi';
 import { canQuerySpectrumBalance } from './lib/chainMapping';
 

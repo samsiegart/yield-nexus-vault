@@ -1,12 +1,11 @@
 import { useMemo } from 'react';
-import { usePortfolioStore } from '@/store';
-import { BASE_STRATEGIES } from '@/constants/strategies';
-import type { BaseStrategy } from '@/types/portfolio';
-import type { StrategyKey } from '@/constants/strategies';
+import { usePortfolioData } from '@/hooks/usePortfolioData';
+import { useInstruments } from '@/hooks/useInstruments';
+import type { InstrumentStrategy, StrategyKey } from '@/constants/strategies';
 
 export interface UnifiedPosition {
   key: StrategyKey;
-  strategy: BaseStrategy;
+  strategy: InstrumentStrategy | undefined;
   targetAllocation: number;
   actualAllocation: number;
   balance: bigint;
@@ -16,74 +15,65 @@ export interface UnifiedPosition {
 }
 
 export const usePortfolioPositions = (): UnifiedPosition[] => {
-  const { positions, data } = usePortfolioStore();
+  const { portfolio, positions } = usePortfolioData();
+  const { byId: instrumentsById } = useInstruments();
 
   return useMemo(() => {
-    const targetAllocations = data?.targetAllocations || {};
+    const targetAllocations = portfolio?.targetAllocations || {};
 
-    // Only show strategies that have target allocations
-    return Object.entries(targetAllocations)
-      .filter(([_, allocation]) => allocation > 0) // Only include strategies with > 0 allocation
-      .map(([key, targetAllocation]) => {
-        const strategyKey = key as StrategyKey;
-        const strategy = BASE_STRATEGIES.find(s => s.key === strategyKey);
-        const position = positions[strategyKey];
-
-        if (!strategy) {
-          // If strategy not found in BASE_STRATEGIES, skip it
-          return null;
+    const totalPortfolioValue = Object.values(positions).reduce<bigint>(
+      (sum, pos) => {
+        if (pos.data?.balance?.netBalance !== undefined) {
+          return sum + pos.data.balance.netBalance;
         }
+        return sum;
+      },
+      0n,
+    );
 
-        // Calculate actual allocation and position value
-        let actualAllocation = 0;
-        let balance = 0n;
-        let hasPosition = false;
+    const instrumentKeys = new Set<string>([
+      ...Object.keys(targetAllocations),
+      ...Object.keys(positions),
+    ]);
 
-        if (position?.data) {
-          hasPosition = true;
+    return Array.from(instrumentKeys).map(instrumentId => {
+      const targetAllocation = targetAllocations[instrumentId] ?? 0;
+      const position = positions[instrumentId];
+      const instrument = instrumentsById[instrumentId];
 
-          // Use Spectrum balance if available, otherwise fall back to netTransfers
-          if (position.data.balance) {
-            balance = position.data.balance.netBalance;
-          } else {
-            balance = position.data.netTransfers.value as bigint;
-          }
+      const balance = position?.data?.balance?.netBalance ?? 0n;
+      const hasPosition = balance > 0n;
 
-          // Calculate actual allocation as percentage of total portfolio
-          const totalPortfolioValue = Object.values(positions).reduce(
-            (sum, pos) => {
-              if (pos.data) {
-                if (pos.data.balance) {
-                  return sum + pos.data.balance.netBalance;
-                } else {
-                  return sum + (pos.data.netTransfers.value as bigint);
-                }
-              }
-              return sum;
-            },
-            0n,
-          );
+      const actualAllocation =
+        totalPortfolioValue > 0n
+          ? Number((balance * 100n) / totalPortfolioValue)
+          : 0;
 
-          actualAllocation =
-            totalPortfolioValue > 0n
-              ? Number((balance * 100n) / totalPortfolioValue)
-              : 0;
-        }
+      const strategy: InstrumentStrategy = {
+        key: instrument?.id ?? instrumentId,
+        instrumentId: instrument?.id ?? instrumentId,
+        protocolId: instrument?.protocol?.id ?? instrumentId,
+        protocolName:
+          instrument?.protocol?.name ??
+          instrument?.protocol?.id ??
+          instrumentId,
+        networkId: instrument?.network?.id ?? instrumentId,
+        networkName:
+          instrument?.network?.name ?? instrument?.network?.id ?? instrumentId,
+        assetSymbol: instrument?.asset?.symbol ?? '',
+        baseApy: instrument?.baseApy,
+      };
 
-        return {
-          key: strategyKey,
-          strategy,
-          targetAllocation,
-          actualAllocation,
-          balance,
-          hasPosition,
-          loading: position?.loading || false,
-          error: position?.error,
-        };
-      })
-      .filter(
-        (position): position is NonNullable<typeof position> =>
-          position !== null,
-      );
-  }, [positions, data?.targetAllocations]);
+      return {
+        key: instrumentId,
+        strategy,
+        targetAllocation,
+        actualAllocation,
+        balance,
+        hasPosition,
+        loading: false,
+        error: undefined,
+      };
+    });
+  }, [instrumentsById, portfolio?.targetAllocations, positions]);
 };

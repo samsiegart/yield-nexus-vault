@@ -4,18 +4,24 @@ import {
   useGetPortfoliosByWalletWalletAddress,
   type getPortfoliosByWalletWalletAddressResponse,
 } from '@/services/yds/client';
-import { type GetPortfoliosByWalletWalletAddress200 } from '@/services/yds/schemas';
+import type { GetPortfoliosByWalletWalletAddress200 } from '@/services/yds/schemas';
+import type { PortfolioData as StorePortfolioData, Position } from '@/store';
+
+type PortfolioPositions = Record<string, Position>;
+
+type PortfolioSummary = StorePortfolioData;
 
 interface PortfolioDataResult {
   raw: getPortfoliosByWalletWalletAddressResponse | undefined;
-  portfolio: GetPortfoliosByWalletWalletAddress200 | undefined;
+  portfolio: PortfolioSummary | undefined;
+  positions: PortfolioPositions;
   isLoading: boolean;
   isFetching: boolean;
   isError: boolean;
   error: unknown;
 }
 
-function extractPortfolio(
+function extractRawPortfolio(
   response: getPortfoliosByWalletWalletAddressResponse | undefined,
 ): GetPortfoliosByWalletWalletAddress200 | undefined {
   if (response && 'status' in response && response.status === 200) {
@@ -23,6 +29,80 @@ function extractPortfolio(
   }
   return undefined;
 }
+
+const DISPLAY_SCALE = 1_000;
+
+const toDenomAmount = (value: number | null | undefined): bigint => {
+  if (value === null || value === undefined) {
+    return 0n;
+  }
+  return BigInt(Math.round(value * DISPLAY_SCALE));
+};
+
+const mapPositions = (
+  rawPortfolio: GetPortfoliosByWalletWalletAddress200 | undefined,
+): PortfolioPositions => {
+  if (!rawPortfolio) {
+    return {};
+  }
+
+  const targetAllocation = rawPortfolio.data.targetAllocation ?? {};
+  const balances = rawPortfolio.data.latestSnapshot?.balances ?? {};
+
+  const strategyKeys = new Set<string>([
+    ...Object.keys(targetAllocation),
+    ...Object.keys(balances),
+  ]);
+
+  const positions: PortfolioPositions = {};
+
+  strategyKeys.forEach(key => {
+    const netBalance = toDenomAmount(balances[key]);
+
+    positions[key] = {
+      key,
+      loading: false,
+      error: undefined,
+      data: {
+        protocol: key,
+        accountId: '',
+        netTransfers: {
+          brand: { name: 'nat' },
+          value: netBalance,
+        },
+        totalIn: {
+          brand: { name: 'nat' },
+          value: 0n,
+        },
+        totalOut: {
+          brand: { name: 'nat' },
+          value: 0n,
+        },
+        balance: {
+          supplyBalance: netBalance,
+          borrowAmount: 0n,
+          netBalance,
+        },
+      },
+    };
+  });
+
+  return positions;
+};
+
+const mapPortfolioSummary = (
+  rawPortfolio: GetPortfoliosByWalletWalletAddress200 | undefined,
+): PortfolioSummary | undefined => {
+  if (!rawPortfolio) {
+    return undefined;
+  }
+
+  return {
+    portfolioOfferId: rawPortfolio.data.portfolioId ?? null,
+    targetAllocations: rawPortfolio.data.targetAllocation ?? {},
+    accountIdByChain: {},
+  };
+};
 
 export const usePortfolioData = (): PortfolioDataResult => {
   const { address } = useAgoric();
@@ -41,6 +121,7 @@ export const usePortfolioData = (): PortfolioDataResult => {
       return {
         raw: undefined,
         portfolio: undefined,
+        positions: {},
         isLoading: false,
         isFetching: false,
         isError: false,
@@ -48,9 +129,17 @@ export const usePortfolioData = (): PortfolioDataResult => {
       };
     }
 
+    const rawPortfolio = extractRawPortfolio(query.data);
+
+    const portfolio = mapPortfolioSummary(rawPortfolio);
+    console.log('portfolio', portfolio);
+    const positions = mapPositions(rawPortfolio);
+    console.log('positions', positions);
+
     return {
       raw: query.data,
-      portfolio: extractPortfolio(query.data),
+      portfolio,
+      positions,
       isLoading: query.isLoading,
       isFetching: query.isFetching,
       isError: query.isError,

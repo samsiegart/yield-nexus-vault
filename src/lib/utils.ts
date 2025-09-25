@@ -14,7 +14,7 @@ export function formatApy(apy?: number | null): string {
   if (apy === null || apy === undefined || Number.isNaN(apy)) {
     return '—';
   }
-  return `${apy.toFixed(2)}%`;
+  return `${(apy * 100).toFixed(2)}%`;
 }
 
 /** Format large USD amounts into human-friendly string e.g. 120.02M */

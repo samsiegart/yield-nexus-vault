@@ -3,8 +3,6 @@ import { suggestChain } from '@agoric/web-components';
 import { useUIStore } from '@/store/ui';
 import { useWalletStore } from '@/store/wallet';
 
-import type { OfflineSigner } from '@cosmjs/proto-signing';
-
 const chains = {
   'agoric-devnet': {
     chainId: 'agoricdev-25',
