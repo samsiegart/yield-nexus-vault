@@ -29,9 +29,13 @@ export const useInstruments = (): InstrumentsResult => {
   });
 
   return useMemo<InstrumentsResult>(() => {
+    const status =
+      query.data && 'status' in query.data ? query.data.status : undefined;
+    const isErrorResponse = status !== undefined && status !== 200;
+
     const instrumentsResponse =
-      query.data && 'status' in query.data && query.data.status === 200
-        ? (query.data.data as InstrumentsResponse)
+      !isErrorResponse && status === 200
+        ? (query.data?.data as InstrumentsResponse)
         : undefined;
 
     const instruments = instrumentsResponse?.data ?? [];
@@ -54,19 +58,28 @@ export const useInstruments = (): InstrumentsResult => {
       }
     });
 
-    console.log('instruments', instruments);
+    const errorMessage =
+      (query.data as { data?: { message?: string; error?: string } })?.data
+        ?.message ??
+      (query.data as { data?: { message?: string; error?: string } })?.data
+        ?.error ??
+      (isErrorResponse ? `Request failed with status ${status}` : undefined);
+
+    const combinedError =
+      query.error ?? (errorMessage ? new Error(errorMessage) : undefined);
+    const hasError = query.isError || isErrorResponse;
 
     return {
       raw: query.data,
-      instruments,
-      byId,
+      instruments: hasError ? [] : instruments,
+      byId: hasError ? {} : byId,
       protocols,
       networks,
       apyById,
       isLoading: query.isLoading,
       isFetching: query.isFetching,
-      isError: query.isError,
-      error: query.error,
+      isError: hasError,
+      error: hasError ? combinedError : undefined,
     };
   }, [
     query.data,

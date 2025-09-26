@@ -44,6 +44,7 @@ import {
   usePortfolioPositions,
   type UnifiedPosition,
 } from '@/hooks/usePortfolioPositions';
+import { ErrorState, LoadingState } from '@/components/shared/DataState';
 import { stringifyValue } from '@agoric/web-components';
 import { usePurse } from '@/hooks/usePurse';
 import Divider from './ui/divider';
@@ -59,7 +60,12 @@ const StrategyDashboard: React.FC = () => {
   const { toast } = useToast();
   const { walletConnection } = useAgoric();
   const { data } = usePortfolioStore();
-  const unifiedPositions = usePortfolioPositions();
+  const {
+    positions: unifiedPositions,
+    isLoading: isPositionsLoading,
+    isError: positionsError,
+    error: positionsErrorData,
+  } = usePortfolioPositions();
   const { optimizationSuggestions } = useOptimizationSuggestions();
 
   // TODO: calculate gains
@@ -541,6 +547,28 @@ const StrategyDashboard: React.FC = () => {
             </p>
             <WalletConnection />
           </div>
+        ) : isPositionsLoading ? (
+          <LoadingState
+            title="Loading your portfolio..."
+            message="Please wait while we load your current positions"
+          />
+        ) : positionsError ? (
+          <ErrorState
+            title="Unable to load positions"
+            message={
+              positionsErrorData instanceof Error
+                ? positionsErrorData.message
+                : 'Please try again later.'
+            }
+            action={
+              <Button
+                variant="secondary"
+                onClick={() => window.location.reload()}
+              >
+                Retry
+              </Button>
+            }
+          />
         ) : (
           <Table>
             <TableHeader>

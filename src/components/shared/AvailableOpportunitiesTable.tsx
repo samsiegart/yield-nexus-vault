@@ -15,6 +15,7 @@ import TvlDisplay from '@/components/shared/TvlDisplay';
 import ProtocolDisplay from '@/components/shared/ProtocolDisplay';
 import NetworkDisplay from '@/components/shared/NetworkDisplay';
 import { useInstruments } from '@/hooks/useInstruments';
+import { LoadingState, ErrorState } from '@/components/shared/DataState';
 
 interface AvailableOpportunitiesTableProps {
   selectedStrategyKeys: string[];
@@ -25,7 +26,12 @@ interface AvailableOpportunitiesTableProps {
 const AvailableOpportunitiesTable: React.FC<
   AvailableOpportunitiesTableProps
 > = ({ selectedStrategyKeys, onAddStrategy, onRemoveStrategy }) => {
-  const { instruments: rawInstruments } = useInstruments();
+  const {
+    instruments: rawInstruments,
+    isLoading: instrumentsLoading,
+    isError: instrumentsError,
+    error: instrumentsErrorData,
+  } = useInstruments();
   const instruments = useMemo(
     () =>
       rawInstruments.map(instrument => ({
@@ -43,6 +49,36 @@ const AvailableOpportunitiesTable: React.FC<
   const isStrategySelected = (strategy: BaseStrategy) => {
     return selectedStrategyKeys.includes(strategy.key);
   };
+
+  if (instrumentsLoading) {
+    return (
+      <LoadingState
+        title="Loading opportunities..."
+        message="Please wait while we fetch available strategies"
+      />
+    );
+  }
+
+  if (instrumentsError) {
+    return (
+      <ErrorState
+        title="Unable to load opportunities"
+        message={
+          instrumentsErrorData instanceof Error
+            ? instrumentsErrorData.message
+            : 'Please try again later.'
+        }
+      />
+    );
+  }
+
+  if (instruments.length === 0) {
+    return (
+      <div className="text-center py-6 text-sublabel text-sm">
+        No opportunities available right now. Please check back later.
+      </div>
+    );
+  }
 
   return (
     <div className="overflow-x-auto">

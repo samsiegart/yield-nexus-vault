@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -30,6 +30,8 @@ import AvailableOpportunitiesTable from '@/components/shared/AvailableOpportunit
 import NetworkDisplay from './shared/NetworkDisplay';
 import ProtocolIcon from './shared/ProtocolIcon';
 import TruncatedText from './shared/TruncatedText';
+import { LoadingState, ErrorState } from '@/components/shared/DataState';
+import { usePortfolioPositions } from '@/hooks/usePortfolioPositions';
 import { capitalize } from '@/lib/utils';
 
 // Custom hook for portfolio validation
@@ -67,15 +69,38 @@ const usePortfolioValidation = (
 const CreatePortfolioView: React.FC = () => {
   const { walletConnection, chainStorageWatcher: watcher } = useAgoric();
   const { openDialog } = useWalletDialog();
-  const [selectedStrategies, setSelectedStrategies] = useState<
-    SelectedStrategy[]
-  >([]);
   const [initialFunding, setInitialFunding] = useState<bigint | undefined>(
     undefined,
   );
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const selectedChain = 'agoric';
   const modelRef = useRef<AllocationModel>(createAllocationModel());
+
+  const {
+    positions: portfolioPositions,
+    isLoading: positionsLoading,
+    isError: positionsError,
+    error: positionsErrorData,
+  } = usePortfolioPositions();
+
+  const initialStrategies = useMemo<SelectedStrategy[]>(() => {
+    return portfolioPositions.map(position => ({
+      strategy: {
+        key: position.key,
+        protocol: position.strategy?.protocolId ?? position.key,
+        name: position.strategy?.protocolName ?? position.key,
+        chain: position.strategy?.networkId ?? 'unknown',
+      },
+      allocation: position.targetAllocation,
+    }));
+  }, [portfolioPositions]);
+
+  const [selectedStrategies, setSelectedStrategies] =
+    useState<SelectedStrategy[]>(initialStrategies);
+
+  useEffect(() => {
+    setSelectedStrategies(initialStrategies);
+  }, [initialStrategies]);
 
   // Calculate total allocation
   const totalAllocation = selectedStrategies.reduce(
@@ -197,7 +222,21 @@ const CreatePortfolioView: React.FC = () => {
               </div>
             </CardHeader>
             <CardContent>
-              {selectedStrategies.length === 0 ? (
+              {positionsLoading ? (
+                <LoadingState
+                  title="Loading your portfolio..."
+                  message="Please wait while we load your current positions"
+                />
+              ) : positionsError ? (
+                <ErrorState
+                  title="Unable to load positions"
+                  message={
+                    positionsErrorData instanceof Error
+                      ? positionsErrorData.message
+                      : 'Please try again later.'
+                  }
+                />
+              ) : selectedStrategies.length === 0 ? (
                 <div className="text-center py-14">
                   <Icon name="coin-line" size={40} color="white" />
                   <h3 className="text-lg font-medium text-white mb-1">
@@ -341,7 +380,7 @@ const CreatePortfolioView: React.FC = () => {
                     <span
                       className={`${
                         totalAllocation === 100
-                          ? 'text-green-400'
+                          ? 'text-white'
                           : 'text-yellow-400'
                       }`}
                     >

@@ -129,12 +129,15 @@ export const usePortfolioData = (): PortfolioDataResult => {
       };
     }
 
+    const responseStatus =
+      query.data && 'status' in query.data ? query.data.status : undefined;
+    const isErrorResponse =
+      responseStatus !== undefined && responseStatus !== 200;
+
     const rawPortfolio = extractRawPortfolio(query.data);
 
     const portfolio = mapPortfolioSummary(rawPortfolio);
-    console.log('portfolio', portfolio);
     const positions = mapPositions(rawPortfolio);
-    console.log('positions', positions);
 
     return {
       raw: query.data,
@@ -142,15 +145,33 @@ export const usePortfolioData = (): PortfolioDataResult => {
       positions,
       isLoading: query.isLoading,
       isFetching: query.isFetching,
-      isError: query.isError,
-      error: query.error,
+      isError: query.isError || isErrorResponse,
+      error:
+        query.isError || isErrorResponse
+          ? (query.error ??
+            (isErrorResponse
+              ? new Error(
+                  (
+                    query.data as {
+                      data?: { message?: string; error?: string };
+                    }
+                  )?.data?.message ??
+                    (
+                      query.data as {
+                        data?: { message?: string; error?: string };
+                      }
+                    )?.data?.error ??
+                    `Request failed with status ${responseStatus}`,
+                )
+              : undefined))
+          : undefined,
     };
   }, [
     queryEnabled,
     query.data,
-    query.isLoading,
-    query.isFetching,
-    query.isError,
     query.error,
+    query.isError,
+    query.isFetching,
+    query.isLoading,
   ]);
 };

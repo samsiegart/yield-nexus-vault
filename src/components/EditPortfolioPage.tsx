@@ -26,7 +26,6 @@ import EditPortfolioSummaryView from './EditPortfolioSummaryView';
 import EditPortfolioInterstitial from './EditPortfolioInterstitial';
 import EditPortfolioCongratulations from './EditPortfolioCongratulations';
 import ApyDisplay from '@/components/shared/ApyDisplay';
-import TvlDisplay from '@/components/shared/TvlDisplay';
 import AvailableOpportunitiesTable from '@/components/shared/AvailableOpportunitiesTable';
 import ProtocolIcon from '@/components/shared/ProtocolIcon';
 import NetworkDisplay from '@/components/shared/NetworkDisplay';
@@ -34,6 +33,7 @@ import TruncatedText from '@/components/shared/TruncatedText';
 import { capitalize } from '@/lib/utils';
 import { stringifyValue } from '@agoric/web-components';
 import Divider from './ui/divider';
+import { ErrorState, LoadingState } from '@/components/shared/DataState';
 
 type EditStep = 'edit' | 'summary' | 'interstitial' | 'congratulations';
 
@@ -49,7 +49,12 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
   >([]);
   const [currentStep, setCurrentStep] = useState<EditStep>('edit');
   const modelRef = useRef<AllocationModel>(createAllocationModel());
-  const unifiedPositions = usePortfolioPositions();
+  const {
+    positions: unifiedPositions,
+    isLoading: isPositionsLoading,
+    isError: positionsError,
+    error: positionsErrorData,
+  } = usePortfolioPositions();
 
   const { actualAllocationByKey, actualBalanceByKey } = useMemo(() => {
     return unifiedPositions.reduce<{
@@ -65,34 +70,59 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
     );
   }, [unifiedPositions]);
 
+  const initialStrategies = useMemo<SelectedStrategy[]>(() => {
+    return unifiedPositions.map(position => ({
+      strategy: {
+        ...position.strategy,
+        protocol: position.strategy.protocolId,
+        name: position.strategy.protocolName,
+        chain: position.strategy.networkId,
+      },
+      allocation: position.targetAllocation,
+    }));
+  }, [unifiedPositions]);
+
+  const hasPendingChanges = useMemo(() => {
+    if (initialStrategies.length !== selectedStrategies.length) {
+      return true;
+    }
+
+    const targetMap = initialStrategies.reduce<Record<string, number>>(
+      (acc, strategy) => {
+        acc[strategy.strategy.key] = strategy.allocation;
+        return acc;
+      },
+      {},
+    );
+
+    return selectedStrategies.some(selected => {
+      const target = targetMap[selected.strategy.key];
+      if (target === undefined) {
+        return true;
+      }
+      return (
+        Math.round(target * 1000) !== Math.round(selected.allocation * 1000)
+      );
+    });
+  }, [initialStrategies, selectedStrategies]);
+
   // Load current portfolio positions into selectedStrategies
   useEffect(() => {
-    if (unifiedPositions.length > 0) {
-      const currentStrategies: SelectedStrategy[] = unifiedPositions.map(
-        position => ({
-          strategy: {
-            ...position.strategy,
-            protocol: position.strategy.protocolId,
-            name: position.strategy.protocolName,
-            chain: position.strategy.networkId,
-          },
-          allocation: position.targetAllocation,
-        }),
-      );
-
-      // Reset and initialize allocation model with current positions
+    if (initialStrategies.length > 0) {
       modelRef.current = createAllocationModel();
-      currentStrategies.forEach(() => modelRef.current.addRow());
+      initialStrategies.forEach(() => modelRef.current.addRow());
 
-      const weights = currentStrategies.map(s => s.allocation);
+      const weights = initialStrategies.map(s => s.allocation);
       weights.forEach((weight, index) => {
         modelRef.current.setWeightAndRedistribute(index, weight);
       });
 
-      setSelectedStrategies(currentStrategies);
+      setSelectedStrategies(initialStrategies);
       setCurrentStep('edit');
+    } else {
+      setSelectedStrategies([]);
     }
-  }, [unifiedPositions]);
+  }, [initialStrategies]);
 
   // Calculate total allocation
   const totalAllocation = selectedStrategies.reduce(
@@ -321,42 +351,15 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                   size="sm"
                   variant="secondary"
                   onClick={() => {
-                    if (selectedStrategies.length === 0) return;
-                    if (unifiedPositions.length > 0) {
-                      const currentStrategies: SelectedStrategy[] =
-                        unifiedPositions.map(position => ({
-                          strategy: {
-                            ...position.strategy,
-                            protocol: position.strategy.protocolId,
-                            name: position.strategy.protocolName,
-                            chain: position.strategy.networkId,
-                          },
-                          allocation: position.targetAllocation,
-                        }));
-
-                      modelRef.current = createAllocationModel();
-                      currentStrategies.forEach(() =>
-                        modelRef.current.addRow(),
-                      );
-                      const weights = currentStrategies.map(s => s.allocation);
-                      weights.forEach((weight, index) => {
-                        modelRef.current.setWeightAndRedistribute(
-                          index,
-                          weight,
-                        );
-                      });
-                      setSelectedStrategies(currentStrategies);
-                    }
+                    modelRef.current = createAllocationModel();
+                    initialStrategies.forEach(() => modelRef.current.addRow());
+                    const weights = initialStrategies.map(s => s.allocation);
+                    weights.forEach((weight, index) => {
+                      modelRef.current.setWeightAndRedistribute(index, weight);
+                    });
+                    setSelectedStrategies(initialStrategies);
                   }}
-                  disabled={selectedStrategies.every(selected => {
-                    const position = unifiedPositions.find(
-                      p => p.key === selected.strategy.key,
-                    );
-                    return (
-                      position === undefined ||
-                      position.targetAllocation === selected.allocation
-                    );
-                  })}
+                  disabled={!hasPendingChanges}
                 >
                   <Undo2 className="w-4 h-4 mr-2" />
                   Reset
@@ -375,14 +378,36 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
             </div>
           </CardHeader>
           <CardContent>
-            {selectedStrategies.length === 0 ? (
+            {isPositionsLoading ? (
+              <LoadingState
+                title="Loading your portfolio..."
+                message="Please wait while we load your current positions"
+              />
+            ) : positionsError ? (
+              <ErrorState
+                title="Unable to load positions"
+                message={
+                  positionsErrorData instanceof Error
+                    ? positionsErrorData.message
+                    : 'Please try again later.'
+                }
+                action={
+                  <Button
+                    variant="secondary"
+                    onClick={() => window.location.reload()}
+                  >
+                    Retry
+                  </Button>
+                }
+              />
+            ) : selectedStrategies.length === 0 ? (
               <div className="text-center py-8">
                 <Icon name="coin-line" size={32} color="white" />
                 <h4 className="text-md font-medium text-white mb-1">
-                  Loading your portfolio...
+                  No positions selected
                 </h4>
                 <p className="text-sublabel text-sm">
-                  Please wait while we load your current positions
+                  Add strategies below or reset to restore your portfolio
                 </p>
               </div>
             ) : (
@@ -582,9 +607,7 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                   <span className="text-white">Total Allocation:</span>
                   <span
                     className={`${
-                      totalAllocation === 100
-                        ? 'text-green-400'
-                        : 'text-yellow-400'
+                      totalAllocation === 100 ? 'text-white' : 'text-yellow-400'
                     }`}
                   >
                     {totalAllocation}%

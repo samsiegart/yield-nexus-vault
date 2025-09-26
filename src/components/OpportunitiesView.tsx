@@ -20,6 +20,7 @@ import { formatApy, formatUsdCompact } from '@/lib/utils';
 import type { BaseStrategy } from '@/types/portfolio';
 import { useApy } from '@/hooks/useStrategyMetrics';
 import { useInstruments } from '@/hooks/useInstruments';
+import { LoadingState, ErrorState } from '@/components/shared/DataState';
 import { type InstrumentsResponseDataItem } from '@/services/yds/schemas';
 import ProtocolDisplay from '@/components/shared/ProtocolDisplay';
 import NetworkDisplay from '@/components/shared/NetworkDisplay';
@@ -29,7 +30,12 @@ const OpportunitiesView: React.FC = () => {
   const [selectedStrategy, setSelectedStrategy] = useState<BaseStrategy | null>(
     null,
   );
-  const { instruments } = useInstruments();
+  const {
+    instruments,
+    isLoading: instrumentsLoading,
+    isError: instrumentsError,
+    error: instrumentsErrorData,
+  } = useInstruments();
   const OpportunityRow: React.FC<{ strat: InstrumentsResponseDataItem }> = ({
     strat,
   }) => {
@@ -90,24 +96,44 @@ const OpportunitiesView: React.FC = () => {
           </CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Protocol</TableHead>
-                <TableHead>Pool</TableHead>
-                <TableHead>Chain</TableHead>
-                <TableHead>APY</TableHead>
-                <TableHead>TVL</TableHead>
-                <TableHead>Min</TableHead>
-                <TableHead>Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {instruments.map(s => (
-                <OpportunityRow key={s.id} strat={s} />
-              ))}
-            </TableBody>
-          </Table>
+          {instrumentsLoading ? (
+            <LoadingState
+              title="Loading opportunities..."
+              message="Please wait while we fetch available strategies"
+            />
+          ) : instrumentsError ? (
+            <ErrorState
+              title="Unable to load opportunities"
+              message={
+                instrumentsErrorData instanceof Error
+                  ? instrumentsErrorData.message
+                  : 'Please try again later.'
+              }
+            />
+          ) : instruments.length === 0 ? (
+            <div className="text-center py-6 text-sublabel text-sm">
+              No opportunities available right now. Please check back later.
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Protocol</TableHead>
+                  <TableHead>Pool</TableHead>
+                  <TableHead>Chain</TableHead>
+                  <TableHead>APY</TableHead>
+                  <TableHead>TVL</TableHead>
+                  <TableHead>Min</TableHead>
+                  <TableHead>Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {instruments.map(s => (
+                  <OpportunityRow key={s.id} strat={s} />
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
       <EnterStrategyModal
