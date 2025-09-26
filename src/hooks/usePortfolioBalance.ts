@@ -1,7 +1,7 @@
-import { usePortfolioStore } from '@/store';
+import { usePortfolioData } from './usePortfolioData';
 
 export const usePortfolioBalance = () => {
-  const { positions } = usePortfolioStore();
+  const { positions } = usePortfolioData();
 
   // Calculate total portfolio balance from all positions
   const totalBalance = Object.values(positions).reduce((sum, position) => {

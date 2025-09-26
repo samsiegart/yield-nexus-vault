@@ -1,8 +1,8 @@
-import { useGetOptimizationCandidates } from '@/services/yds/client';
+import { useYdsClient } from '@/services/yds';
 import type {
   OptimizationCandidate,
   OptimizationCandidatesResponse,
-} from '@/services/yds/schemas';
+} from '@/services/yds/mainnet/schemas';
 import type { StrategyKey } from '@/constants/strategies';
 import { usePortfolioData } from '@/hooks/usePortfolioData';
 
@@ -59,8 +59,9 @@ const mapCandidateToSuggestion = (
 export const useOptimizationSuggestions = () => {
   const { portfolio } = usePortfolioData();
   const portfolioId = portfolio?.portfolioOfferId;
+  const ydsClient = useYdsClient();
 
-  const query = useGetOptimizationCandidates(
+  const query = ydsClient.useGetOptimizationCandidates(
     { portfolioId: portfolioId ?? '' },
     {
       query: {

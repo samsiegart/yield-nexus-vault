@@ -21,7 +21,7 @@ import type { BaseStrategy } from '@/types/portfolio';
 import { useApy } from '@/hooks/useStrategyMetrics';
 import { useInstruments } from '@/hooks/useInstruments';
 import { LoadingState, ErrorState } from '@/components/shared/DataState';
-import { type InstrumentsResponseDataItem } from '@/services/yds/schemas';
+import { type InstrumentsResponseDataItem } from '@/services/yds/mainnet/schemas';
 import ProtocolDisplay from '@/components/shared/ProtocolDisplay';
 import NetworkDisplay from '@/components/shared/NetworkDisplay';
 

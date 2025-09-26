@@ -1,12 +1,10 @@
 import { useMemo } from 'react';
-import {
-  useGetInstruments,
-  type getInstrumentsResponse,
-} from '@/services/yds/client';
+import { useYdsClient } from '@/services/yds';
 import type {
   InstrumentsResponseDataItem,
   InstrumentsResponse,
-} from '@/services/yds/schemas';
+} from '@/services/yds/mainnet/schemas';
+import type { getInstrumentsResponse } from '@/services/yds/mainnet/client';
 
 interface InstrumentsResult {
   raw: getInstrumentsResponse | undefined;
@@ -22,7 +20,8 @@ interface InstrumentsResult {
 }
 
 export const useInstruments = (): InstrumentsResult => {
-  const query = useGetInstruments({
+  const ydsClient = useYdsClient();
+  const query = ydsClient.useGetInstruments({
     query: {
       staleTime: 5 * 60 * 1000,
     },
