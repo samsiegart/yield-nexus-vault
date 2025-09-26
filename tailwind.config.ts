@@ -78,6 +78,7 @@ export default {
         borderCard: 'hsl(var(--border-card))',
         navActive: 'hsl(var(--nav-active))',
         textActivated: 'hsl(var(--text-activated))',
+        textSuccess: 'hsl(var(--text-success))',
         textOnActionInvert: 'hsl(var(--text-on-action-invert))',
         badgePrimary: 'hsl(var(--badge-primary))',
         dialogOverlay: 'hsla(var(--dialog-overlay))',
