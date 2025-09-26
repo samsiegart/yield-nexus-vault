@@ -23,9 +23,10 @@ import Icon from '@/components/ui/icon';
 import { useWalletManager } from '@/hooks/useWalletManager';
 import { useWalletDialog } from '@/hooks/useWalletDialog';
 import { usePortfolioPositions } from '@/hooks/usePortfolioPositions';
+import { useAgoric } from '@agoric/react-components';
+import { usePortfolioStore } from '@/store';
+import { useToast } from '@/hooks/use-toast';
 import EditPortfolioSummaryView from './EditPortfolioSummaryView';
-import EditPortfolioInterstitial from './EditPortfolioInterstitial';
-import EditPortfolioCongratulations from './EditPortfolioCongratulations';
 import ApyDisplay from '@/components/shared/ApyDisplay';
 import AvailableOpportunitiesTable from '@/components/shared/AvailableOpportunitiesTable';
 import ProtocolIcon from '@/components/shared/ProtocolIcon';
@@ -35,16 +36,18 @@ import { capitalize } from '@/lib/utils';
 import { stringifyValue } from '@agoric/web-components';
 import Divider from './ui/divider';
 import { ErrorState, LoadingState } from '@/components/shared/DataState';
+import ProgressView from './shared/ProgressView';
 
-type EditStep = 'edit' | 'summary' | 'interstitial' | 'congratulations';
+type EditStep = 'edit' | 'summary' | 'interstitial';
 
-interface EditPortfolioPageProps {
-  onBack?: () => void;
-}
+interface EditPortfolioPageProps {}
 
-const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
+const EditPortfolioPage: React.FC<EditPortfolioPageProps> = () => {
   const { address } = useWalletManager();
   const { openDialog } = useWalletDialog();
+  const { walletConnection } = useAgoric();
+  const { data } = usePortfolioStore();
+  const { toast } = useToast();
   const [selectedStrategies, setSelectedStrategies] = useState<
     SelectedStrategy[]
   >([]);
@@ -211,21 +214,102 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
     }
   };
 
-  const handleConfirmChanges = () => {
+  const handleConfirmChanges = async () => {
     setCurrentStep('interstitial');
-  };
 
-  const handleEditComplete = () => {
-    setCurrentStep('congratulations');
+    if (!walletConnection) {
+      toast({
+        title: 'Wallet Not Connected',
+        description: 'Please connect your wallet to continue',
+        variant: 'destructive',
+      });
+      setCurrentStep('edit');
+      return;
+    }
+
+    if (!data?.portfolioOfferId) {
+      toast({
+        title: 'Portfolio Not Found',
+        description: 'Unable to find your portfolio.',
+        variant: 'destructive',
+      });
+      setCurrentStep('edit');
+      return;
+    }
+
+    try {
+      const targetAllocation: Record<string, bigint> = {};
+      for (const selected of selectedStrategies) {
+        targetAllocation[selected.strategy.key] = BigInt(selected.allocation);
+      }
+
+      const args = {
+        targetAllocation,
+        flow: [],
+      };
+
+      const offerId = Date.now();
+
+      const offerSpec = {
+        source: 'continuing',
+        invitationMakerName: 'Rebalance',
+        previousOffer: data.portfolioOfferId,
+      };
+
+      const offerPromise = new Promise<void>((resolve, reject) => {
+        const proposal = {
+          give: {},
+          want: {},
+          exit: { onDemand: null },
+        };
+
+        walletConnection.makeOffer(
+          offerSpec,
+          proposal,
+          args,
+          update => {
+            if (update.status === 'error' || update.status === 'rejected') {
+              const errorMessage =
+                update.data?.message ||
+                update.data?.error ||
+                update.data ||
+                'Transaction failed';
+              reject(new Error(errorMessage));
+            } else if (update.status === 'accepted') {
+              resolve();
+            }
+          },
+          offerId,
+        );
+      });
+
+      await offerPromise;
+
+      toast({
+        title: 'Reallocation Triggered',
+        description: 'Your reallocation has been successfully triggered.',
+        variant: 'success',
+      });
+
+      setCurrentStep('edit');
+    } catch (error) {
+      console.error('Edit portfolio failed:', error);
+
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+
+      toast({
+        title: 'Reallocation Failed',
+        description: errorMessage,
+        variant: 'destructive',
+      });
+
+      setCurrentStep('edit');
+    }
   };
 
   const handleBackToEdit = () => {
     setCurrentStep('edit');
-  };
-
-  const handleClose = () => {
-    setCurrentStep('edit');
-    onBack?.();
   };
 
   // Render dialog content based on current step
@@ -251,21 +335,10 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
         );
       case 'interstitial':
         return (
-          <EditPortfolioInterstitial
-            selectedStrategies={selectedStrategies}
-            onComplete={handleEditComplete}
+          <ProgressView
+            header="Reallocation in progress..."
+            message="Please approve the offer in your wallet."
           />
-        );
-      case 'congratulations':
-        return (
-          <div className="space-y-4">
-            <EditPortfolioCongratulations
-              selectedStrategies={selectedStrategies}
-            />
-            <div className="flex justify-center">
-              <Button onClick={handleClose}>Close</Button>
-            </div>
-          </div>
         );
       default:
         return null;
@@ -592,7 +665,14 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
       </div>
 
       {/* Dialog for summary, interstitial, and congratulations steps */}
-      <Dialog open={currentStep !== 'edit'} onOpenChange={() => {}}>
+      <Dialog
+        open={currentStep !== 'edit'}
+        onOpenChange={open => {
+          if (!open) {
+            setCurrentStep('edit');
+          }
+        }}
+      >
         <DialogContent className="w-fit max-w-[95vw] max-h-[90vh] overflow-y-auto">
           {renderDialogContent()}
         </DialogContent>

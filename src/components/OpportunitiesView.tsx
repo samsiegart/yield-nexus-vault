@@ -72,7 +72,8 @@ const OpportunitiesView: React.FC = () => {
                 key: strat.id,
                 name: strat.id,
                 chain: strat.network.id,
-                protocol: strat.protocol.id,
+                protocolId: strat.protocol.id,
+                protocolName: strat.protocol.name,
               });
               setEnterOpen(true);
             }}

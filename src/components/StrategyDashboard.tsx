@@ -28,7 +28,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ArrowRight, Wallet } from 'lucide-react';
-import StrategyCard from '@/components/StrategyCard';
 import { useAgoric } from '@agoric/react-components';
 import WalletConnection from '@/components/WalletConnection';
 import { usePortfolioStore } from '@/store';

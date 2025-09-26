@@ -23,6 +23,31 @@ const queryClient = new QueryClient();
 
 const InnerApp = () => {
   const { chainStorageWatcher, offerIdsToPublicSubscribers } = useAgoric();
+  const { disconnect } = useWalletManager();
+  const { toast } = useToast();
+
+  // Auto-reconnect logic - only runs once at app level
+  useWalletAutoReconnect();
+
+  // Global Keplr keystore change listener
+  useEffect(() => {
+    const handleKeystoreChange = () => {
+      console.log('Keplr keystore changed, disconnecting wallet...');
+      disconnect();
+      toast({
+        title: 'Account Changed',
+        description:
+          'Your Keplr account has changed. Please reconnect your wallet.',
+        variant: 'destructive',
+      });
+    };
+
+    window.addEventListener('keplr_keystorechange', handleKeystoreChange);
+
+    return () => {
+      window.removeEventListener('keplr_keystorechange', handleKeystoreChange);
+    };
+  }, [disconnect, toast]);
 
   useEffect(() => {
     if (!offerIdsToPublicSubscribers || !chainStorageWatcher) {
@@ -80,7 +105,7 @@ const InnerApp = () => {
               path="/edit-portfolio"
               element={
                 <Layout>
-                  <EditPortfolioPage onBack={() => window.history.back()} />
+                  <EditPortfolioPage />
                 </Layout>
               }
             />
@@ -94,38 +119,8 @@ const InnerApp = () => {
 };
 
 const App = () => {
-  const {
-    address,
-    offlineSigner,
-    restEndpoint,
-    rpcEndpoint,
-    chainName,
-    disconnect,
-  } = useWalletManager();
-  const { toast } = useToast();
-
-  // Auto-reconnect logic - only runs once at app level
-  useWalletAutoReconnect();
-
-  // Global Keplr keystore change listener
-  useEffect(() => {
-    const handleKeystoreChange = () => {
-      console.log('Keplr keystore changed, disconnecting wallet...');
-      disconnect();
-      toast({
-        title: 'Account Changed',
-        description:
-          'Your Keplr account has changed. Please reconnect your wallet.',
-        variant: 'destructive',
-      });
-    };
-
-    window.addEventListener('keplr_keystorechange', handleKeystoreChange);
-
-    return () => {
-      window.removeEventListener('keplr_keystorechange', handleKeystoreChange);
-    };
-  }, [disconnect, toast]);
+  const { address, offlineSigner, restEndpoint, rpcEndpoint, chainName } =
+    useWalletManager();
 
   return (
     <AgoricProvider

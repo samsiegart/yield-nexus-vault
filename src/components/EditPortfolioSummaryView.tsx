@@ -4,14 +4,6 @@ import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
 import PortfolioChangesSummary from '@/components/shared/PortfolioChangesSummary';
 import { stringifyValue } from '@agoric/web-components';
 
-interface ChangedStrategy {
-  strategy: BaseStrategy;
-  oldAllocation: number;
-  newAllocation: number;
-  isNew: boolean;
-  isRemoved: boolean;
-}
-
 interface EditPortfolioSummaryViewProps {
   selectedStrategies: SelectedStrategy[];
   actualAllocationByKey: Record<string, number>;
@@ -66,7 +58,8 @@ const EditPortfolioSummaryView: React.FC<EditPortfolioSummaryViewProps> = ({
           strategiesMap.set(position.key, {
             strategy: {
               key: position.key,
-              protocol: position.strategy.protocolId,
+              protocolId: position.strategy.protocolId,
+              protocolName: position.strategy.protocolName,
               name: position.strategy.protocolName,
               chain: position.strategy.networkId,
             },

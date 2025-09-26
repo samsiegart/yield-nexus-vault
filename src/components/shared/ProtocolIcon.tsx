@@ -12,7 +12,8 @@ const ProtocolIcon: React.FC<ProtocolIconProps> = ({
   protocolName,
 }) => {
   const iconUrl = protocolIcons[protocolId];
-  const initial = (protocolName || protocolId).charAt(0).toUpperCase();
+  const displayName = protocolName || protocolId || '?';
+  const initial = displayName ? displayName.charAt(0).toUpperCase() : '?';
 
   if (iconUrl) {
     return (

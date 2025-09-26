@@ -138,6 +138,8 @@ export const usePortfolioData = (): PortfolioDataResult => {
 
     const portfolio = mapPortfolioSummary(rawPortfolio);
     const positions = mapPositions(rawPortfolio);
+    console.log('positions', positions);
+    console.log('portfolio', portfolio);
 
     return {
       raw: query.data,

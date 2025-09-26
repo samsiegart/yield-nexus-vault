@@ -56,12 +56,14 @@ const PortfolioChangesSummary: React.FC<PortfolioChangesSummaryProps> = ({
                 <div className="flex items-center gap-3 min-w-0">
                   <ProtocolIcon
                     protocolId={strategy.strategy.protocolId}
-                    protocolName={capitalize(strategy.strategy.protocolName)}
+                    protocolName={capitalize(
+                      strategy.strategy.protocolName || '',
+                    )}
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="text-white font-semibold truncate">
-                        {capitalize(strategy.strategy.protocol)}
+                        {capitalize(strategy.strategy.protocolName || '')}
                       </span>
                       <Badge
                         variant="apy"
