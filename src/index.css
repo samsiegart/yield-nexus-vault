@@ -147,6 +147,7 @@
     --border-card: 195 68% 20%;
     --nav-active: 156 92% 71%;
     --text-activated: 156 92% 71%;
+    --text-success: 156 91% 77%;
     --text-on-action-invert: 156 93% 94%;
     --badge-primary: 156 58% 60%;
     --dialog-overlay: 0 0% 0% 0.5;
@@ -218,6 +219,7 @@
     --border-card: 195 68% 20%;
     --nav-active: 156 92% 71%;
     --text-activated: 156 92% 71%;
+    --text-success: 156 91% 77%;
     --text-on-action-invert: 156 93% 94%;
     --badge-primary: 156 58% 60%;
     --dialog-overlay: 0 0% 0% 0.5;

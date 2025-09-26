@@ -28,9 +28,9 @@ const StrategyCard: React.FC<StrategyCardProps> = ({ strategy, onEnter }) => {
       <div className="flex items-center justify-between gap-4">
         {/* Protocol and Chain Icons with overlapping layout */}
         <div className="relative flex-shrink-0">
-          {protocolIcons[strategy.protocol] && (
+          {protocolIcons[strategy.protocolId] && (
             <img
-              src={protocolIcons[strategy.protocol]}
+              src={protocolIcons[strategy.protocolId]}
               alt="protocol"
               className="w-10 h-10"
             />
@@ -46,7 +46,7 @@ const StrategyCard: React.FC<StrategyCardProps> = ({ strategy, onEnter }) => {
 
         <div className="flex flex-col gap-1 min-w-0">
           <span className="font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis">
-            {strategy.protocol} {strategy.name}
+            {strategy.protocolId} {strategy.name}
           </span>
           <span className="text-white text-xs font-medium">
             {strategy.name}

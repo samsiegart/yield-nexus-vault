@@ -40,7 +40,6 @@ const Layout = ({ children }: LayoutProps) => {
     }
     return false;
   })();
-
   const shouldShowOnboarding = !hasPortfolio;
 
   let queryParams = `?title=${encodeURIComponent('Max Chat')}`;

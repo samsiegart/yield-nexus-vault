@@ -14,11 +14,19 @@ export interface UnifiedPosition {
   error?: Error;
 }
 
-export const usePortfolioPositions = (): UnifiedPosition[] => {
-  const { portfolio, positions } = usePortfolioData();
+export interface UsePortfolioPositionsResult {
+  positions: UnifiedPosition[];
+  isLoading: boolean;
+  isError: boolean;
+  error?: unknown;
+}
+
+export const usePortfolioPositions = (): UsePortfolioPositionsResult => {
+  const { portfolio, positions, isLoading, isFetching, isError, error } =
+    usePortfolioData();
   const { byId: instrumentsById } = useInstruments();
 
-  return useMemo(() => {
+  const unifiedPositions = useMemo(() => {
     const targetAllocations = portfolio?.targetAllocations || {};
 
     const totalPortfolioValue = Object.values(positions).reduce<bigint>(
@@ -76,4 +84,11 @@ export const usePortfolioPositions = (): UnifiedPosition[] => {
       };
     });
   }, [instrumentsById, portfolio?.targetAllocations, positions]);
+
+  return {
+    positions: unifiedPositions,
+    isLoading: isLoading || isFetching,
+    isError,
+    error,
+  };
 };

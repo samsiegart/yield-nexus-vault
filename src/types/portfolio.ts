@@ -2,7 +2,8 @@ import type { StrategyKey } from '@/constants/strategies';
 
 export interface BaseStrategy {
   key: StrategyKey;
-  protocol: string;
+  protocolId: string;
+  protocolName: string;
   name: string;
   chain: string;
 }

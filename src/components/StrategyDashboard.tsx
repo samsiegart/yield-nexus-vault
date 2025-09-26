@@ -28,7 +28,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ArrowRight, Wallet } from 'lucide-react';
-import StrategyCard from '@/components/StrategyCard';
 import { useAgoric } from '@agoric/react-components';
 import WalletConnection from '@/components/WalletConnection';
 import { usePortfolioStore } from '@/store';
@@ -37,7 +36,6 @@ import { useApy } from '@/hooks/useStrategyMetrics';
 import { formatApy } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import type { BaseStrategy } from '@/types/portfolio';
-import { protocolIcons, chainIcons } from '@/constants/icons';
 import { depositSourceChains } from '@/constants/chains';
 import { useUSDCBalance } from '@/hooks/useUSDCBalance';
 import { usePortfolioBalance } from '@/hooks/usePortfolioBalance';
@@ -45,6 +43,7 @@ import {
   usePortfolioPositions,
   type UnifiedPosition,
 } from '@/hooks/usePortfolioPositions';
+import { ErrorState, LoadingState } from '@/components/shared/DataState';
 import { stringifyValue } from '@agoric/web-components';
 import { usePurse } from '@/hooks/usePurse';
 import Divider from './ui/divider';
@@ -52,13 +51,20 @@ import Icon from './ui/icon';
 import { useOptimizationSuggestions } from '@/hooks/useOptimizationSuggestions';
 import YieldChart from './YieldChart';
 import { useNavigate } from 'react-router-dom';
+import ProtocolDisplay from '@/components/shared/ProtocolDisplay';
+import NetworkDisplay from '@/components/shared/NetworkDisplay';
 
 const StrategyDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { walletConnection } = useAgoric();
   const { data } = usePortfolioStore();
-  const unifiedPositions = usePortfolioPositions();
+  const {
+    positions: unifiedPositions,
+    isLoading: isPositionsLoading,
+    isError: positionsError,
+    error: positionsErrorData,
+  } = usePortfolioPositions();
   const { optimizationSuggestions } = useOptimizationSuggestions();
 
   // TODO: calculate gains
@@ -76,6 +82,8 @@ const StrategyDashboard: React.FC = () => {
   const [enterOpen, setEnterOpen] = useState(false);
   const [selectedEnterStrategy, setSelectedEnterStrategy] =
     useState<BaseStrategy | null>(null);
+
+  // edit portfolio modal
 
   const handleQuickWithdraw = () => {
     console.log(`Withdrawing $${withdrawAmount} USDC`);
@@ -198,31 +206,14 @@ const StrategyDashboard: React.FC = () => {
     return (
       <TableRow onClick={onClick}>
         <TableCell>
-          <div className="flex items-center space-x-2">
-            {protocolIcons[protocolId] ? (
-              <img
-                src={protocolIcons[protocolId]}
-                alt={protocolName}
-                className="w-5 h-5 object-contain"
-              />
-            ) : (
-              <Badge>{protocolName.charAt(0)}</Badge>
-            )}
-            <span>{protocolName}</span>
-          </div>
+          <ProtocolDisplay
+            protocolId={protocolId}
+            protocolName={protocolName}
+          />
         </TableCell>
         <TableCell>{displayInstrument}</TableCell>
         <TableCell>
-          <div className="flex items-center space-x-2">
-            {chainIcons[networkId] && (
-              <img
-                src={chainIcons[networkId]}
-                alt={networkName}
-                className="w-5 h-5 object-contain"
-              />
-            )}
-            <span>{networkName}</span>
-          </div>
+          <NetworkDisplay chainId={networkId} chainName={networkName} />
         </TableCell>
         <TableCell className="font-semibold">{apyDisplay}</TableCell>
         <TableCell className="font-semibold">
@@ -539,7 +530,9 @@ const StrategyDashboard: React.FC = () => {
       <Card>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-medium text-white">Current Portfolio</h2>
-          <Button onClick={() => {}}>Change Allocation</Button>
+          <Button onClick={() => navigate('/edit-portfolio')}>
+            Edit Portfolio
+          </Button>
         </div>
 
         {!walletConnection ? (
@@ -553,6 +546,28 @@ const StrategyDashboard: React.FC = () => {
             </p>
             <WalletConnection />
           </div>
+        ) : isPositionsLoading ? (
+          <LoadingState
+            title="Loading your portfolio..."
+            message="Please wait while we load your current positions"
+          />
+        ) : positionsError ? (
+          <ErrorState
+            title="Unable to load positions"
+            message={
+              positionsErrorData instanceof Error
+                ? positionsErrorData.message
+                : 'Please try again later.'
+            }
+            action={
+              <Button
+                variant="secondary"
+                onClick={() => window.location.reload()}
+              >
+                Retry
+              </Button>
+            }
+          />
         ) : (
           <Table>
             <TableHeader>

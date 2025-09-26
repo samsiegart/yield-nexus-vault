@@ -16,3 +16,14 @@ export const useApy = (key: StrategyKey) => {
     };
   }, [apyById, byId, error, isError, isLoading, key]);
 };
+
+// TODO: fetch real TVL from YDS once supported
+export const useTvl = (key: StrategyKey) => {
+  return {
+    data: 0,
+    isLoading: false,
+    isFetching: false,
+    isError: false,
+    error: undefined,
+  };
+};

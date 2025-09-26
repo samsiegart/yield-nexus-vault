@@ -18,17 +18,24 @@ import {
 import EnterStrategyModal from '@/components/EnterStrategyModal';
 import { formatApy, formatUsdCompact } from '@/lib/utils';
 import type { BaseStrategy } from '@/types/portfolio';
-import { chainIcons, protocolIcons } from '@/constants/icons';
 import { useApy } from '@/hooks/useStrategyMetrics';
 import { useInstruments } from '@/hooks/useInstruments';
+import { LoadingState, ErrorState } from '@/components/shared/DataState';
 import { type InstrumentsResponseDataItem } from '@/services/yds/schemas';
+import ProtocolDisplay from '@/components/shared/ProtocolDisplay';
+import NetworkDisplay from '@/components/shared/NetworkDisplay';
 
 const OpportunitiesView: React.FC = () => {
   const [enterOpen, setEnterOpen] = useState(false);
   const [selectedStrategy, setSelectedStrategy] = useState<BaseStrategy | null>(
     null,
   );
-  const { instruments } = useInstruments();
+  const {
+    instruments,
+    isLoading: instrumentsLoading,
+    isError: instrumentsError,
+    error: instrumentsErrorData,
+  } = useInstruments();
   const OpportunityRow: React.FC<{ strat: InstrumentsResponseDataItem }> = ({
     strat,
   }) => {
@@ -38,29 +45,17 @@ const OpportunitiesView: React.FC = () => {
     return (
       <TableRow>
         <TableCell>
-          <div className="flex items-center space-x-2">
-            {protocolIcons[strat.protocol.id] ? (
-              <img
-                src={protocolIcons[strat.protocol.id]}
-                alt={strat.protocol.name}
-                className="w-5 h-5"
-              />
-            ) : null}
-            <span>{strat.protocol.name}</span>
-          </div>
+          <ProtocolDisplay
+            protocolId={strat.protocol.id}
+            protocolName={strat.protocol.name}
+          />
         </TableCell>
         <TableCell>{strat.id}</TableCell>
         <TableCell>
-          <div className="flex items-center space-x-2">
-            {chainIcons[strat.network.id] && (
-              <img
-                src={chainIcons[strat.network.id]}
-                alt={strat.network.name}
-                className="w-5 h-5"
-              />
-            )}
-            <span>{strat.network.name}</span>
-          </div>
+          <NetworkDisplay
+            chainId={strat.network.id}
+            chainName={strat.network.name}
+          />
         </TableCell>
         <TableCell className="font-semibold">
           {apyLoading ? 'Loading...' : formatApy(apy)}
@@ -77,7 +72,8 @@ const OpportunitiesView: React.FC = () => {
                 key: strat.id,
                 name: strat.id,
                 chain: strat.network.id,
-                protocol: strat.protocol.id,
+                protocolId: strat.protocol.id,
+                protocolName: strat.protocol.name,
               });
               setEnterOpen(true);
             }}
@@ -101,24 +97,44 @@ const OpportunitiesView: React.FC = () => {
           </CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Protocol</TableHead>
-                <TableHead>Pool</TableHead>
-                <TableHead>Chain</TableHead>
-                <TableHead>APY</TableHead>
-                <TableHead>TVL</TableHead>
-                <TableHead>Min</TableHead>
-                <TableHead>Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {instruments.map(s => (
-                <OpportunityRow key={s.id} strat={s} />
-              ))}
-            </TableBody>
-          </Table>
+          {instrumentsLoading ? (
+            <LoadingState
+              title="Loading opportunities..."
+              message="Please wait while we fetch available strategies"
+            />
+          ) : instrumentsError ? (
+            <ErrorState
+              title="Unable to load opportunities"
+              message={
+                instrumentsErrorData instanceof Error
+                  ? instrumentsErrorData.message
+                  : 'Please try again later.'
+              }
+            />
+          ) : instruments.length === 0 ? (
+            <div className="text-center py-6 text-sublabel text-sm">
+              No opportunities available right now. Please check back later.
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Protocol</TableHead>
+                  <TableHead>Pool</TableHead>
+                  <TableHead>Chain</TableHead>
+                  <TableHead>APY</TableHead>
+                  <TableHead>TVL</TableHead>
+                  <TableHead>Min</TableHead>
+                  <TableHead>Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {instruments.map(s => (
+                  <OpportunityRow key={s.id} strat={s} />
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
       <EnterStrategyModal

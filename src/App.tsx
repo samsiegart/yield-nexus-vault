@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard';
 import Discover from './pages/Discover';
 import Activity from './pages/Activity';
 import NotFound from './pages/NotFound';
+import EditPortfolioPage from './components/EditPortfolioPage';
 import { setupPortfolioWatcher } from './portfolioWatcher';
 import { FeedbackButton } from './components/FeedbackButton';
 import { useWalletManager } from './hooks/useWalletManager';
@@ -22,6 +23,31 @@ const queryClient = new QueryClient();
 
 const InnerApp = () => {
   const { chainStorageWatcher, offerIdsToPublicSubscribers } = useAgoric();
+  const { disconnect } = useWalletManager();
+  const { toast } = useToast();
+
+  // Auto-reconnect logic - only runs once at app level
+  useWalletAutoReconnect();
+
+  // Global Keplr keystore change listener
+  useEffect(() => {
+    const handleKeystoreChange = () => {
+      console.log('Keplr keystore changed, disconnecting wallet...');
+      disconnect();
+      toast({
+        title: 'Account Changed',
+        description:
+          'Your Keplr account has changed. Please reconnect your wallet.',
+        variant: 'destructive',
+      });
+    };
+
+    window.addEventListener('keplr_keystorechange', handleKeystoreChange);
+
+    return () => {
+      window.removeEventListener('keplr_keystorechange', handleKeystoreChange);
+    };
+  }, [disconnect, toast]);
 
   useEffect(() => {
     if (!offerIdsToPublicSubscribers || !chainStorageWatcher) {
@@ -75,6 +101,14 @@ const InnerApp = () => {
                 </Layout>
               }
             />
+            <Route
+              path="/edit-portfolio"
+              element={
+                <Layout>
+                  <EditPortfolioPage />
+                </Layout>
+              }
+            />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
@@ -85,38 +119,8 @@ const InnerApp = () => {
 };
 
 const App = () => {
-  const {
-    address,
-    offlineSigner,
-    restEndpoint,
-    rpcEndpoint,
-    chainName,
-    disconnect,
-  } = useWalletManager();
-  const { toast } = useToast();
-
-  // Auto-reconnect logic - only runs once at app level
-  useWalletAutoReconnect();
-
-  // Global Keplr keystore change listener
-  useEffect(() => {
-    const handleKeystoreChange = () => {
-      console.log('Keplr keystore changed, disconnecting wallet...');
-      disconnect();
-      toast({
-        title: 'Account Changed',
-        description:
-          'Your Keplr account has changed. Please reconnect your wallet.',
-        variant: 'destructive',
-      });
-    };
-
-    window.addEventListener('keplr_keystorechange', handleKeystoreChange);
-
-    return () => {
-      window.removeEventListener('keplr_keystorechange', handleKeystoreChange);
-    };
-  }, [disconnect, toast]);
+  const { address, offlineSigner, restEndpoint, rpcEndpoint, chainName } =
+    useWalletManager();
 
   return (
     <AgoricProvider

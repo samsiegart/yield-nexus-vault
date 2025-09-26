@@ -194,7 +194,7 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Enter {strategy?.protocol}</DialogTitle>
+          <DialogTitle>Enter {strategy?.protocolName}</DialogTitle>
           <DialogDescription>
             Reallocate funds from an existing position to this opportunity.
           </DialogDescription>
