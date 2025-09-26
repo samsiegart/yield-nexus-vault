@@ -36,8 +36,8 @@ const AvailableOpportunitiesTable: React.FC<
     () =>
       rawInstruments.map(instrument => ({
         key: instrument.id,
-        protocol: instrument.protocol?.id ?? instrument.id,
-        protocolLabel:
+        protocolId: instrument.protocol?.id ?? instrument.id,
+        protocolName:
           instrument.protocol?.name ?? instrument.protocol?.id ?? instrument.id,
         name: instrument.id,
         chain: instrument.network?.id ?? '',
@@ -101,8 +101,8 @@ const AvailableOpportunitiesTable: React.FC<
             >
               <TableCell>
                 <ProtocolDisplay
-                  protocolId={strategy.protocol}
-                  protocolName={strategy.protocolLabel}
+                  protocolId={strategy.protocolId}
+                  protocolName={strategy.protocolName}
                 />
               </TableCell>
               <TableCell>{strategy.name}</TableCell>

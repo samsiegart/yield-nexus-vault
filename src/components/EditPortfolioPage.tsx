@@ -142,6 +142,12 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
   const handleAddStrategy = (strategy: BaseStrategy) => {
     setSelectedStrategies(prev => {
       if (prev.some(s => s.strategy.key === strategy.key)) return prev;
+
+      // If this is the first strategy and we have no existing positions, reset the model
+      if (prev.length === 0 && initialStrategies.length === 0) {
+        modelRef.current = createAllocationModel();
+      }
+
       modelRef.current.addRow();
       const next = [...prev, { strategy, allocation: 0 }];
       return syncAllocationsFromModel(next);
@@ -220,72 +226,6 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
   const handleClose = () => {
     setCurrentStep('edit');
     onBack?.();
-  };
-
-  // Determine which strategies have changed
-  const getChangedStrategies = () => {
-    const changes: Array<{
-      strategy: BaseStrategy;
-      oldAllocation: number;
-      newAllocation: number;
-      isNew: boolean;
-      isRemoved: boolean;
-    }> = [];
-
-    // Check for modified existing strategies
-    unifiedPositions.forEach(position => {
-      const newStrategy = selectedStrategies.find(
-        s => s.strategy.key === position.key,
-      );
-      if (newStrategy) {
-        if (newStrategy.allocation !== position.targetAllocation) {
-          changes.push({
-            strategy: {
-              ...position.strategy,
-              protocol: position.strategy.protocolId,
-              name: position.strategy.protocolName,
-              chain: position.strategy.networkId,
-            },
-            oldAllocation: position.targetAllocation,
-            newAllocation: newStrategy.allocation,
-            isNew: false,
-            isRemoved: false,
-          });
-        }
-      } else {
-        // Strategy was removed
-        changes.push({
-          strategy: {
-            ...position.strategy,
-            protocol: position.strategy.protocolId,
-            name: position.strategy.protocolName,
-            chain: position.strategy.networkId,
-          },
-          oldAllocation: position.targetAllocation,
-          newAllocation: 0,
-          isNew: false,
-          isRemoved: true,
-        });
-      }
-    });
-
-    // Check for new strategies
-    selectedStrategies.forEach(selected => {
-      const existingPosition = unifiedPositions.find(
-        p => p.key === selected.strategy.key,
-      );
-      if (!existingPosition) {
-        changes.push({
-          strategy: selected.strategy,
-          oldAllocation: 0,
-          newAllocation: selected.allocation,
-          isNew: true,
-          isRemoved: false,
-        });
-      }
-    });
-
-    return changes;
   };
 
   // Render dialog content based on current step
@@ -445,15 +385,17 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
                               <TableCell className="px-6 py-4 w-[560px]">
                                 <div className="flex items-center gap-3 min-w-0">
                                   <ProtocolIcon
-                                    protocolId={selected.strategy.protocol}
+                                    protocolId={selected.strategy.protocolId}
                                     protocolName={capitalize(
-                                      selected.strategy.protocol,
+                                      selected.strategy.protocolName,
                                     )}
                                   />
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-2 min-w-0">
                                       <span className="text-white font-semibold truncate">
-                                        {capitalize(selected.strategy.protocol)}
+                                        {capitalize(
+                                          selected.strategy.protocolName,
+                                        )}
                                       </span>
                                       <Badge
                                         variant="apy"

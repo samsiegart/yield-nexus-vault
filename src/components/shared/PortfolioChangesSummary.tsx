@@ -55,8 +55,8 @@ const PortfolioChangesSummary: React.FC<PortfolioChangesSummaryProps> = ({
               <TableCell className="px-6 py-4">
                 <div className="flex items-center gap-3 min-w-0">
                   <ProtocolIcon
-                    protocolId={strategy.strategy.protocol}
-                    protocolName={capitalize(strategy.strategy.protocol)}
+                    protocolId={strategy.strategy.protocolId}
+                    protocolName={capitalize(strategy.strategy.protocolName)}
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 min-w-0">
