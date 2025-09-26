@@ -2,12 +2,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { SelectedStrategy } from '@/types/portfolio';
 import { stringifyValue } from '@agoric/web-components';
-import { capitalize } from '@/lib/utils';
-import NetworkDisplay from './NetworkDisplay';
-import TruncatedText from './TruncatedText';
-import ApyDisplay from './ApyDisplay';
-import ProtocolIcon from './ProtocolIcon';
-import { Badge } from '@/components/ui/badge';
+import StrategyDisplay from '@/components/ui/strategy-display';
 import {
   Table,
   TableBody,
@@ -53,35 +48,7 @@ const PortfolioChangesSummary: React.FC<PortfolioChangesSummaryProps> = ({
             <TableRow key={strategy.strategy.key}>
               {/* Positions Column */}
               <TableCell className="px-6 py-4">
-                <div className="flex items-center gap-3 min-w-0">
-                  <ProtocolIcon
-                    protocolId={strategy.strategy.protocolId}
-                    protocolName={capitalize(
-                      strategy.strategy.protocolName || '',
-                    )}
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-white font-semibold truncate">
-                        {capitalize(strategy.strategy.protocolName || '')}
-                      </span>
-                      <Badge
-                        variant="apy"
-                        className="uppercase tracking-wide text-xs font-bold"
-                      >
-                        <ApyDisplay strategyKey={strategy.strategy.key} />
-                      </Badge>
-                    </div>
-                    <div className="flex items-center gap-2 text-sublabel text-sm mt-1">
-                      <TruncatedText text={strategy.strategy.name} />
-                      <span className="text-divider">|</span>
-                      <NetworkDisplay
-                        chainId={strategy.strategy.chain}
-                        chainName={capitalize(strategy.strategy.chain)}
-                      />
-                    </div>
-                  </div>
-                </div>
+                <StrategyDisplay strategy={strategy.strategy} />
               </TableCell>
 
               {/* Current Column */}

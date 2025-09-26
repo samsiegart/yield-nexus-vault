@@ -32,6 +32,7 @@ import { useAgoric } from '@agoric/react-components';
 import WalletConnection from '@/components/WalletConnection';
 import { usePortfolioStore } from '@/store';
 import EnterStrategyModal from '@/components/EnterStrategyModal';
+import RebalanceModal from '@/components/RebalanceModal';
 import { useApy } from '@/hooks/useStrategyMetrics';
 import { formatApy } from '@/lib/utils';
 import { useMemo } from 'react';
@@ -99,6 +100,8 @@ const StrategyDashboard: React.FC = () => {
 
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState('');
+
+  const [showRebalanceDialog, setShowRebalanceDialog] = useState(false);
   const usdcPurse = usePurse('usdc');
 
   // enter opportunity modal
@@ -112,6 +115,40 @@ const StrategyDashboard: React.FC = () => {
     console.log(`Withdrawing $${withdrawAmount} USDC`);
     setShowWithdrawDialog(false);
     setWithdrawAmount('');
+  };
+
+  const handleRebalance = (targetAllocation, onSuccess, onError) => {
+    const offerId = Date.now();
+
+    walletConnection.makeOffer(
+      {
+        source: 'continuing',
+        invitationMakerName: 'Rebalance',
+        previousOffer: data.portfolioOfferId,
+      },
+      {},
+      {
+        targetAllocation,
+      },
+      update => {
+        if (update.status === 'accepted') {
+          onSuccess();
+        } else if (update.status === 'error' || update.status === 'rejected') {
+          onError();
+          toast({
+            title: `Rebalance ${update.status}`,
+            description:
+              update.data &&
+              typeof update.data === 'object' &&
+              'message' in update.data
+                ? (update.data as { message: string }).message
+                : undefined,
+            variant: 'destructive',
+          });
+        }
+      },
+      offerId,
+    );
   };
 
   const handleQuickDeposit = () => {
@@ -465,6 +502,15 @@ const StrategyDashboard: React.FC = () => {
                   </div>
                 </DialogContent>
               </Dialog>
+
+              {/* Rebalance Button */}
+              <Button
+                variant="secondary"
+                onClick={() => setShowRebalanceDialog(true)}
+              >
+                Rebalance
+                <Icon name="refresh-line" size={16} />
+              </Button>
             </div>
           )}
         </div>
@@ -624,6 +670,13 @@ const StrategyDashboard: React.FC = () => {
         strategy={selectedEnterStrategy}
         open={enterOpen}
         onOpenChange={setEnterOpen}
+      />
+
+      <RebalanceModal
+        open={showRebalanceDialog}
+        onOpenChange={setShowRebalanceDialog}
+        onRebalance={handleRebalance}
+        positions={unifiedPositions}
       />
     </div>
   );
