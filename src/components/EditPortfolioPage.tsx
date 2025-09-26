@@ -295,7 +295,16 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
         return (
           <EditPortfolioSummaryView
             selectedStrategies={selectedStrategies}
-            changedStrategies={getChangedStrategies()}
+            actualAllocationByKey={actualAllocationByKey}
+            actualBalanceByKey={actualBalanceByKey}
+            originalPositions={unifiedPositions.map(p => ({
+              key: p.key,
+              strategy: {
+                protocolId: p.strategy.protocolId,
+                protocolName: p.strategy.protocolName,
+                networkId: p.strategy.networkId,
+              },
+            }))}
             onConfirm={handleConfirmChanges}
             onBack={handleBackToEdit}
           />
@@ -642,7 +651,7 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
 
       {/* Dialog for summary, interstitial, and congratulations steps */}
       <Dialog open={currentStep !== 'edit'} onOpenChange={() => {}}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="w-fit max-w-[95vw] max-h-[90vh] overflow-y-auto">
           {renderDialogContent()}
         </DialogContent>
       </Dialog>
