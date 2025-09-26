@@ -1,21 +1,35 @@
 import { defineConfig } from 'orval';
 
-// XXX currently just the devnet instance; we may want to add mainnet later
-// Generates a typed fetch client for the YMax public data service
+// Generates typed fetch clients for both devnet and mainnet YMax data services
 export default defineConfig({
-  ymaxDataService: {
+  ymaxDataServiceDevnet: {
     input: {
       target:
         'https://ymax-data-service-devnet.agoric-core.workers.dev/openapi.json',
     },
     output: {
-      target: 'src/services/yds/client.ts',
-      schemas: 'src/services/yds/schemas',
+      target: 'src/services/yds/devnet/client.ts',
+      schemas: 'src/services/yds/devnet/schemas',
       client: 'react-query',
       clean: true,
       httpClient: 'fetch',
       prettier: true,
       baseUrl: 'https://ymax-data-service-devnet.agoric-core.workers.dev',
+    },
+  },
+  ymaxDataServiceMainnet: {
+    input: {
+      target:
+        'https://ymax-data-service-mainnet.agoric-core.workers.dev/openapi.json',
+    },
+    output: {
+      target: 'src/services/yds/mainnet/client.ts',
+      schemas: 'src/services/yds/mainnet/schemas',
+      client: 'react-query',
+      clean: true,
+      httpClient: 'fetch',
+      prettier: true,
+      baseUrl: 'https://ymax-data-service-mainnet.agoric-core.workers.dev',
     },
   },
 });

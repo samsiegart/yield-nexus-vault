@@ -1,10 +1,8 @@
 import { useAgoric } from '@agoric/react-components';
 import { useMemo } from 'react';
-import {
-  useGetPortfoliosByWalletWalletAddress,
-  type getPortfoliosByWalletWalletAddressResponse,
-} from '@/services/yds/client';
-import type { GetPortfoliosByWalletWalletAddress200 } from '@/services/yds/schemas';
+import { useYdsClient } from '@/services/yds';
+import type { GetPortfoliosByWalletWalletAddress200 } from '@/services/yds/mainnet/schemas';
+import type { getPortfoliosByWalletWalletAddressResponse } from '@/services/yds/mainnet/client';
 import type { PortfolioData as StorePortfolioData, Position } from '@/store';
 
 type PortfolioPositions = Record<string, Position>;
@@ -30,7 +28,7 @@ function extractRawPortfolio(
   return undefined;
 }
 
-const DISPLAY_SCALE = 1_000;
+const DISPLAY_SCALE = 1_000_000;
 
 const toDenomAmount = (value: number | null | undefined): bigint => {
   if (value === null || value === undefined) {
@@ -106,10 +104,11 @@ const mapPortfolioSummary = (
 
 export const usePortfolioData = (): PortfolioDataResult => {
   const { address } = useAgoric();
+  const ydsClient = useYdsClient();
 
   const queryEnabled = Boolean(address);
 
-  const query = useGetPortfoliosByWalletWalletAddress(address ?? '', {
+  const query = ydsClient.useGetPortfoliosByWalletWalletAddress(address ?? '', {
     query: {
       enabled: queryEnabled,
       staleTime: 60_000,
