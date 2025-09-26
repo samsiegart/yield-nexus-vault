@@ -8,7 +8,6 @@ export const protocolIcons: Record<string, string> = {
   curve: '/icons/curve.png',
   convex: '/icons/convex.png',
   usdn: '/icons/USDN.svg',
-  boost: '',
 };
 
 export const chainIcons: Record<string, string> = {
@@ -16,10 +15,10 @@ export const chainIcons: Record<string, string> = {
   arbitrum: '/icons/arbitrum.svg',
   'arbitrum-one': '/icons/arbitrum.svg',
   optimism: '/icons/optimism.svg',
-  base: '/icons/base.png',
+  base: '/icons/base.svg',
   avalanche: '/icons/avalanche.svg',
   polygon: '/icons/polygon.png',
   'polygon-pos': '/icons/polygon.png',
-  'bnb-chain': '/icons/binance.png',
+  'bnb-chain': '/icons/bnb.svg',
   noble: '/icons/noble.png',
 };

@@ -39,6 +39,7 @@ export const useInstruments = (): InstrumentsResult => {
         : undefined;
 
     const instruments = instrumentsResponse?.data ?? [];
+    console.log('instruments', instruments);
 
     const byId: Record<string, InstrumentsResponseDataItem> = {};
     const protocols: Record<string, string> = {};
