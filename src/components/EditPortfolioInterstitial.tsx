@@ -197,140 +197,134 @@ const EditPortfolioInterstitial: React.FC<EditPortfolioInterstitialProps> = ({
   ]);
 
   return (
-    <div className="min-h-[60vh] flex items-center justify-center">
-      <Card className="w-full max-w-2xl">
-        <CardContent className="p-8">
-          <div className="text-center mb-8">
-            <h1 className="text-2xl font-medium font-heading text-white mb-2">
-              {currentStep === 'error'
-                ? 'Portfolio Update Failed'
-                : 'Updating Portfolio'}
-            </h1>
-            <p className="text-sublabel">
-              {currentStep === 'error'
-                ? 'There was an error updating your portfolio'
-                : 'Please wait while we process your portfolio changes'}
-            </p>
+    <Card className="w-full max-w-2xl">
+      <CardContent className="p-8">
+        <div className="text-center mb-8">
+          <h1 className="text-2xl font-medium font-heading text-white mb-2">
+            {currentStep === 'error'
+              ? 'Portfolio Update Failed'
+              : 'Updating Portfolio'}
+          </h1>
+          <p className="text-sublabel">
+            {currentStep === 'error'
+              ? 'There was an error updating your portfolio'
+              : 'Please wait while we process your portfolio changes'}
+          </p>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="mb-8">
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-sm text-slate-400">Progress</span>
+            <span className="text-sm text-white">{progress}%</span>
           </div>
+          <Progress
+            value={progress}
+            className="h-2"
+            // Override progress bar color based on state
+            style={{
+              backgroundColor:
+                currentStep === 'error' ? 'rgb(239 68 68 / 0.2)' : undefined,
+            }}
+          />
+        </div>
 
-          {/* Progress Bar */}
-          <div className="mb-8">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-sm text-slate-400">Progress</span>
-              <span className="text-sm text-white">{progress}%</span>
-            </div>
-            <Progress
-              value={progress}
-              className="h-2"
-              // Override progress bar color based on state
-              style={{
-                backgroundColor:
-                  currentStep === 'error' ? 'rgb(239 68 68 / 0.2)' : undefined,
-              }}
-            />
-          </div>
-
-          {/* Current Status */}
-          <div className="text-center mb-8">
-            <p
-              className={`text-lg font-medium ${
-                currentStep === 'error'
-                  ? 'text-red-400'
-                  : currentStep === 'completed'
-                    ? 'text-green-400'
-                    : 'text-white'
-              }`}
-            >
-              {statusMessage}
-            </p>
-            {errorMessage && (
-              <p className="text-sm text-red-400 mt-2">{errorMessage}</p>
-            )}
-          </div>
-
-          {/* Steps */}
-          <div className="space-y-4">
-            {steps.map((step, index) => (
-              <div key={step.id} className="flex items-center space-x-4">
-                {getStepIcon(step.id)}
-                <div className="flex-1">
-                  <p
-                    className={`font-medium ${
-                      currentStep === step.id && currentStep !== 'completed'
-                        ? 'text-white'
-                        : getCurrentStepIndex() > index ||
-                            currentStep === 'completed'
-                          ? 'text-green-400'
-                          : 'text-slate-400'
-                    }`}
-                  >
-                    {step.label}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Portfolio Summary */}
-          <div className="mt-8 pt-6 border-t border-slate-700">
-            <h3 className="text-lg font-medium text-white mb-4">
-              Portfolio Summary
-            </h3>
-            <div className="bg-slate-900/50 rounded-lg p-4">
-              <div className="grid grid-cols-2 gap-4 mb-4">
-                <div>
-                  <p className="text-sm text-slate-400 mb-1">
-                    Total Strategies
-                  </p>
-                  <p className="text-lg font-semibold text-white">
-                    {selectedStrategies.length}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-slate-400 mb-1">
-                    Total Allocation
-                  </p>
-                  <p className="text-lg font-semibold text-green-400">
-                    {selectedStrategies
-                      .reduce((sum, s) => sum + s.allocation, 0)
-                      .toFixed(1)}
-                    %
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                {selectedStrategies.map(strategy => (
-                  <div
-                    key={strategy.strategy.key}
-                    className="flex justify-between items-center text-sm"
-                  >
-                    <span className="text-slate-300">
-                      {strategy.strategy.protocol} {strategy.strategy.name}
-                    </span>
-                    <span className="text-white font-medium">
-                      {strategy.allocation.toFixed(1)}%
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Error Actions */}
-          {currentStep === 'error' && (
-            <div className="mt-6 flex justify-center">
-              <button
-                onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition-colors"
-              >
-                Try Again
-              </button>
-            </div>
+        {/* Current Status */}
+        <div className="text-center mb-8">
+          <p
+            className={`text-lg font-medium ${
+              currentStep === 'error'
+                ? 'text-red-400'
+                : currentStep === 'completed'
+                  ? 'text-green-400'
+                  : 'text-white'
+            }`}
+          >
+            {statusMessage}
+          </p>
+          {errorMessage && (
+            <p className="text-sm text-red-400 mt-2">{errorMessage}</p>
           )}
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+
+        {/* Steps */}
+        <div className="space-y-4">
+          {steps.map((step, index) => (
+            <div key={step.id} className="flex items-center space-x-4">
+              {getStepIcon(step.id)}
+              <div className="flex-1">
+                <p
+                  className={`font-medium ${
+                    currentStep === step.id && currentStep !== 'completed'
+                      ? 'text-white'
+                      : getCurrentStepIndex() > index ||
+                          currentStep === 'completed'
+                        ? 'text-green-400'
+                        : 'text-slate-400'
+                  }`}
+                >
+                  {step.label}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Portfolio Summary */}
+        <div className="mt-8 pt-6 border-t border-slate-700">
+          <h3 className="text-lg font-medium text-white mb-4">
+            Portfolio Summary
+          </h3>
+          <div className="bg-slate-900/50 rounded-lg p-4">
+            <div className="grid grid-cols-2 gap-4 mb-4">
+              <div>
+                <p className="text-sm text-slate-400 mb-1">Total Strategies</p>
+                <p className="text-lg font-semibold text-white">
+                  {selectedStrategies.length}
+                </p>
+              </div>
+              <div>
+                <p className="text-sm text-slate-400 mb-1">Total Allocation</p>
+                <p className="text-lg font-semibold text-green-400">
+                  {selectedStrategies
+                    .reduce((sum, s) => sum + s.allocation, 0)
+                    .toFixed(1)}
+                  %
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {selectedStrategies.map(strategy => (
+                <div
+                  key={strategy.strategy.key}
+                  className="flex justify-between items-center text-sm"
+                >
+                  <span className="text-slate-300">
+                    {strategy.strategy.protocol} {strategy.strategy.name}
+                  </span>
+                  <span className="text-white font-medium">
+                    {strategy.allocation.toFixed(1)}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Error Actions */}
+        {currentStep === 'error' && (
+          <div className="mt-6 flex justify-center">
+            <button
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition-colors"
+            >
+              Try Again
+            </button>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 };
 

@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Lock, Unlock, Scale, Undo2 } from 'lucide-react';
 import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
 import { Slider } from '@/components/ui/slider';
@@ -287,352 +288,365 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = ({ onBack }) => {
     return changes;
   };
 
-  // Render based on current step
-  if (currentStep === 'summary') {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-4xl mx-auto">
+  // Render dialog content based on current step
+  const renderDialogContent = () => {
+    switch (currentStep) {
+      case 'summary':
+        return (
           <EditPortfolioSummaryView
             selectedStrategies={selectedStrategies}
             changedStrategies={getChangedStrategies()}
             onConfirm={handleConfirmChanges}
             onBack={handleBackToEdit}
           />
-        </div>
-      </div>
-    );
-  }
-
-  if (currentStep === 'interstitial') {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-2xl mx-auto">
+        );
+      case 'interstitial':
+        return (
           <EditPortfolioInterstitial
             selectedStrategies={selectedStrategies}
             onComplete={handleEditComplete}
           />
-        </div>
-      </div>
-    );
-  }
-
-  if (currentStep === 'congratulations') {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-2xl mx-auto">
-          <EditPortfolioCongratulations
-            selectedStrategies={selectedStrategies}
-          />
-          <div className="flex justify-center mt-4">
-            <Button onClick={handleClose}>Close</Button>
+        );
+      case 'congratulations':
+        return (
+          <div className="space-y-4">
+            <EditPortfolioCongratulations
+              selectedStrategies={selectedStrategies}
+            />
+            <div className="flex justify-center">
+              <Button onClick={handleClose}>Close</Button>
+            </div>
           </div>
-        </div>
-      </div>
-    );
-  }
+        );
+      default:
+        return null;
+    }
+  };
 
   return (
-    <div className="space-y-2 container mx-auto px-4 py-8">
-      <div className="space-y-6">
-        {/* Current Portfolio Section */}
-        <Card>
-          <CardHeader>
-            <div className="flex justify-between items-center">
-              <div>
-                <h2 className="text-xl font-medium text-white mb-1">
-                  Edit Portfolio
-                </h2>
-                <p className="text-sm font-medium text-[#B4B4B4]">
-                  Build your diversified yield portfolio
-                </p>
-              </div>
-              <div className="flex items-center space-x-4">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => {
-                    modelRef.current = createAllocationModel();
-                    initialStrategies.forEach(() => modelRef.current.addRow());
-                    const weights = initialStrategies.map(s => s.allocation);
-                    weights.forEach((weight, index) => {
-                      modelRef.current.setWeightAndRedistribute(index, weight);
-                    });
-                    setSelectedStrategies(initialStrategies);
-                  }}
-                  disabled={!hasPendingChanges}
-                >
-                  <Undo2 className="w-4 h-4 mr-2" />
-                  Reset
-                </Button>
-                <Button size="sm" variant="secondary" onClick={handleRebalance}>
-                  <Scale className="w-4 h-4 mr-2" />
-                  Balance Evenly
-                </Button>
-                <Button
-                  onClick={handlePreviewChanges}
-                  disabled={!canEditPortfolio}
-                >
-                  Confirm Changes
-                </Button>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {isPositionsLoading ? (
-              <LoadingState
-                title="Loading your portfolio..."
-                message="Please wait while we load your current positions"
-              />
-            ) : positionsError ? (
-              <ErrorState
-                title="Unable to load positions"
-                message={
-                  positionsErrorData instanceof Error
-                    ? positionsErrorData.message
-                    : 'Please try again later.'
-                }
-                action={
+    <>
+      <div className="space-y-2 container mx-auto px-4 py-8">
+        <div className="space-y-6">
+          {/* Current Portfolio Section */}
+          <Card>
+            <CardHeader>
+              <div className="flex justify-between items-center">
+                <div>
+                  <h2 className="text-xl font-medium text-white mb-1">
+                    Edit Portfolio
+                  </h2>
+                  <p className="text-sm font-medium text-[#B4B4B4]">
+                    Build your diversified yield portfolio
+                  </p>
+                </div>
+                <div className="flex items-center space-x-4">
                   <Button
+                    size="sm"
                     variant="secondary"
-                    onClick={() => window.location.reload()}
-                  >
-                    Retry
-                  </Button>
-                }
-              />
-            ) : selectedStrategies.length === 0 ? (
-              <div className="text-center py-8">
-                <Icon name="coin-line" size={32} color="white" />
-                <h4 className="text-md font-medium text-white mb-1">
-                  No positions selected
-                </h4>
-                <p className="text-sublabel text-sm">
-                  Add strategies below or reset to restore your portfolio
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {/* Portfolio Allocation Table */}
-                <div className="overflow-x-auto mt-4">
-                  <Table variant="lined">
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Allocations</TableHead>
-                        <TableHead>Current</TableHead>
-                        <TableHead>Target</TableHead>
-                        <TableHead className="w-16 px-0"></TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {selectedStrategies.map((selected, idx) => {
-                        const locked = modelRef.current.getLocked(idx);
-                        const lockDisabled =
-                          !modelRef.current.freedom && !locked;
-                        return (
-                          <TableRow key={selected.strategy.key}>
-                            {/* Allocations Column */}
-                            <TableCell className="px-6 py-4 w-[560px]">
-                              <div className="flex items-center gap-3 min-w-0">
-                                <ProtocolIcon
-                                  protocolId={selected.strategy.protocol}
-                                  protocolName={capitalize(
-                                    selected.strategy.protocol,
-                                  )}
-                                />
-                                <div className="min-w-0">
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <span className="text-white font-semibold truncate">
-                                      {capitalize(selected.strategy.protocol)}
-                                    </span>
-                                    <Badge
-                                      variant="apy"
-                                      className="uppercase tracking-wide text-xs font-bold"
-                                    >
-                                      <ApyDisplay
-                                        strategyKey={selected.strategy.key}
-                                      />
-                                    </Badge>
-                                  </div>
-                                  <div className="flex items-center gap-2 text-sublabel text-sm mt-1">
-                                    <TruncatedText
-                                      text={selected.strategy.name}
-                                    />
-                                    <span className="text-divider">|</span>
-                                    <NetworkDisplay
-                                      chainId={selected.strategy.chain}
-                                      chainName={capitalize(
-                                        selected.strategy.chain,
-                                      )}
-                                    />
-                                    <span className="text-divider">|</span>
-                                    <span className="truncate text-sublabel">
-                                      {(() => {
-                                        const balance =
-                                          actualBalanceByKey[
-                                            selected.strategy.key
-                                          ] ?? 0n;
-                                        return `$${stringifyValue(
-                                          balance,
-                                          'nat',
-                                          6,
-                                          2,
-                                        )}`;
-                                      })()}
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                            </TableCell>
-
-                            {/* Current Column */}
-                            <TableCell className="px-6 py-4 w-[80px]">
-                              <div className="flex items-center space-x-2">
-                                <span
-                                  className="text-sm"
-                                  style={{ color: 'hsla(0, 0%, 87%, 1)' }}
-                                >
-                                  {Math.max(
-                                    0,
-                                    actualAllocationByKey[
-                                      selected.strategy.key
-                                    ] ?? 0,
-                                  ).toFixed(2)}
-                                  %
-                                </span>
-                              </div>
-                            </TableCell>
-
-                            {/* Target Column with Slider */}
-                            <TableCell className="pl-6 pr-1 py-4 w-[390px]">
-                              <div className="mt-2 flex space-x-6">
-                                {/* Slider with markers */}
-                                <div className="mt-4 flex-1 min-w-[285px] max-w-[95%]">
-                                  <Slider
-                                    value={[selected.allocation]}
-                                    onValueChange={val =>
-                                      handleAllocationChange(
-                                        selected.strategy,
-                                        val[0] ?? 0,
-                                      )
-                                    }
-                                    min={0}
-                                    max={100}
-                                    step={1}
-                                    disabled={locked}
-                                  />
-                                  {/* Slider markers */}
-                                  <div className="flex justify-between mt-2 text-sublabel text-xs">
-                                    <span>0%</span>
-                                    <span>20%</span>
-                                    <span>50%</span>
-                                    <span>70%</span>
-                                    <span>100%</span>
-                                  </div>
-                                </div>
-                                {/* Percentage input + lock */}
-                                <div className="flex items-stretch h-10 border border-control-border rounded-xl overflow-hidden">
-                                  <Input
-                                    type="number"
-                                    value={selected.allocation}
-                                    onChange={e =>
-                                      handleAllocationChange(
-                                        selected.strategy,
-                                        Number.isFinite(Number(e.target.value))
-                                          ? Number(e.target.value)
-                                          : 0,
-                                      )
-                                    }
-                                    className="w-16 h-10 bg-transparent border-0 text-white text-center focus-visible:ring-0 focus:outline-none"
-                                    min={0}
-                                    max={100}
-                                    disabled={locked}
-                                  />
-                                  <div className="px-2 flex items-center text-control-border">
-                                    %
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleLockToggle(
-                                        selected.strategy,
-                                        !locked,
-                                      )
-                                    }
-                                    disabled={lockDisabled}
-                                    className={`px-3 flex items-center justify-center border-l border-control-border bg-lock-bg ${
-                                      locked
-                                        ? 'text-badge-apy-text'
-                                        : 'text-white'
-                                    } hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed`}
-                                    aria-label={locked ? 'Unlock' : 'Lock'}
-                                    title={locked ? 'Unlock' : 'Lock'}
-                                  >
-                                    {locked ? (
-                                      <Lock className="w-4 h-4" />
-                                    ) : (
-                                      <Unlock className="w-4 h-4" />
-                                    )}
-                                  </button>
-                                </div>
-                              </div>
-                            </TableCell>
-
-                            {/* Delete Button Column */}
-                            <TableCell className="pl-1 pr-0 py-4">
-                              <Button
-                                size="icon"
-                                variant="destructive"
-                                onClick={() =>
-                                  handleRemoveStrategy(selected.strategy)
-                                }
-                                aria-label="Remove"
-                              >
-                                <Icon name="delete-bin-7-line" size={16} />
-                              </Button>
-                            </TableCell>
-                          </TableRow>
+                    onClick={() => {
+                      modelRef.current = createAllocationModel();
+                      initialStrategies.forEach(() =>
+                        modelRef.current.addRow(),
+                      );
+                      const weights = initialStrategies.map(s => s.allocation);
+                      weights.forEach((weight, index) => {
+                        modelRef.current.setWeightAndRedistribute(
+                          index,
+                          weight,
                         );
-                      })}
-                    </TableBody>
-                  </Table>
+                      });
+                      setSelectedStrategies(initialStrategies);
+                    }}
+                    disabled={!hasPendingChanges}
+                  >
+                    <Undo2 className="w-4 h-4 mr-2" />
+                    Reset
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={handleRebalance}
+                  >
+                    <Scale className="w-4 h-4 mr-2" />
+                    Balance Evenly
+                  </Button>
+                  <Button
+                    onClick={handlePreviewChanges}
+                    disabled={!canEditPortfolio}
+                  >
+                    Confirm Changes
+                  </Button>
                 </div>
               </div>
-            )}
-
-            {/* Total Allocation */}
-            {selectedStrategies.length > 0 && (
-              <>
-                <Divider className="mb-4" variant="muted" />
-                <div className="mt-4 flex justify-between items-center text-lg font-semibold">
-                  <span className="text-white">Total Allocation:</span>
-                  <span
-                    className={`${
-                      totalAllocation === 100 ? 'text-white' : 'text-yellow-400'
-                    }`}
-                  >
-                    {totalAllocation}%
-                  </span>
+            </CardHeader>
+            <CardContent>
+              {isPositionsLoading ? (
+                <LoadingState
+                  title="Loading your portfolio..."
+                  message="Please wait while we load your current positions"
+                />
+              ) : positionsError ? (
+                <ErrorState
+                  title="Unable to load positions"
+                  message={
+                    positionsErrorData instanceof Error
+                      ? positionsErrorData.message
+                      : 'Please try again later.'
+                  }
+                  action={
+                    <Button
+                      variant="secondary"
+                      onClick={() => window.location.reload()}
+                    >
+                      Retry
+                    </Button>
+                  }
+                />
+              ) : selectedStrategies.length === 0 ? (
+                <div className="text-center py-8">
+                  <Icon name="coin-line" size={32} color="white" />
+                  <h4 className="text-md font-medium text-white mb-1">
+                    No positions selected
+                  </h4>
+                  <p className="text-sublabel text-sm">
+                    Add strategies below or reset to restore your portfolio
+                  </p>
                 </div>
-              </>
-            )}
+              ) : (
+                <div className="space-y-4">
+                  {/* Portfolio Allocation Table */}
+                  <div className="overflow-x-auto mt-4">
+                    <Table variant="lined">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Allocations</TableHead>
+                          <TableHead>Current</TableHead>
+                          <TableHead>Target</TableHead>
+                          <TableHead className="w-16 px-0"></TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {selectedStrategies.map((selected, idx) => {
+                          const locked = modelRef.current.getLocked(idx);
+                          const lockDisabled =
+                            !modelRef.current.freedom && !locked;
+                          return (
+                            <TableRow key={selected.strategy.key}>
+                              {/* Allocations Column */}
+                              <TableCell className="px-6 py-4 w-[560px]">
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <ProtocolIcon
+                                    protocolId={selected.strategy.protocol}
+                                    protocolName={capitalize(
+                                      selected.strategy.protocol,
+                                    )}
+                                  />
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      <span className="text-white font-semibold truncate">
+                                        {capitalize(selected.strategy.protocol)}
+                                      </span>
+                                      <Badge
+                                        variant="apy"
+                                        className="uppercase tracking-wide text-xs font-bold"
+                                      >
+                                        <ApyDisplay
+                                          strategyKey={selected.strategy.key}
+                                        />
+                                      </Badge>
+                                    </div>
+                                    <div className="flex items-center gap-2 text-sublabel text-sm mt-1">
+                                      <TruncatedText
+                                        text={selected.strategy.name}
+                                      />
+                                      <span className="text-divider">|</span>
+                                      <NetworkDisplay
+                                        chainId={selected.strategy.chain}
+                                        chainName={capitalize(
+                                          selected.strategy.chain,
+                                        )}
+                                      />
+                                      <span className="text-divider">|</span>
+                                      <span className="truncate text-sublabel">
+                                        {(() => {
+                                          const balance =
+                                            actualBalanceByKey[
+                                              selected.strategy.key
+                                            ] ?? 0n;
+                                          return `$${stringifyValue(
+                                            balance,
+                                            'nat',
+                                            6,
+                                            2,
+                                          )}`;
+                                        })()}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </TableCell>
+
+                              {/* Current Column */}
+                              <TableCell className="px-6 py-4 w-[80px]">
+                                <div className="flex items-center space-x-2">
+                                  <span
+                                    className="text-sm"
+                                    style={{ color: 'hsla(0, 0%, 87%, 1)' }}
+                                  >
+                                    {Math.max(
+                                      0,
+                                      actualAllocationByKey[
+                                        selected.strategy.key
+                                      ] ?? 0,
+                                    ).toFixed(2)}
+                                    %
+                                  </span>
+                                </div>
+                              </TableCell>
+
+                              {/* Target Column with Slider */}
+                              <TableCell className="pl-6 pr-1 py-4 w-[390px]">
+                                <div className="mt-2 flex space-x-6">
+                                  {/* Slider with markers */}
+                                  <div className="mt-4 flex-1 min-w-[285px] max-w-[95%]">
+                                    <Slider
+                                      value={[selected.allocation]}
+                                      onValueChange={val =>
+                                        handleAllocationChange(
+                                          selected.strategy,
+                                          val[0] ?? 0,
+                                        )
+                                      }
+                                      min={0}
+                                      max={100}
+                                      step={1}
+                                      disabled={locked}
+                                    />
+                                    {/* Slider markers */}
+                                    <div className="flex justify-between mt-2 text-sublabel text-xs">
+                                      <span>0%</span>
+                                      <span>20%</span>
+                                      <span>50%</span>
+                                      <span>70%</span>
+                                      <span>100%</span>
+                                    </div>
+                                  </div>
+                                  {/* Percentage input + lock */}
+                                  <div className="flex items-stretch h-10 border border-control-border rounded-xl overflow-hidden">
+                                    <Input
+                                      type="number"
+                                      value={selected.allocation}
+                                      onChange={e =>
+                                        handleAllocationChange(
+                                          selected.strategy,
+                                          Number.isFinite(
+                                            Number(e.target.value),
+                                          )
+                                            ? Number(e.target.value)
+                                            : 0,
+                                        )
+                                      }
+                                      className="w-16 h-10 bg-transparent border-0 text-white text-center focus-visible:ring-0 focus:outline-none"
+                                      min={0}
+                                      max={100}
+                                      disabled={locked}
+                                    />
+                                    <div className="px-2 flex items-center text-control-border">
+                                      %
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleLockToggle(
+                                          selected.strategy,
+                                          !locked,
+                                        )
+                                      }
+                                      disabled={lockDisabled}
+                                      className={`px-3 flex items-center justify-center border-l border-control-border bg-lock-bg ${
+                                        locked
+                                          ? 'text-badge-apy-text'
+                                          : 'text-white'
+                                      } hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed`}
+                                      aria-label={locked ? 'Unlock' : 'Lock'}
+                                      title={locked ? 'Unlock' : 'Lock'}
+                                    >
+                                      {locked ? (
+                                        <Lock className="w-4 h-4" />
+                                      ) : (
+                                        <Unlock className="w-4 h-4" />
+                                      )}
+                                    </button>
+                                  </div>
+                                </div>
+                              </TableCell>
+
+                              {/* Delete Button Column */}
+                              <TableCell className="pl-1 pr-0 py-4">
+                                <Button
+                                  size="icon"
+                                  variant="destructive"
+                                  onClick={() =>
+                                    handleRemoveStrategy(selected.strategy)
+                                  }
+                                  aria-label="Remove"
+                                >
+                                  <Icon name="delete-bin-7-line" size={16} />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </div>
+              )}
+
+              {/* Total Allocation */}
+              {selectedStrategies.length > 0 && (
+                <>
+                  <Divider className="mb-4" variant="muted" />
+                  <div className="mt-4 flex justify-between items-center text-lg font-semibold">
+                    <span className="text-white">Total Allocation:</span>
+                    <span
+                      className={`${
+                        totalAllocation === 100
+                          ? 'text-white'
+                          : 'text-yellow-400'
+                      }`}
+                    >
+                      {totalAllocation}%
+                    </span>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Opportunities Card */}
+        <Card>
+          <CardContent className="p-6">
+            <h2 className="text-2xl font-bold text-white mb-6">
+              Available Opportunities
+            </h2>
+            <AvailableOpportunitiesTable
+              selectedStrategyKeys={selectedStrategies.map(s => s.strategy.key)}
+              onAddStrategy={handleAddStrategy}
+              onRemoveStrategy={handleRemoveStrategy}
+            />
           </CardContent>
         </Card>
       </div>
 
-      {/* Opportunities Card */}
-      <Card>
-        <CardContent className="p-6">
-          <h2 className="text-2xl font-bold text-white mb-6">
-            Available Opportunities
-          </h2>
-          <AvailableOpportunitiesTable
-            selectedStrategyKeys={selectedStrategies.map(s => s.strategy.key)}
-            onAddStrategy={handleAddStrategy}
-            onRemoveStrategy={handleRemoveStrategy}
-          />
-        </CardContent>
-      </Card>
-    </div>
+      {/* Dialog for summary, interstitial, and congratulations steps */}
+      <Dialog open={currentStep !== 'edit'} onOpenChange={() => {}}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          {renderDialogContent()}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 
