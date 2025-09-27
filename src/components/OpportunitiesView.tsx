@@ -1,11 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -61,8 +55,6 @@ const OpportunitiesView: React.FC = () => {
           {apyLoading ? 'Loading...' : formatApy(apy)}
         </TableCell>
         <TableCell>{formatUsdCompact(tvl)}</TableCell>
-        {/* TODO: add min deposit */}
-        <TableCell>0</TableCell>
         <TableCell>
           <Button
             variant="secondary"
@@ -89,14 +81,14 @@ const OpportunitiesView: React.FC = () => {
     <>
       <Card>
         <CardHeader>
-          <CardTitle className="text-white">
+          <h1 className="text-2xl font-medium font-heading text-white">
             All Available Opportunities
-          </CardTitle>
-          <CardDescription className="text-slate-400">
+          </h1>
+          <p className="text-sublabel font-medium">
             Compare and sort available yield opportunities
-          </CardDescription>
+          </p>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="overflow-x-auto mt-4">
           {instrumentsLoading ? (
             <LoadingState
               title="Loading opportunities..."
@@ -124,7 +116,6 @@ const OpportunitiesView: React.FC = () => {
                   <TableHead>Chain</TableHead>
                   <TableHead>APY</TableHead>
                   <TableHead>TVL</TableHead>
-                  <TableHead>Min</TableHead>
                   <TableHead>Action</TableHead>
                 </TableRow>
               </TableHeader>

@@ -34,6 +34,7 @@ import { usePortfolioStore } from '@/store';
 import EnterStrategyModal from '@/components/EnterStrategyModal';
 import { useApy } from '@/hooks/useStrategyMetrics';
 import { formatApy } from '@/lib/utils';
+import { useMemo } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { BaseStrategy } from '@/types/portfolio';
 import { depositSourceChains } from '@/constants/chains';
@@ -46,7 +47,6 @@ import {
 import { ErrorState, LoadingState } from '@/components/shared/DataState';
 import { stringifyValue } from '@agoric/web-components';
 import { usePurse } from '@/hooks/usePurse';
-import Divider from './ui/divider';
 import Icon from './ui/icon';
 import { useOptimizationSuggestions } from '@/hooks/useOptimizationSuggestions';
 import YieldChart from './YieldChart';
@@ -58,24 +58,47 @@ const StrategyDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { walletConnection } = useAgoric();
-  const { data } = usePortfolioStore();
+  const { data: { portfolioOfferId } = {} } = usePortfolioStore();
   const {
     positions: unifiedPositions,
     isLoading: isPositionsLoading,
     isError: positionsError,
     error: positionsErrorData,
   } = usePortfolioPositions();
+
   const { optimizationSuggestions } = useOptimizationSuggestions();
+  const usdcBalance = useUSDCBalance();
+  const portfolioBalance = usePortfolioBalance();
 
   // TODO: calculate gains
   const gainsValue = 0;
+
+  // Calculate weighted average portfolio APY
+  const portfolioApy = useMemo(() => {
+    if (!unifiedPositions || unifiedPositions.length === 0) {
+      return 0;
+    }
+
+    let totalWeightedApy = 0;
+
+    unifiedPositions.forEach(position => {
+      if (position.actualAllocation > 0) {
+        // Get APY from the strategy's baseApy or use a default
+        const apy = position.strategy.baseApy || 0;
+        const weight = position.actualAllocation;
+
+        totalWeightedApy += apy * weight;
+      }
+    });
+
+    return totalWeightedApy / 100; // Divide by 100 since allocations are percentages
+  }, [unifiedPositions]);
+
   const [showDepositDialog, setShowDepositDialog] = useState(false);
   const [depositAmount, setDepositAmount] = useState('');
 
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState('');
-  const usdcBalance = useUSDCBalance();
-  const portfolioBalance = usePortfolioBalance();
   const usdcPurse = usePurse('usdc');
 
   // enter opportunity modal
@@ -112,7 +135,7 @@ const StrategyDashboard: React.FC = () => {
       });
       return;
     }
-    if (!data?.portfolioOfferId) {
+    if (!portfolioOfferId) {
       toast({
         title: 'Portfolio Not Found',
         description:
@@ -141,7 +164,7 @@ const StrategyDashboard: React.FC = () => {
       {
         source: 'continuing',
         invitationMakerName: 'Rebalance',
-        previousOffer: data.portfolioOfferId,
+        previousOffer: portfolioOfferId,
       },
       {
         give: {
@@ -256,7 +279,6 @@ const StrategyDashboard: React.FC = () => {
                 Total Yield
               </p>
               <div className="text-badge-apy-text text-lg">
-                {gainsValue >= 0 ? '+' : '-'}
                 {new Intl.NumberFormat(undefined, {
                   style: 'currency',
                   currency: 'USD',
@@ -267,10 +289,10 @@ const StrategyDashboard: React.FC = () => {
             </div>
             <div>
               <p className="uppercase text-xs text-sublabel font-bold mb-1">
-                Weekly Return
+                Portfolio APY
               </p>
               <div className="text-white text-lg">
-                {gainsValue >= 0 ? '+' : '-'}0%
+                {formatApy(portfolioApy)}
               </div>
             </div>
           </div>
