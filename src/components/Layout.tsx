@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -8,12 +8,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import WalletConnection from '@/components/WalletConnection';
-import CreatePortfolioView from '@/components/CreatePortfolioView';
 import { useAgoric } from '@agoric/react-components';
+import { usePortfolioData } from '@/hooks/usePortfolioData';
 import { X, Code, ChevronDown } from 'lucide-react';
 import { useUIStore } from '@/store/ui';
+import { useWalletStore } from '@/store/wallet';
 import Icon from '@/components/ui/icon';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -22,25 +23,62 @@ interface LayoutProps {
 const Layout = ({ children }: LayoutProps) => {
   const [showChatbot, setShowChatbot] = useState(false);
   const chatIframeRef = useRef(null);
-  const { address, offerIdsToPublicSubscribers } = useAgoric();
+  const { address } = useAgoric();
   const { chainName, setChainName } = useUIStore();
+  const { hasRedirectedToDashboard, setHasRedirectedToDashboard } =
+    useWalletStore();
   const location = useLocation();
+  const navigate = useNavigate();
 
-  const hasPortfolio = (() => {
-    if (!offerIdsToPublicSubscribers) return false;
-    const iterate =
-      offerIdsToPublicSubscribers instanceof Map
-        ? offerIdsToPublicSubscribers.values()
-        : Object.values(offerIdsToPublicSubscribers);
+  const {
+    portfolio,
+    isLoading: isPortfolioLoading,
+    isFetching: isPortfolioFetching,
+  } = usePortfolioData();
 
-    for (const entry of iterate) {
-      if (entry && typeof entry === 'object' && 'portfolio' in entry) {
-        return true;
+  const walletConnected = Boolean(address);
+  const portfolioDataLoading = isPortfolioLoading || isPortfolioFetching;
+  const portfolioKnown = walletConnected && !portfolioDataLoading;
+  const hasPortfolio = Boolean(portfolio?.portfolioOfferId);
+
+  const shouldRedirectToDashboard =
+    portfolioKnown && hasPortfolio && location.pathname === '/create-portfolio';
+
+  const shouldRedirectToCreate =
+    portfolioKnown &&
+    !hasPortfolio &&
+    location.pathname !== '/create-portfolio';
+
+  useEffect(() => {
+    if (shouldRedirectToDashboard) {
+      if (!hasRedirectedToDashboard) {
+        setHasRedirectedToDashboard();
       }
+      navigate('/dashboard', { replace: true });
+      return;
     }
-    return false;
-  })();
-  const shouldShowOnboarding = !hasPortfolio;
+
+    if (shouldRedirectToCreate) {
+      navigate('/create-portfolio', { replace: true });
+      return;
+    }
+
+    if (location.pathname === '/') {
+      const target = hasRedirectedToDashboard
+        ? '/dashboard'
+        : '/create-portfolio';
+      navigate(target, { replace: true });
+    }
+  }, [
+    shouldRedirectToDashboard,
+    shouldRedirectToCreate,
+    hasRedirectedToDashboard,
+    location.pathname,
+    navigate,
+    setHasRedirectedToDashboard,
+  ]);
+
+  const isOnCreatePortfolio = location.pathname === '/create-portfolio';
 
   let queryParams = `?title=${encodeURIComponent('Max Chat')}`;
   queryParams += `&theme=${encodeURIComponent('dark-blue')}`;
@@ -51,9 +89,7 @@ const Layout = ({ children }: LayoutProps) => {
   }
   queryParams += `&hideReasoning=${encodeURIComponent('true')}`;
 
-  const isActiveRoute = (path: string) => {
-    return location.pathname === path;
-  };
+  const isActiveRoute = (path: string) => location.pathname === path;
 
   return (
     <div className="min-h-screen">
@@ -70,91 +106,93 @@ const Layout = ({ children }: LayoutProps) => {
               </div>
 
               {/* Navigation */}
-              <nav className="flex items-center space-x-8">
-                <Link
-                  to="/dashboard"
-                  className={`flex items-center space-x-2 transition-colors ${
-                    isActiveRoute('/dashboard')
-                      ? 'text-navActive'
-                      : 'text-sublabel hover:text-white'
-                  }`}
-                >
-                  <Icon
-                    name="line-chart-line"
-                    size={20}
-                    className={
+              {!isOnCreatePortfolio && (
+                <nav className="flex items-center space-x-8">
+                  <Link
+                    to="/dashboard"
+                    className={`flex items-center space-x-2 transition-colors ${
                       isActiveRoute('/dashboard')
                         ? 'text-navActive'
-                        : 'text-sublabel'
-                    }
-                  />
-                  <span
-                    className={`font-medium ${
-                      isActiveRoute('/dashboard')
-                        ? 'text-navActive'
-                        : 'text-white'
+                        : 'text-sublabel hover:text-white'
                     }`}
                   >
-                    Dashboard
-                  </span>
-                </Link>
+                    <Icon
+                      name="line-chart-line"
+                      size={20}
+                      className={
+                        isActiveRoute('/dashboard')
+                          ? 'text-navActive'
+                          : 'text-sublabel'
+                      }
+                    />
+                    <span
+                      className={`font-medium ${
+                        isActiveRoute('/dashboard')
+                          ? 'text-navActive'
+                          : 'text-white'
+                      }`}
+                    >
+                      Dashboard
+                    </span>
+                  </Link>
 
-                <Link
-                  to="/discover"
-                  className={`flex items-center space-x-2 transition-colors ${
-                    isActiveRoute('/discover')
-                      ? 'text-navActive'
-                      : 'text-sublabel hover:text-white'
-                  }`}
-                >
-                  <Icon
-                    name="file-list-3-line"
-                    size={20}
-                    className={
+                  <Link
+                    to="/discover"
+                    className={`flex items-center space-x-2 transition-colors ${
                       isActiveRoute('/discover')
                         ? 'text-navActive'
-                        : 'text-sublabel'
-                    }
-                  />
-                  <span
-                    className={`font-medium ${
-                      isActiveRoute('/discover')
-                        ? 'text-navActive'
-                        : 'text-white'
+                        : 'text-sublabel hover:text-white'
                     }`}
                   >
-                    Discover
-                  </span>
-                </Link>
+                    <Icon
+                      name="file-list-3-line"
+                      size={20}
+                      className={
+                        isActiveRoute('/discover')
+                          ? 'text-navActive'
+                          : 'text-sublabel'
+                      }
+                    />
+                    <span
+                      className={`font-medium ${
+                        isActiveRoute('/discover')
+                          ? 'text-navActive'
+                          : 'text-white'
+                      }`}
+                    >
+                      Discover
+                    </span>
+                  </Link>
 
-                <Link
-                  to="/activity"
-                  className={`flex items-center space-x-2 transition-colors ${
-                    isActiveRoute('/activity')
-                      ? 'text-navActive'
-                      : 'text-sublabel hover:text-white'
-                  }`}
-                >
-                  <Icon
-                    name="arrow-left-right-fill"
-                    size={20}
-                    className={
+                  <Link
+                    to="/activity"
+                    className={`flex items-center space-x-2 transition-colors ${
                       isActiveRoute('/activity')
                         ? 'text-navActive'
-                        : 'text-sublabel'
-                    }
-                  />
-                  <span
-                    className={`font-medium ${
-                      isActiveRoute('/activity')
-                        ? 'text-navActive'
-                        : 'text-white'
+                        : 'text-sublabel hover:text-white'
                     }`}
                   >
-                    Activity
-                  </span>
-                </Link>
-              </nav>
+                    <Icon
+                      name="arrow-left-right-fill"
+                      size={20}
+                      className={
+                        isActiveRoute('/activity')
+                          ? 'text-navActive'
+                          : 'text-sublabel'
+                      }
+                    />
+                    <span
+                      className={`font-medium ${
+                        isActiveRoute('/activity')
+                          ? 'text-navActive'
+                          : 'text-white'
+                      }`}
+                    >
+                      Activity
+                    </span>
+                  </Link>
+                </nav>
+              )}
             </div>
 
             <div className="flex items-center space-x-3">
@@ -213,15 +251,7 @@ const Layout = ({ children }: LayoutProps) => {
       </header>
 
       {/* Main Content */}
-      <main>
-        {shouldShowOnboarding ? (
-          <div className="container mx-auto px-4 py-8">
-            <CreatePortfolioView />
-          </div>
-        ) : (
-          children
-        )}
-      </main>
+      <main>{children}</main>
 
       {/* Chatbot */}
       {showChatbot && (

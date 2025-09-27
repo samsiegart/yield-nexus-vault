@@ -11,6 +11,7 @@ import Discover from './pages/Discover';
 import Activity from './pages/Activity';
 import NotFound from './pages/NotFound';
 import EditPortfolioPage from './components/EditPortfolioPage';
+import CreatePortfolioView from './components/CreatePortfolioView';
 import { setupPortfolioWatcher } from './portfolioWatcher';
 import { FeedbackButton } from './components/FeedbackButton';
 import { useWalletManager } from './hooks/useWalletManager';
@@ -18,8 +19,15 @@ import { useWalletAutoReconnect } from './hooks/useWalletAutoReconnect';
 import { useToast } from '@/hooks/use-toast';
 import { WalletConnectionDialog } from '@/components/WalletConnectionDialog';
 import { GetUsdcDialog } from '@/components/GetUsdcDialog';
+import { useWalletStore } from '@/store/wallet';
 
 const queryClient = new QueryClient();
+
+const DefaultRedirect = () => {
+  const { hasRedirectedToDashboard } = useWalletStore();
+  const target = hasRedirectedToDashboard ? '/dashboard' : '/create-portfolio';
+  return <Navigate to={target} replace />;
+};
 
 const InnerApp = () => {
   const { chainStorageWatcher, offerIdsToPublicSubscribers } = useAgoric();
@@ -76,7 +84,7 @@ const InnerApp = () => {
         <GetUsdcDialog />
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/" element={<DefaultRedirect />} />
             <Route
               path="/dashboard"
               element={
@@ -106,6 +114,14 @@ const InnerApp = () => {
               element={
                 <Layout>
                   <EditPortfolioPage />
+                </Layout>
+              }
+            />
+            <Route
+              path="/create-portfolio"
+              element={
+                <Layout>
+                  <CreatePortfolioView />
                 </Layout>
               }
             />

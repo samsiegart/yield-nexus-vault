@@ -182,7 +182,7 @@ const CreatePortfolioView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 container mx-auto px-4 py-8">
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-2">
         <Card className="flex flex-col">
