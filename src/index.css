@@ -386,7 +386,6 @@
   }
 
   .border-suggestion-gradient > div {
-    background: hsl(var(--page-bg));
     border-radius: 12px;
     width: 100%;
     height: 100%;

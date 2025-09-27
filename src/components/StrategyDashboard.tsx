@@ -238,43 +238,42 @@ const StrategyDashboard: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col lg:flex-row gap-1">
-        {/* Portfolio Balance Section */}
-        <Card className="max-h-fit">
-          <div>
-            <p className="uppercase text-xs text-label font-label mb-2">
-              Total Portfolio Value
-            </p>
-            <h3 className="font-heading text-white text-5xl my-4">
-              ${stringifyValue(portfolioBalance, 'nat', 6, 2)}
-            </h3>
-            <div className="flex flex-row gap-12 my-4">
-              <div>
-                <p className="text-xs text-label font-label uppercase mb-1">
-                  Total Yield
-                </p>
-                <div className="text-green-gains">
-                  {gainsValue >= 0 ? '+' : '-'}
-                  {new Intl.NumberFormat(undefined, {
-                    style: 'currency',
-                    currency: 'USD',
-                    minimumFractionDigits: 0,
-                    maximumFractionDigits: 0,
-                  }).format(Math.abs(gainsValue))}
-                </div>
+    <div className="space-y-2">
+      {/* Portfolio Balance Section */}
+      <Card className="px-0">
+        <div className="px-6 flex flex-row items-center justify-between mb-4">
+          <div className="flex flex-row items-end gap-12">
+            <div>
+              <p className="uppercase text-xs text-sublabel font-bold mb-2">
+                Portfolio Value
+              </p>
+              <h3 className="font-heading text-white text-5xl">
+                ${stringifyValue(portfolioBalance, 'nat', 6, 2)}
+              </h3>
+            </div>
+            <div>
+              <p className="uppercase text-xs text-sublabel font-bold mb-1">
+                Total Yield
+              </p>
+              <div className="text-badge-apy-text text-lg">
+                {gainsValue >= 0 ? '+' : '-'}
+                {new Intl.NumberFormat(undefined, {
+                  style: 'currency',
+                  currency: 'USD',
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 0,
+                }).format(Math.abs(gainsValue))}
               </div>
-              <div>
-                <p className="uppercase text-xs text-label font-label mb-1">
-                  Weekly Return
-                </p>
-                <div className="text-white">
-                  {gainsValue >= 0 ? '+' : '-'}0%
-                </div>
+            </div>
+            <div>
+              <p className="uppercase text-xs text-sublabel font-bold mb-1">
+                Weekly Return
+              </p>
+              <div className="text-white text-lg">
+                {gainsValue >= 0 ? '+' : '-'}0%
               </div>
             </div>
           </div>
-          <Divider className="my-6" />
           {walletConnection && (
             <div className="flex justify-start items-center gap-2">
               <Dialog
@@ -446,90 +445,99 @@ const StrategyDashboard: React.FC = () => {
               </Dialog>
             </div>
           )}
-        </Card>
+        </div>
+        {/* Portfolio Chart */}
+        <div className="pb-4 relative">
+          <YieldChart height="h-40" />
+          {/* Fake bottom line extension */}
+          <div
+            className="absolute bottom-0 left-0"
+            style={{
+              bottom: '20.5px',
+              left: '0px',
+              width: '50px',
+              height: '1.2px',
+              backgroundColor: 'rgba(255, 255, 255, 0.06)',
+              zIndex: 10,
+            }}
+          />
+        </div>
+      </Card>
 
-        {/* Yield Opportunities */}
-        <Card className="max-h-fit px-0">
-          {/* Portfolio Chart */}
-          <div className="pb-4 relative">
-            <YieldChart height="h-40" />
-            {/* Fake bottom line extension */}
+      {/* Yield Opportunities */}
+      <Card>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-medium text-white flex items-center space-x-2">
+            <Badge variant="brand" className="mr-4">
+              <Icon name="stars" size={20} className="mr-2" />
+              Max
+            </Badge>
+            Optimization Suggestions
+          </h2>
+        </div>
+        {optimizationSuggestions.length > 0 ? (
+          optimizationSuggestions.map((suggestion, index) => (
             <div
-              className="absolute bottom-0 left-0"
-              style={{
-                bottom: '20.5px',
-                left: '0px',
-                width: '50px',
-                height: '1.2px',
-                backgroundColor: 'rgba(255, 255, 255, 0.06)',
-                zIndex: 10,
-              }}
-            />
-          </div>
-
-          <div className="px-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-medium text-white flex items-center space-x-2">
-                <Badge variant="brand" className="mr-4">
-                  <Icon name="stars" size={20} className="mr-2" />
-                  Max
-                </Badge>
-                Optimization Suggestions
-              </h2>
-            </div>
-            <div className="mb-6">
-              {optimizationSuggestions.map((suggestion, index) => (
-                <div
-                  key={suggestion.id}
-                  className={`mb-2 ${
-                    index === 0 ? 'border-suggestion-gradient' : ''
-                  }`}
-                >
-                  <div className="flex flex-row items-center justify-between bg-page-bg rounded-xl p-4">
-                    <div>
-                      <div className="flex flex-row items-center space-x-2">
-                        <h3 className="text-md font-medium text-white">
-                          {suggestion.title}
-                        </h3>
-                        {index === 0 && (
-                          <Badge variant="primary" className="text-xs">
-                            <Icon name="stars" size={16} className="mr-2" />
-                            Top
-                          </Badge>
-                        )}
-                      </div>
-
-                      <p className="text-sm/6 text-table-text ">
-                        {suggestion.subtitle}
-                      </p>
-                    </div>
-                    <div className="flex flex-row items-center space-x-6">
-                      <p className="text-sm text-table-text">
-                        <span className="text-white text-lg font-medium">
-                          +
-                          {new Intl.NumberFormat(undefined, {
-                            style: 'currency',
-                            currency: 'USD',
-                            minimumFractionDigits: 0,
-                            maximumFractionDigits: 0,
-                          }).format(suggestion.gain)}
-                        </span>{' '}
-                        / year
-                      </p>
-                      <Button variant="secondary">Apply</Button>
-                    </div>
+              key={suggestion.id}
+              className={`mb-2 ${
+                index === 0 ? 'border-suggestion-gradient' : ''
+              }`}
+            >
+              <div className="flex flex-row items-center justify-between bg-page-bg rounded-xl p-4">
+                <div>
+                  <div className="flex flex-row items-center space-x-2">
+                    <h3 className="text-md font-medium text-white">
+                      {suggestion.title}
+                    </h3>
+                    {index === 0 && (
+                      <Badge variant="primary" className="text-xs">
+                        <Icon name="stars" size={16} className="mr-2" />
+                        Top
+                      </Badge>
+                    )}
                   </div>
+
+                  <p className="text-sm/6 text-table-text ">
+                    {suggestion.subtitle}
+                  </p>
                 </div>
-              ))}
+                <div className="flex flex-row items-center space-x-6">
+                  <p className="text-sm text-table-text">
+                    <span className="text-white text-lg font-medium">
+                      +
+                      {new Intl.NumberFormat(undefined, {
+                        style: 'currency',
+                        currency: 'USD',
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0,
+                      }).format(suggestion.gain)}
+                    </span>{' '}
+                    / year
+                  </p>
+                  <Button variant="secondary">Apply</Button>
+                </div>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="border-suggestion-gradient rounded-xl">
+            <div className="p-4 flex flex-col items-center justify-center bg-card-bg">
+              <h3 className="text-xl font-semibold text-white mb-2">
+                Your portfolio is live and earning yield.
+              </h3>
+              <p className="text-sublabel">
+                Max is reviewing it for optimizations - check back soon to see
+                ways you could earn more.
+              </p>
             </div>
           </div>
-        </Card>
-      </div>
+        )}
+      </Card>
 
       {/* Distribution (Your Positions) */}
       <Card>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-medium text-white">Current Portfolio</h2>
+          <h2 className="text-xl font-medium text-white">Portfolio</h2>
           <Button onClick={() => navigate('/edit-portfolio')}>
             Edit Portfolio
           </Button>
