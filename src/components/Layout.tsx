@@ -81,7 +81,7 @@ const Layout = ({ children }: LayoutProps) => {
   const isOnCreatePortfolio = location.pathname === '/create-portfolio';
 
   let queryParams = `?title=${encodeURIComponent('Max Chat')}`;
-  queryParams += `&theme=${encodeURIComponent('dark-blue')}`;
+  queryParams += `&theme=${encodeURIComponent('ymax')}`;
   if (address) {
     queryParams += `&context=${encodeURIComponent(
       JSON.stringify({ address }),
