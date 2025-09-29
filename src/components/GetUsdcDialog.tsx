@@ -3,6 +3,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Loader2 } from 'lucide-react';
 import { useGetUsdcDialog } from '@/stores/useGetUsdcDialog';
 import { useWalletManager } from '@/hooks/useWalletManager';
+import { useToast } from '@/hooks/use-toast';
 
 // Lazy-load the Skip widget so it only downloads when needed
 const SkipWidget = React.lazy(() =>
@@ -12,13 +13,56 @@ const SkipWidget = React.lazy(() =>
 export const GetUsdcDialog: React.FC = () => {
   const { isOpen, closeDialog } = useGetUsdcDialog();
   const { address } = useWalletManager();
+  const { toast } = useToast();
+
+  // Helper: handle successful Skip transaction
+  const handleTransactionComplete = React.useCallback(
+    (
+      params: { explorerLink?: string; destinationAddress?: string } & Record<
+        string,
+        unknown
+      >,
+    ) => {
+      const { explorerLink, destinationAddress } = params;
+      // Close the dialog when the transaction completes successfully
+      closeDialog();
+      // Show a success toast; include a link if provided by Skip
+      toast({
+        title: 'Transfer Completed',
+        description: (
+          <>
+            {destinationAddress ? (
+              <>
+                To{' '}
+                <code className="px-1">
+                  {destinationAddress.length > 12
+                    ? `${destinationAddress.slice(0, 6)}…${destinationAddress.slice(-4)}`
+                    : destinationAddress}
+                </code>
+                .{' '}
+              </>
+            ) : null}
+            {explorerLink ? (
+              <a
+                href={explorerLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
+                Explorer
+              </a>
+            ) : null}
+          </>
+        ),
+        variant: 'success',
+      });
+    },
+    [closeDialog, toast],
+  );
 
   return (
-    <Dialog open={isOpen} onOpenChange={closeDialog}>
-      <DialogContent
-        className="max-w-[520px] p-0 overflow-hidden z-10"
-        overlayClassName="z-10"
-      >
+    <Dialog open={isOpen} onOpenChange={closeDialog} modal={false}>
+      <DialogContent className="max-w-[520px] p-0 overflow-hidden">
         <div className="p-4 border-b border-slate-700">
           <h3 className="text-white font-medium">Get USDC</h3>
           <p className="text-slate-400 text-sm">Bridge or swap into USDC.</p>
@@ -38,6 +82,8 @@ export const GetUsdcDialog: React.FC = () => {
                 }
               >
                 <SkipWidget
+                  modalZIndex={60}
+                  onTransactionComplete={handleTransactionComplete}
                   theme={{
                     brandColor: '#73F9C4', // Your button-default color
                     borderRadius: {
