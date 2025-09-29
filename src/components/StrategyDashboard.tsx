@@ -112,7 +112,7 @@ const StrategyDashboard: React.FC = () => {
     // This would handle the withdraw logic
     console.log(`Withdrawing $${withdrawAmount} USDC`);
 
-    const parsedAmount = Number(depositAmount) * 1_000_000;
+    const parsedAmount = Number(withdrawAmount) * 1_000_000;
     const withdrawAmountBigInt = BigInt(parsedAmount);
 
     if (!walletConnection) {
