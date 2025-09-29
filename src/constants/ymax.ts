@@ -1,1 +1,1 @@
-export const TOKEN_AUTHENTICATOR_API_URL: string = "http://localhost:8787";
+export const TOKEN_AUTHENTICATOR_API_URL: string = "https://ymax-token-authenticator.agoric-core.workers.dev";
