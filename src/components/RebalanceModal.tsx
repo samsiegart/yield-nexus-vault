@@ -7,12 +7,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import ProgressContent from '@/components/ui/progress-content';
-import SuccessContent from '@/components/ui/success-content';
-import { type UnifiedPosition } from '@/hooks/usePortfolioPositions';
-import { stringifyValue } from '@agoric/web-components';
-import StrategyDisplay from './ui/strategy-display';
-import { ArrowRight } from 'lucide-react';
+import ProgressView from '@/components/shared/ProgressView';
+import SuccessContent from '@/components/shared/SuccessContent';
+import { usePortfolioPositions } from '@/hooks/usePortfolioPositions';
+import PortfolioChangesSummary from './shared/PortfolioChangesSummary';
+import { usePortfolioBalance } from '@/hooks/usePortfolioBalance';
+import Divider from './ui/divider';
 
 type RebalanceState = 'form' | 'progress' | 'success';
 
@@ -24,16 +24,16 @@ interface RebalanceModalProps {
     onSuccess: () => void,
     onError: () => void,
   ) => void;
-  positions: UnifiedPosition[];
 }
 
 const RebalanceModal: React.FC<RebalanceModalProps> = ({
   open,
   onOpenChange,
   onRebalance,
-  positions,
 }) => {
   const [state, setState] = useState<RebalanceState>('form');
+  const positions = usePortfolioPositions();
+  const portfolioBalance = usePortfolioBalance();
 
   // Reset state when modal opens
   useEffect(() => {
@@ -42,7 +42,7 @@ const RebalanceModal: React.FC<RebalanceModalProps> = ({
     }
   }, [open]);
 
-  const targetAllocation = positions.reduce(
+  const targetAllocation = positions.positions.reduce(
     (acc: { [key: string]: bigint }, pos) => {
       acc[pos.key] = BigInt(pos.targetAllocation);
       return acc;
@@ -68,12 +68,9 @@ const RebalanceModal: React.FC<RebalanceModalProps> = ({
     switch (state) {
       case 'progress':
         return (
-          <ProgressContent
-            title="Deployment in progress..."
-            description={[
-              'Your Ymax portfolio is currently under creation.',
-              'It may take few minutes to complete.',
-            ]}
+          <ProgressView
+            title="Rebalance pending..."
+            description={['Please approve the offer in your wallet.']}
           />
         );
       case 'success':
@@ -96,90 +93,40 @@ const RebalanceModal: React.FC<RebalanceModalProps> = ({
                 allocations.
               </DialogDescription>
             </DialogHeader>
+            <PortfolioChangesSummary
+              strategies={positions.positions.map(p => ({
+                strategy: {
+                  key: p.key,
+                  protocolId: p.strategy.protocolId,
+                  protocolName: p.strategy.protocolName,
+                  name: p.strategy.assetSymbol,
+                  chain: p.strategy.networkName,
+                },
+                allocation: p.targetAllocation,
+              }))}
+              currentAllocations={positions.positions.reduce((acc, p) => {
+                acc[p.key] = p.actualAllocation;
+                return acc;
+              }, {})}
+              initialFunding={portfolioBalance}
+            />
 
-            <div className="space-y-6">
-              {/* Positions Header */}
-              <div className="flex justify-between items-center text-sm text-slate-400 px-2">
-                <span>Positions</span>
-                <div className="flex space-x-16">
-                  <span>Current</span>
-                  <span>Target</span>
-                </div>
-              </div>
+            <Divider variant="muted" className="-mt-4" />
 
-              {/* Positions List */}
-              <div className="space-y-3">
-                {Object.values(positions).map(position => (
-                  <div
-                    key={position.key}
-                    className="flex items-center justify-between p-3 rounded-lg bg-slate-800/30"
-                  >
-                    {/* Protocol Info */}
-                    <StrategyDisplay
-                      strategy={{
-                        ...position.strategy,
-                        name: position.strategy.protocolName,
-                        chain: position.strategy.networkName,
-                      }}
-                    />
+            {/* Gas Fees */}
+            <div className="flex items-center justify-between">
+              <span className="text-sublabel">Gas Fees:</span>
+              <span className="text-textSuccess">$0 (Covered by Ymax)</span>
+            </div>
 
-                    {/* Current and Target */}
-                    <div className="flex items-center space-x-8">
-                      <div className="text-right">
-                        <div className="text-lg font-medium text-white">
-                          {position.actualAllocation.toFixed(0)}%
-                        </div>
-                      </div>
-
-                      <ArrowRight className="w-4 h-4 text-white/70" />
-
-                      <div className="text-right">
-                        <div
-                          className="text-lg font-medium"
-                          style={{ color: '#5DD4A5' }}
-                        >
-                          {position.targetAllocation.toFixed(0)}%
-                        </div>
-                        <div className="text-sm text-slate-400">
-                          ${' '}
-                          {stringifyValue(
-                            (position.balance *
-                              BigInt(position.targetAllocation)) /
-                              BigInt(100),
-                            'nat',
-                            6,
-                            0,
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Gas Fees */}
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-slate-400">Gas Fees:</span>
-                <span className="text-white">$0 (Covered by Ymax)</span>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex space-x-3 pt-4">
-                <Button
-                  variant="outline"
-                  onClick={() => onOpenChange(false)}
-                  className="px-8"
-                >
-                  Back
-                </Button>
-                <Button
-                  onClick={handleRebalance}
-                  className="flex-1 text-slate-800"
-                  style={{ backgroundColor: '#5DD4A5' }}
-                >
-                  Rebalance
-                </Button>
-              </div>
+            {/* Action Buttons */}
+            <div className="flex space-x-3 pt-4">
+              <Button variant="secondary" onClick={() => onOpenChange(false)}>
+                Back
+              </Button>
+              <Button onClick={handleRebalance} className="flex-1">
+                Rebalance
+              </Button>
             </div>
           </>
         );
@@ -188,11 +135,7 @@ const RebalanceModal: React.FC<RebalanceModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={`max-w-2xl ${state !== 'form' ? 'border-none bg-slate-900/95 backdrop-blur-sm' : ''}`}
-      >
-        {renderContent()}
-      </DialogContent>
+      <DialogContent className={`max-w-2xl`}>{renderContent()}</DialogContent>
     </Dialog>
   );
 };

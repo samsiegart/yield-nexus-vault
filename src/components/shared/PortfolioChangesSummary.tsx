@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { SelectedStrategy } from '@/types/portfolio';
 import { stringifyValue } from '@agoric/web-components';
-import StrategyDisplay from '@/components/ui/strategy-display';
+import StrategyDisplay from '@/components/shared/StrategyDisplay';
 import {
   Table,
   TableBody,

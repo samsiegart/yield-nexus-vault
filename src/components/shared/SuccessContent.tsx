@@ -27,10 +27,8 @@ const SuccessContent: React.FC<SuccessContentProps> = ({
 
       {/* Success Text */}
       <div className="text-center space-y-4 mb-8">
-        <h2 className="text-2xl font-medium text-white">
-          {title}
-        </h2>
-        <div className="space-y-2 text-slate-400 max-w-md">
+        <h2 className="text-2xl font-medium text-white">{title}</h2>
+        <div className="space-y-2 text-sublabel max-w-md">
           {description.map((text, index) => (
             <p key={index}>{text}</p>
           ))}
@@ -39,11 +37,7 @@ const SuccessContent: React.FC<SuccessContentProps> = ({
 
       {/* Return Button */}
       {onReturnToDashboard && (
-        <Button
-          onClick={onReturnToDashboard}
-          className="px-6"
-          style={{ backgroundColor: '#5DD4A5' }}
-        >
+        <Button onClick={onReturnToDashboard} className="px-6">
           <ArrowLeft className="w-4 h-4 mr-2" />
           Return to Dashboard
         </Button>

@@ -119,12 +119,30 @@ const StrategyDashboard: React.FC = () => {
 
   const handleRebalance = (targetAllocation, onSuccess, onError) => {
     const offerId = Date.now();
+    if (!portfolioOfferId) {
+      toast({
+        title: 'Portfolio Not Found',
+        description: 'Unable to find your portfolio.',
+        variant: 'destructive',
+      });
+      onError();
+      return;
+    }
+    if (!walletConnection) {
+      toast({
+        title: 'Wallet Not Connected',
+        description: 'Please connect your wallet to continue',
+        variant: 'destructive',
+      });
+      onError();
+      return;
+    }
 
     walletConnection.makeOffer(
       {
         source: 'continuing',
         invitationMakerName: 'Rebalance',
-        previousOffer: data.portfolioOfferId,
+        previousOffer: portfolioOfferId,
       },
       {},
       {
@@ -676,7 +694,6 @@ const StrategyDashboard: React.FC = () => {
         open={showRebalanceDialog}
         onOpenChange={setShowRebalanceDialog}
         onRebalance={handleRebalance}
-        positions={unifiedPositions}
       />
     </div>
   );

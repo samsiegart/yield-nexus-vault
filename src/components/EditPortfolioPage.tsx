@@ -36,7 +36,7 @@ import { capitalize } from '@/lib/utils';
 import { stringifyValue } from '@agoric/web-components';
 import Divider from './ui/divider';
 import { ErrorState, LoadingState } from '@/components/shared/DataState';
-import ProgressView from './shared/ProgressView';
+import ProgressView from '@/components/shared/ProgressView';
 
 type EditStep = 'edit' | 'summary' | 'interstitial';
 
@@ -336,8 +336,8 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = () => {
       case 'interstitial':
         return (
           <ProgressView
-            header="Reallocation in progress..."
-            message="Please approve the offer in your wallet."
+            title="Reallocation in progress..."
+            description={['Please approve the offer in your wallet.']}
           />
         );
       default:

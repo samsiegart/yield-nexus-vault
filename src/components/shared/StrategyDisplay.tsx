@@ -1,10 +1,10 @@
 import React from 'react';
-import { Badge } from './badge';
+import { Badge } from '@/components/ui/badge';
 import { capitalize } from '@/lib/utils';
 import ProtocolIcon from '../shared/ProtocolIcon';
-import TruncatedText from '../shared/TruncatedText';
-import ApyDisplay from '../shared/ApyDisplay';
-import NetworkDisplay from '../shared/NetworkDisplay';
+import TruncatedText from '@/components/shared/TruncatedText';
+import NetworkDisplay from '@/components/shared/NetworkDisplay';
+import ApyDisplay from '@/components/shared/ApyDisplay';
 
 interface Strategy {
   protocolId: string;
