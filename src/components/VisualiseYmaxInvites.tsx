@@ -84,7 +84,7 @@ const VisualiseTokens: React.FC = () => {
             </div>
             <div className="flex items-end">
               <Button onClick={fetchData} disabled={loading || !accessToken.trim()}>
-                {loading ? "Loading…" : "Get Issues Tokens"}
+                {loading ? "Loading…" : "Get Issued Tokens"}
               </Button>
             </div>
           </div>
