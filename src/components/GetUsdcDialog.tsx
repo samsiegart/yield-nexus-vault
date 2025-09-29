@@ -14,11 +14,8 @@ export const GetUsdcDialog: React.FC = () => {
   const { address } = useWalletManager();
 
   return (
-    <Dialog open={isOpen} onOpenChange={closeDialog}>
-      <DialogContent
-        className="max-w-[520px] p-0 overflow-hidden z-10"
-        overlayClassName="z-10"
-      >
+    <Dialog open={isOpen} onOpenChange={closeDialog} modal={false}>
+      <DialogContent className="max-w-[520px] p-0 overflow-hidden">
         <div className="p-4 border-b border-slate-700">
           <h3 className="text-white font-medium">Get USDC</h3>
           <p className="text-slate-400 text-sm">Bridge or swap into USDC.</p>
@@ -38,6 +35,7 @@ export const GetUsdcDialog: React.FC = () => {
                 }
               >
                 <SkipWidget
+                  modalZIndex={60}
                   theme={{
                     brandColor: '#73F9C4', // Your button-default color
                     borderRadius: {

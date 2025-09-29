@@ -6533,9 +6533,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@skip-go/client@npm:1.5.7":
-  version: 1.5.7
-  resolution: "@skip-go/client@npm:1.5.7"
+"@skip-go/client@npm:1.5.8":
+  version: 1.5.8
+  resolution: "@skip-go/client@npm:1.5.8"
   dependencies:
     "@cosmjs/amino": "npm:0.33.1"
     "@cosmjs/cosmwasm-stargate": "npm:0.33.1"
@@ -6552,13 +6552,13 @@ __metadata:
   peerDependencies:
     "@solana/web3.js": ^1.95.8
     viem: 2.x
-  checksum: 10c0/535c4403fc4647e2f92e26f14c3ff902f763e0847588ccfaff5c5693cf5df77516d5067266bac3e4596e6e78280e1240f9c6a63cdf0bf9b519f19b6f7abebf2f
+  checksum: 10c0/3fab10517a85de057ee6a556f088e42ff7d6d2bdaea8f3daff3192366fcd8f51c0d61058fbf4924446d96c630444e51750df63b60db165795fb361e0bfcf551a
   languageName: node
   linkType: hard
 
-"@skip-go/widget@npm:^3.14.11":
-  version: 3.14.11
-  resolution: "@skip-go/widget@npm:3.14.11"
+"@skip-go/widget@npm:^3.14.12":
+  version: 3.14.12
+  resolution: "@skip-go/widget@npm:3.14.12"
   dependencies:
     "@amplitude/analytics-browser": "npm:^2.11.12"
     "@amplitude/plugin-session-replay-browser": "npm:^1.16.5"
@@ -6575,7 +6575,7 @@ __metadata:
     "@penumbra-zone/protobuf": "npm:^7.2.0"
     "@penumbra-zone/transport-dom": "npm:^7.5.0"
     "@r2wc/react-to-web-component": "npm:^2.0.3"
-    "@skip-go/client": "npm:1.5.7"
+    "@skip-go/client": "npm:1.5.8"
     "@solana/spl-token": "npm:^0.4.8"
     "@solana/wallet-adapter-ledger": "npm:^0.9.25"
     "@solana/wallet-adapter-react": "npm:^0.15.39"
@@ -6606,7 +6606,7 @@ __metadata:
     react-dom: ">=17.0.0"
     viem: ^2.21.55
     wagmi: ^2.14.1
-  checksum: 10c0/3bd4b87ea67d70c8c103410605f1cab6544ff816f60c4676e9e87e218e157faaaff046c53ca7fe42eb5c6def29315963020581781dd25e305dff0e48493d2823
+  checksum: 10c0/f07aa259704c11d52108438cb3a4575543267116edf1ab511a7122d494f8addbf91736ef843c041d4a9800220b0f348ceed7a7caba70429ac526123e1aaff938
   languageName: node
   linkType: hard
 
@@ -19614,7 +19614,7 @@ __metadata:
     "@radix-ui/react-toggle": "npm:^1.1.0"
     "@radix-ui/react-toggle-group": "npm:^1.1.0"
     "@radix-ui/react-tooltip": "npm:^1.1.4"
-    "@skip-go/widget": "npm:^3.14.11"
+    "@skip-go/widget": "npm:^3.14.12"
     "@tailwindcss/typography": "npm:^0.5.15"
     "@tanstack/react-query": "npm:^5.89.0"
     "@types/node": "npm:^22.5.5"
