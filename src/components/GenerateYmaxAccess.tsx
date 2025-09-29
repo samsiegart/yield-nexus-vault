@@ -6,29 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CheckCircle2, AlertTriangle, Copy, Link as LinkIcon } from "lucide-react";
+import jsonFetch from "@/utils/jsonFetch";
+import { TOKEN_AUTHENTICATOR_API_URL } from "@/constants/ymax";
 
-const TOKEN_AUTHENTICATOR_API_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8787";
-
-
-// Simple JSON fetch with timeout
-async function jsonFetch(input: RequestInfo | URL, init?: RequestInit) {
-  const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), 15_000);
-  try {
-    const res = await fetch(input, {
-      ...init,
-      signal: controller.signal,
-      headers: {
-        "Content-Type": "application/json",
-        ...(init?.headers || {}),
-      },
-    });
-    const data = await res.json().catch(() => ({}));
-    return { res, data } as { res: Response; data: any };
-  } finally {
-    clearTimeout(id);
-  }
-}
 
 const GenerateYmaxAccessInvite: React.FC = () => {
   const [email, setEmail] = useState("");

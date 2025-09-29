@@ -1,0 +1,1 @@
+export const TOKEN_AUTHENTICATOR_API_URL: string = "http://localhost:8787";

@@ -1,57 +1,61 @@
-import React from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams, Navigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
-import { useWalletManager } from '@/hooks/useWalletManager';
-
-/**
- * ClaimYmaxGate
- *
- * Reads a `token` from the URL query string, validates it with your API,
- * and conditionally renders the "Claim Ymax" page. If invalid/missing,
- * it redirects to /404.
- *
- * Expected API:
- *   GET `${API_BASE}/ymax/validate?token=...` -> { ok: true } when valid
- *   POST `${API_BASE}/ymax/claim` with JSON { token } -> { ok: true }
- *
- * Configure API base via Vite env:
- *   VITE_API_BASE_URL=https://api.example.com
- */
-
-const TOKEN_AUTHENTICATOR_API_URL = 'http://localhost:8787';
-const CLAIM_BACKEND_URL = 'https://followmain.agoric.net';
+import { Input } from "@/components/ui/input";
+import { useWalletManager } from "@/hooks/useWalletManager";
+import jsonFetch from "@/utils/jsonFetch";
+import { TOKEN_AUTHENTICATOR_API_URL } from "@/constants/ymax";
 
 
-// Utility: fetch with AbortController & JSON response
-async function jsonFetch(input: RequestInfo | URL, init?: RequestInit) {
-  const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), 15_000); // 15s timeout
-  try {
-    const res = await fetch(input, { ...init, signal: controller.signal, headers: { "Content-Type": "application/json", ...(init?.headers || {}) } });
-    const data = await res
-      .json()
-      .catch(() => ({}));
-    return { res, data } as { res: Response; data: any };
-  } finally {
-    clearTimeout(id);
-  }
+
+function nextStepsChecklist() {
+  return (
+    <div className="bg-slate-900/50 border border-slate-700 rounded-lg p-4" style={{ marginTop: '40px' }}>
+      <h2 className="text-white font-semibold mb-3">
+        ✅ What to Do Once You Have Your Ymax Beta Access Token:
+      </h2>
+      <ul className="list-disc list-inside space-y-2 text-sublabel text-sm">
+            <li>
+              <span className="text-white">Fund your Agoric address with USDC</span>
+              <br />
+              <span className="text-sublabel ml-10">
+                Use <strong><a href="https://express.noble.xyz/transfer" target="_blank" rel="noreferrer" className="underline text-blue-400">Fast USDC</a></strong> for a quick top-up.
+              </span>
+            </li>
+            <li>
+              <span className="text-white">Go to the Ymax app</span>
+              <br />
+              <span className="text-sublabel ml-10">
+                <a href="https://ymax.app" target="_blank" rel="noreferrer" className="underline text-blue-400">
+                  Launch App → Ymax.app
+                </a>
+              </span>
+            </li>
+            <li>
+              <span className="text-white">Create your portfolio</span>
+              <br />
+              <span className="text-sublabel ml-10">
+                Deploy capital, set strategy, and experience seamless multi-chain execution.
+              </span>
+            </li>
+          </ul>
+        </div>
+  )
 }
 
 export default function ClaimYmaxGate() {
   const [params] = useSearchParams();
   const token = params.get("token") || "";
 
-  const [status, setStatus] = useState<"idle" | "loading" | "valid" | "invalid" | "error">("idle");
+  const [status, setStatus] =
+    useState<"idle" | "loading" | "valid" | "invalid" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string>("");
   const validatedTokenRef = useRef<string>("");
   const { address } = useWalletManager();
-
-  console.log("address", address);
 
   // kick off validation when token changes
   useEffect(() => {
@@ -70,20 +74,25 @@ export default function ClaimYmaxGate() {
           credentials: "include",
           body: JSON.stringify({ token, requireOneTime: true }),
         });
-        if (!cancelled && res.ok && (data?.ok === true)) {
+        if (!cancelled && res.ok && data?.ok === true) {
           validatedTokenRef.current = token;
           setStatus("valid");
           return;
         }
         if (!cancelled) {
           setStatus("invalid");
-          setErrorMsg(data?.message || data?.reason || "This invite link is not valid or has expired.");
-          return;
+          setErrorMsg(
+            data?.message || data?.reason || "This invite link is not valid or has expired.",
+          );
         }
       } catch (err: any) {
         if (!cancelled) {
           setStatus("error");
-          setErrorMsg(err?.name === "AbortError" ? "Network timeout. Please try again." : "Something went wrong while validating.");
+          setErrorMsg(
+            err?.name === "AbortError"
+              ? "Network timeout. Please try again."
+              : "Something went wrong while validating.",
+          );
         }
       }
     })();
@@ -93,7 +102,6 @@ export default function ClaimYmaxGate() {
     };
   }, [token]);
 
-  // Navigate to 404 for invalid/missing token
   if (status === "invalid") {
     return <Navigate to="/404" replace />;
   }
@@ -104,9 +112,8 @@ export default function ClaimYmaxGate() {
         <CardHeader>
           <div className="flex items-center gap-3">
             <CheckCircle2 className="w-6 h-6 text-green-400" />
-            <h1 className="text-2xl font-heading text-white">Claim Ymax</h1>
+            <h1 className="text-2xl font-heading text-white">Claim your Access Token</h1>
           </div>
-          <p className="text-sublabel mt-2">Redeem your invite to get access.</p>
         </CardHeader>
 
         <CardContent>
@@ -123,23 +130,21 @@ export default function ClaimYmaxGate() {
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>Validation failed</AlertTitle>
               <AlertDescription>
-                {errorMsg || "We couldn’t validate your token right now. Please refresh and try again."}
+                {errorMsg ||
+                  "We couldn’t validate your token right now. Please refresh and try again."}
               </AlertDescription>
             </Alert>
           )}
 
           {status === "valid" && (
             <div className="space-y-6">
-              <p className="text-white/80">
-                Your invite looks good. Click the button below to claim your access.
-              </p>
-              <ClaimButton tokenRef={validatedTokenRef} walletAddress={address} />
+              
+              <ClaimButton tokenRef={validatedTokenRef} connectedWalletAddress={address} />
             </div>
           )}
         </CardContent>
 
         <CardFooter className="justify-center text-center text-sublabel text-xs">
-          {/* Avoid leaking the token anywhere in the UI/logs */}
           {status === "loading" && <span>Validating your invite…</span>}
         </CardFooter>
       </Card>
@@ -147,29 +152,42 @@ export default function ClaimYmaxGate() {
   );
 }
 
-/**
- * ClaimButton – isolated so it can hold its own local state without re-running validation.
- */
-function ClaimButton({ tokenRef, walletAddress }: { tokenRef: React.MutableRefObject<string>; walletAddress: string | null }) {
+function ClaimButton({
+  tokenRef,
+  connectedWalletAddress,
+}: {
+  tokenRef: React.MutableRefObject<string>;
+  connectedWalletAddress: string | null;
+}) {
   const [claiming, setClaiming] = useState(false);
   const [claimed, setClaimed] = useState(false);
   const [error, setError] = useState<string>("");
 
+  const [userWallet, setUserWallet] = useState<string>("");
+
+  useEffect(() => {
+    if (connectedWalletAddress) {
+      setUserWallet(prev => (prev ? prev : connectedWalletAddress));
+    }
+  }, [connectedWalletAddress]);
+
+  const addressPresent = userWallet.trim().length > 0;
+  const looksValid = addressPresent && (userWallet.startsWith("agoric1") || userWallet.length > 20);
+
+  const disabled = claiming || !looksValid;
+
   const handleClaim = async () => {
+    if (!looksValid) return;
     setError("");
     setClaiming(true);
     try {
-
-      // Claim will hit our backend api which will first consume the token and then give access (upoc, ubld and wallet provision)
-
-
-      const { res, data } = await jsonFetch(`${CLAIM_BACKEND_URL}/claim-ymax-access`, {
+      const { res, data } = await jsonFetch(`${TOKEN_AUTHENTICATOR_API_URL}/consume`, {
         method: "POST",
         credentials: "include",
-        body: JSON.stringify({ token: tokenRef.current, walletAddress: walletAddress }),
+        body: JSON.stringify({ token: tokenRef.current, walletAddress: userWallet }),
       });
 
-      if (res.ok && (data?.ok === true)) {
+      if (res.ok && data?.ok === true) {
         setClaimed(true);
       } else {
         const reason = data?.reason;
@@ -180,7 +198,11 @@ function ClaimButton({ tokenRef, walletAddress }: { tokenRef: React.MutableRefOb
         setError(message);
       }
     } catch (err: any) {
-      setError(err?.name === "AbortError" ? "Network timeout. Please try again." : "Something went wrong while claiming.");
+      setError(
+        err?.name === "AbortError"
+          ? "Network timeout. Please try again."
+          : "Something went wrong while claiming.",
+      );
     } finally {
       setClaiming(false);
     }
@@ -188,24 +210,56 @@ function ClaimButton({ tokenRef, walletAddress }: { tokenRef: React.MutableRefOb
 
   if (claimed) {
     return (
-      <Alert className="border-green-500/40">
-        <CheckCircle2 className="h-4 w-4" />
-        <AlertTitle>Success</AlertTitle>
-        <AlertDescription>Your Ymax access has been claimed.</AlertDescription>
-      </Alert>
+      <>
+      <div className="space-y-6">
+        <Alert className="border-green-500/40 mt-10">
+          <CheckCircle2 className="h-4 w-4" />
+          <AlertTitle>Success</AlertTitle>
+          <AlertDescription>Your Ymax access has been claimed.</AlertDescription>
+        </Alert>
+      </div>
+      {nextStepsChecklist()}
+      </>
     );
   }
 
   return (
     <div className="space-y-3">
-      <Button className="w-full h-12 text-base rounded-button" onClick={handleClaim} disabled={claiming}>
-        {claiming ? "Claiming…" : "Claim Ymax"}
+      <div className="mt-4">
+        <label className="block text-sm text-sublabel mb-1">Input wallet address</label>
+        <Input
+          value={userWallet}
+          onChange={(e) => setUserWallet(e.target.value)}
+          placeholder="agoric1..."
+          className="bg-transparent text-white"
+        />
+        {!addressPresent && (
+          <p className="text-sublabel text-xs mt-1">Enter an address or connect your wallet.</p>
+        )}
+        {addressPresent && !looksValid && (
+          <p className="text-yellow-400 text-xs mt-1">
+            This doesn’t look like a valid Agoric address; please double-check.
+          </p>
+        )}
+      </div>
+
+      <Button
+        className="w-full h-12 text-base rounded-button"
+        onClick={handleClaim}
+        disabled={disabled}
+        title={!looksValid ? "Please enter or connect a wallet address" : undefined}
+      >
+        {claiming ? "Claiming…" : "Claim Ymax Access"}
       </Button>
+
+      {nextStepsChecklist()}
+
       {error && (
         <p className="text-red-400 text-sm text-center" role="alert">
           {error}
         </p>
       )}
+        
     </div>
   );
 }
