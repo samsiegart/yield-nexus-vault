@@ -1,11 +1,14 @@
 import React from 'react';
 
-interface ProgressViewProps {
-  header: string;
-  message: string;
+interface ProgressContentProps {
+  title: string;
+  description: string[];
 }
 
-const ProgressView: React.FC<ProgressViewProps> = ({ header, message }) => {
+const ProgressContent: React.FC<ProgressContentProps> = ({
+  title,
+  description,
+}) => {
   return (
     <div className="flex flex-col items-center justify-center py-8 px-4">
       {/* Loading Spinner */}
@@ -35,13 +38,15 @@ const ProgressView: React.FC<ProgressViewProps> = ({ header, message }) => {
 
       {/* Progress Text */}
       <div className="text-center space-y-4">
-        <h2 className="text-2xl font-medium text-white">{header}</h2>
-        <div className="space-y-2 text-sublabel text-center">
-          <p>{message}</p>
+        <h2 className="text-2xl font-medium text-white">{title}</h2>
+        <div className="space-y-2 text-sublabel">
+          {description.map((text, index) => (
+            <p key={index}>{text}</p>
+          ))}
         </div>
       </div>
     </div>
   );
 };
 
-export default ProgressView;
+export default ProgressContent;

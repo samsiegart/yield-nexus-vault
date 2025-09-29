@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
+import type { SelectedStrategy } from '@/types/portfolio';
 import PortfolioChangesSummary from '@/components/shared/PortfolioChangesSummary';
 import { stringifyValue } from '@agoric/web-components';
+import Divider from './ui/divider';
 
 interface EditPortfolioSummaryViewProps {
   selectedStrategies: SelectedStrategy[];
@@ -75,7 +76,7 @@ const EditPortfolioSummaryView: React.FC<EditPortfolioSummaryViewProps> = ({
   const formatUsd = (amount: bigint) => `$${stringifyValue(amount, 'nat', 6)}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header */}
       <div>
         <h2 className="text-2xl font-heading text-white">
@@ -86,12 +87,16 @@ const EditPortfolioSummaryView: React.FC<EditPortfolioSummaryViewProps> = ({
         </p>
       </div>
 
-      {/* Portfolio Changes Table */}
-      <PortfolioChangesSummary
-        strategies={allStrategiesToShow}
-        currentAllocations={currentAllocations}
-        initialFunding={totalPortfolioValue}
-      />
+      <div>
+        {/* Portfolio Changes Table */}
+        <PortfolioChangesSummary
+          strategies={allStrategiesToShow}
+          currentAllocations={currentAllocations}
+          initialFunding={totalPortfolioValue}
+        />
+
+        <Divider variant="muted" />
+      </div>
 
       {/* Total Value */}
       <div className="flex items-center justify-between">
@@ -108,11 +113,13 @@ const EditPortfolioSummaryView: React.FC<EditPortfolioSummaryViewProps> = ({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-between gap-3 pt-1">
+      <div className="flex gap-3 pt-1">
         <Button variant="secondary" onClick={onBack}>
           Back
         </Button>
-        <Button onClick={onConfirm}>Confirm Changes</Button>
+        <Button className="flex-1" onClick={onConfirm}>
+          Confirm Changes
+        </Button>
       </div>
     </div>
   );
