@@ -63,7 +63,7 @@ const VisualiseTokens: React.FC = () => {
     <div className="container mx-auto px-4 py-10">
       <Card className="max-w-4xl mx-auto">
         <CardHeader>
-          <h1 className="text-2xl font-heading text-white">Visualise Tokens</h1>
+          <h1 className="text-2xl font-heading text-white">Issued Tokens</h1>
           <p className="text-sublabel mt-2 mb-4">
             Enter your admin access key to see issued tokens.
           </p>
@@ -84,7 +84,7 @@ const VisualiseTokens: React.FC = () => {
             </div>
             <div className="flex items-end">
               <Button onClick={fetchData} disabled={loading || !accessToken.trim()}>
-                {loading ? "Loading…" : "Visualise Access Invites"}
+                {loading ? "Loading…" : "Get Issues Tokens"}
               </Button>
             </div>
           </div>
