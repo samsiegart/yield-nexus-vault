@@ -135,7 +135,7 @@ const StrategyDashboard: React.FC = () => {
       toast({
         title: 'Portfolio Not Found',
         description:
-          'A portfolio must be created before making a quick deposit.',
+          'A portfolio must be created before making a quick withdraw.',
         variant: 'destructive',
       });
       return;
