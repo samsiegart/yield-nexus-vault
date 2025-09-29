@@ -21,6 +21,7 @@ import { useToast } from '@/hooks/use-toast';
 import { WalletConnectionDialog } from '@/components/WalletConnectionDialog';
 import { GetUsdcDialog } from '@/components/GetUsdcDialog';
 import { useWalletStore } from '@/store/wallet';
+import GenerateYmaxAccessInvite from './components/GenerateYmaxAccess';
 
 const queryClient = new QueryClient();
 
@@ -131,6 +132,14 @@ const InnerApp = () => {
               element={
                 <Layout>
                   <ClaimYmaxGate />
+                </Layout>
+              }
+            />
+            <Route
+              path="/generate-ymax-invite"
+              element={
+                <Layout>
+                  <GenerateYmaxAccessInvite />
                 </Layout>
               }
             />
