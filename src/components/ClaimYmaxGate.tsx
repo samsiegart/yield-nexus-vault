@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
+import { useWalletManager } from '@/hooks/useWalletManager';
 
 /**
  * ClaimYmaxGate
@@ -22,7 +23,8 @@ import { CheckCircle2, AlertTriangle } from "lucide-react";
  *   VITE_API_BASE_URL=https://api.example.com
  */
 
-const TOKEN_AUTHENTICATOR_API_URL = import.meta.env.TOKEN_AUTHENTICATOR_API_URL;
+const TOKEN_AUTHENTICATOR_API_URL = 'http://localhost:8787';
+const CLAIM_BACKEND_URL = 'https://followmain.agoric.net';
 
 
 // Utility: fetch with AbortController & JSON response
@@ -47,6 +49,9 @@ export default function ClaimYmaxGate() {
   const [status, setStatus] = useState<"idle" | "loading" | "valid" | "invalid" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string>("");
   const validatedTokenRef = useRef<string>("");
+  const { address } = useWalletManager();
+
+  console.log("address", address);
 
   // kick off validation when token changes
   useEffect(() => {
@@ -128,7 +133,7 @@ export default function ClaimYmaxGate() {
               <p className="text-white/80">
                 Your invite looks good. Click the button below to claim your access.
               </p>
-              <ClaimButton tokenRef={validatedTokenRef} />
+              <ClaimButton tokenRef={validatedTokenRef} walletAddress={address} />
             </div>
           )}
         </CardContent>
@@ -145,7 +150,7 @@ export default function ClaimYmaxGate() {
 /**
  * ClaimButton – isolated so it can hold its own local state without re-running validation.
  */
-function ClaimButton({ tokenRef }: { tokenRef: React.MutableRefObject<string> }) {
+function ClaimButton({ tokenRef, walletAddress }: { tokenRef: React.MutableRefObject<string>; walletAddress: string | null }) {
   const [claiming, setClaiming] = useState(false);
   const [claimed, setClaimed] = useState(false);
   const [error, setError] = useState<string>("");
@@ -155,13 +160,13 @@ function ClaimButton({ tokenRef }: { tokenRef: React.MutableRefObject<string> })
     setClaiming(true);
     try {
 
-      // Claim will hit our backend api which will first consume the token and then give access (upoc and wallet provision)
+      // Claim will hit our backend api which will first consume the token and then give access (upoc, ubld and wallet provision)
 
-      
-      const { res, data } = await jsonFetch(`${TOKEN_AUTHENTICATOR_API_URL}/consume`, {
+
+      const { res, data } = await jsonFetch(`${CLAIM_BACKEND_URL}/claim-ymax-access`, {
         method: "POST",
         credentials: "include",
-        body: JSON.stringify({ token: tokenRef.current }),
+        body: JSON.stringify({ token: tokenRef.current, walletAddress: walletAddress }),
       });
 
       if (res.ok && (data?.ok === true)) {
