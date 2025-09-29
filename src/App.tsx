@@ -12,6 +12,7 @@ import Activity from './pages/Activity';
 import NotFound from './pages/NotFound';
 import EditPortfolioPage from './components/EditPortfolioPage';
 import CreatePortfolioView from './components/CreatePortfolioView';
+import ClaimYmaxGate from './components/ClaimYmaxGate';
 import { setupPortfolioWatcher } from './portfolioWatcher';
 import { FeedbackButton } from './components/FeedbackButton';
 import { useWalletManager } from './hooks/useWalletManager';
@@ -122,6 +123,14 @@ const InnerApp = () => {
               element={
                 <Layout>
                   <CreatePortfolioView />
+                </Layout>
+              }
+            />
+            <Route
+              path="/claim-ymax"
+              element={
+                <Layout>
+                  <ClaimYmaxGate />
                 </Layout>
               }
             />
