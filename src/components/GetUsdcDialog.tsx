@@ -28,7 +28,7 @@ export const GetUsdcDialog: React.FC = () => {
       closeDialog();
       // Show a success toast; include a link if provided by Skip
       toast({
-        title: 'Transfer initiated',
+        title: 'Transfer Completed',
         description: (
           <>
             {destinationAddress ? (
