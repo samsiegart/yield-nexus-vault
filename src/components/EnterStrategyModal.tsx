@@ -181,6 +181,23 @@ const EnterStrategyModal: React.FC<EnterStrategyModalProps> = ({
         if (update.status === 'accepted') {
           console.log('Reallocation successful');
         } else if (update.status === 'error' || update.status === 'rejected') {
+          const errorMessage =
+            update.data &&
+            typeof update.data === 'object' &&
+            'message' in update.data
+              ? (update.data as { message: string }).message
+              : undefined;
+          const errorStr = String(errorMessage || '').toLowerCase();
+
+          // UNTIL: @https://github.com/agoric-labs/ymax-poc-ui/issues/58
+          // Treat "invalid string" error as success
+          if (errorStr.includes('invalid string')) {
+            console.log(
+              'Reallocation successful (invalid string error treated as success)',
+            );
+            return;
+          }
+
           console.error('Reallocation failed:', update);
         }
       },
