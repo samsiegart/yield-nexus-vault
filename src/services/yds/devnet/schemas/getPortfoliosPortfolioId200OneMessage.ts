@@ -6,11 +6,11 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type GetPortfoliosPortfolioId200Message =
-  (typeof GetPortfoliosPortfolioId200Message)[keyof typeof GetPortfoliosPortfolioId200Message];
+export type GetPortfoliosPortfolioId200OneMessage =
+  (typeof GetPortfoliosPortfolioId200OneMessage)[keyof typeof GetPortfoliosPortfolioId200OneMessage];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
-export const GetPortfoliosPortfolioId200Message = {
+export const GetPortfoliosPortfolioId200OneMessage = {
   Portfolio_summary_retrieved_successfully:
     'Portfolio summary retrieved successfully',
 } as const;

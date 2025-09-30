@@ -8,6 +8,8 @@
 
 export * from './errorResponse';
 export * from './errorResponseDetails';
+export * from './flowStatusRecord';
+export * from './getPortfoliosPortfolioIdActivity200';
 export * from './getOptimizationCandidatesMode';
 export * from './getOptimizationCandidatesParams';
 export * from './getPortfoliosByWalletWalletAddress200';
@@ -16,12 +18,12 @@ export * from './getPortfoliosByWalletWalletAddress200DataLatestSnapshot';
 export * from './getPortfoliosByWalletWalletAddress200DataLatestSnapshotBalances';
 export * from './getPortfoliosByWalletWalletAddress200DataTargetAllocation';
 export * from './getPortfoliosByWalletWalletAddress200Message';
-export * from './getPortfoliosPortfolioId200';
-export * from './getPortfoliosPortfolioId200Data';
-export * from './getPortfoliosPortfolioId200DataLatestSnapshot';
-export * from './getPortfoliosPortfolioId200DataLatestSnapshotBalances';
-export * from './getPortfoliosPortfolioId200DataTargetAllocation';
-export * from './getPortfoliosPortfolioId200Message';
+export * from './getPortfoliosPortfolioId200One';
+export * from './getPortfoliosPortfolioId200OneData';
+export * from './getPortfoliosPortfolioId200OneDataLatestSnapshot';
+export * from './getPortfoliosPortfolioId200OneDataLatestSnapshotBalances';
+export * from './getPortfoliosPortfolioId200OneDataTargetAllocation';
+export * from './getPortfoliosPortfolioId200OneMessage';
 export * from './getPortfoliosPortfolioIdHistory200';
 export * from './getPortfoliosPortfolioIdHistory200DataItem';
 export * from './getPortfoliosPortfolioIdHistory200DataItemBalances';
