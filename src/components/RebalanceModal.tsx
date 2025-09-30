@@ -135,7 +135,9 @@ const RebalanceModal: React.FC<RebalanceModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={`max-w-2xl`}>{renderContent()}</DialogContent>
+      <DialogContent className="w-fit max-w-[95vw] max-h-[90vh] overflow-y-auto">
+        {renderContent()}
+      </DialogContent>
     </Dialog>
   );
 };
