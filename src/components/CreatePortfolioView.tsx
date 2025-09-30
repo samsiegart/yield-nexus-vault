@@ -35,6 +35,8 @@ import AvailableOpportunitiesTable from '@/components/shared/AvailableOpportunit
 import NetworkDisplay from './shared/NetworkDisplay';
 import ProtocolIcon from './shared/ProtocolIcon';
 import TruncatedText from './shared/TruncatedText';
+import Welcome from './Welcome';
+import { useWalletStore } from '@/store/wallet';
 
 import { capitalize } from '@/lib/utils';
 
@@ -73,6 +75,8 @@ const usePortfolioValidation = (
 const CreatePortfolioView: React.FC = () => {
   const { walletConnection, chainStorageWatcher: watcher } = useAgoric();
   const { openDialog } = useWalletDialog();
+  const { hasRedirectedToDashboard } = useWalletStore();
+  const [hasClickedGetStarted, setHasClickedGetStarted] = useState(false);
   const [initialFunding, setInitialFunding] = useState<bigint | undefined>(
     undefined,
   );
@@ -89,6 +93,26 @@ const CreatePortfolioView: React.FC = () => {
     (sum, strategy) => sum + strategy.allocation,
     0,
   );
+
+  const usdcPurse = usePurse('usdc');
+  const availableBalance = usdcPurse?.currentAmount.value;
+
+  const { validationErrors, infoMessages, canCreatePortfolio } =
+    usePortfolioValidation(
+      selectedStrategies,
+      totalAllocation,
+      initialFunding,
+      availableBalance,
+    );
+
+  const handleGetStarted = () => {
+    setHasClickedGetStarted(true);
+  };
+
+  // Show welcome screen if user hasn't seen it yet
+  if (!hasRedirectedToDashboard && !hasClickedGetStarted) {
+    return <Welcome onGetStarted={handleGetStarted} />;
+  }
 
   const syncAllocationsFromModel = (list: SelectedStrategy[]) => {
     const weights = modelRef.current.getWeights();
@@ -161,17 +185,6 @@ const CreatePortfolioView: React.FC = () => {
       return syncAllocationsFromModel(prev);
     });
   };
-
-  const usdcPurse = usePurse('usdc');
-  const availableBalance = usdcPurse?.currentAmount.value;
-
-  const { validationErrors, infoMessages, canCreatePortfolio } =
-    usePortfolioValidation(
-      selectedStrategies,
-      totalAllocation,
-      initialFunding,
-      availableBalance,
-    );
 
   const clickCreatePortfolio = () => {
     if (!walletConnection) {
