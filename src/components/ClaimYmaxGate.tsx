@@ -191,19 +191,10 @@ function ClaimButton({
 
       const { res, data } = await jsonFetch(`${baseApiUrl}/claim-ymax-access`, {
         method: "POST",
-        credentials: "include",
         body: JSON.stringify({ access_token: tokenRef.current, walletAddress: userWallet }),
       });
 
-      
-      
-      // const { res, data } = await jsonFetch(`${TOKEN_AUTHENTICATOR_API_URL}/consume`, {
-      //   method: "POST",
-      //   credentials: "include",
-      //   body: JSON.stringify({ c: tokenRef.current, walletAddress: userWallet }),
-      // });
-
-      if (res.ok && data?.ok === true) {
+      if (res.ok && res.status === 200) {
         setClaimed(true);
       } else {
         const reason = data?.reason;
@@ -231,7 +222,7 @@ function ClaimButton({
         <Alert className="border-green-500/40 mt-10">
           <CheckCircle2 className="h-4 w-4" />
           <AlertTitle>Success</AlertTitle>
-          <AlertDescription>Your Ymax access has been claimed.</AlertDescription>
+          <AlertDescription>Your Ymax access token has been claimed.</AlertDescription>
         </Alert>
       </div>
       {nextStepsChecklist()}
