@@ -152,15 +152,25 @@ const StrategyDashboard: React.FC = () => {
         if (update.status === 'accepted') {
           onSuccess();
         } else if (update.status === 'error' || update.status === 'rejected') {
+          const errorMessage =
+            update.data &&
+            typeof update.data === 'object' &&
+            'message' in update.data
+              ? (update.data as { message: string }).message
+              : undefined;
+          const errorStr = String(errorMessage || '').toLowerCase();
+
+          // UNTIL: @https://github.com/agoric-labs/ymax-poc-ui/issues/58
+          // Treat "invalid string" error as success
+          if (errorStr.includes('invalid string')) {
+            onSuccess();
+            return;
+          }
+
           onError();
           toast({
             title: `Rebalance ${update.status}`,
-            description:
-              update.data &&
-              typeof update.data === 'object' &&
-              'message' in update.data
-                ? (update.data as { message: string }).message
-                : undefined,
+            description: errorMessage,
             variant: 'destructive',
           });
         }
@@ -237,19 +247,32 @@ const StrategyDashboard: React.FC = () => {
       },
       update => {
         console.log('Deposit offer update', update);
+
+        const errorMessage =
+          update.data &&
+          typeof update.data === 'object' &&
+          'message' in update.data
+            ? (update.data as { message: string }).message
+            : undefined;
+        const errorStr = String(errorMessage || '').toLowerCase();
+
+        // UNTIL: @https://github.com/agoric-labs/ymax-poc-ui/issues/58
+        // Treat "invalid string" error as success
+        const effectiveStatus =
+          (update.status === 'error' || update.status === 'rejected') &&
+          errorStr.includes('invalid string')
+            ? 'accepted'
+            : update.status;
+
         toast({
-          title: `Offer ${update.status}`,
+          title: `Offer ${effectiveStatus}`,
           // Show description only if message exists (e.g., Error objects)
           description:
-            update.data &&
-            typeof update.data === 'object' &&
-            'message' in update.data
-              ? (update.data as { message: string }).message
-              : undefined,
+            effectiveStatus === 'accepted' ? undefined : errorMessage,
           variant:
-            update.status === 'error' || update.status === 'rejected'
+            effectiveStatus === 'error' || effectiveStatus === 'rejected'
               ? 'destructive'
-              : update.status === 'accepted'
+              : effectiveStatus === 'accepted'
                 ? 'success'
                 : 'default',
         });
