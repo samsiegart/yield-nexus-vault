@@ -8,11 +8,17 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import Icon from '@/components/ui/icon';
+import { Loader2 } from 'lucide-react';
 import { useWalletDialog } from '@/hooks/useWalletDialog';
 
 export const WalletConnectionDialog: React.FC = () => {
-  const { isOpen, closeDialog, isKeplrInstalled, handleKeplrConnect } =
-    useWalletDialog();
+  const {
+    isOpen,
+    closeDialog,
+    isKeplrInstalled,
+    handleKeplrConnect,
+    isConnecting,
+  } = useWalletDialog();
 
   return (
     <Dialog open={isOpen} onOpenChange={closeDialog}>
@@ -46,9 +52,9 @@ export const WalletConnectionDialog: React.FC = () => {
         <div className="mt-2">
           <Button
             onClick={handleKeplrConnect}
-            disabled={!isKeplrInstalled}
+            disabled={!isKeplrInstalled || isConnecting}
             className={`w-full flex items-center justify-between px-4 py-6 text-md ${
-              !isKeplrInstalled
+              !isKeplrInstalled || isConnecting
                 ? 'cursor-not-allowed opacity-60 hover:bg-transparent'
                 : ''
             }`}
@@ -58,7 +64,14 @@ export const WalletConnectionDialog: React.FC = () => {
               <img src="/ui-icons/keplr.svg" alt="Keplr" className="w-6 h-6" />
               <span>Keplr</span>
             </div>
-            {isKeplrInstalled === null ? (
+            {isConnecting ? (
+              <div className="flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin text-textActivated" />
+                <span className="text-xs text-textActivated font-label">
+                  CONNECTING...
+                </span>
+              </div>
+            ) : isKeplrInstalled === null ? (
               <span className="text-xs text-label font-label">CHECKING...</span>
             ) : isKeplrInstalled ? (
               <span className="text-xs text-textActivated bg-textActivated/10 px-2 py-1 rounded-md font-label">
