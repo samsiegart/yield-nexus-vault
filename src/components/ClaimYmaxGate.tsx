@@ -181,6 +181,14 @@ function ClaimButton({
     setError("");
     setClaiming(true);
     try {
+      // TODO: change this link to `https://followmain.agoric.net/claim-ymax-access` once it is up
+
+      // const { res, data } = await jsonFetch(`https://followmain.agoric.net/claim-ymax-access`, {
+      //   method: "POST",
+      //   credentials: "include",
+      //   body: JSON.stringify({ access_token: tokenRef.current, walletAddress: userWallet }),
+      // });
+
       const { res, data } = await jsonFetch(`${TOKEN_AUTHENTICATOR_API_URL}/consume`, {
         method: "POST",
         credentials: "include",
