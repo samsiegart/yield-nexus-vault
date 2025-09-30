@@ -76,9 +76,7 @@ export const getInstruments = async (
 };
 
 export const getGetInstrumentsQueryKey = () => {
-  return [
-    `${YDS_BASE_URL}/instruments`,
-  ] as const;
+  return [`${YDS_BASE_URL}/instruments`] as const;
 };
 
 export const getGetInstrumentsQueryOptions = <
@@ -266,9 +264,7 @@ export const getInstrumentsInstrumentId = async (
 export const getGetInstrumentsInstrumentIdQueryKey = (
   instrumentId?: string,
 ) => {
-  return [
-    `${YDS_BASE_URL}/instruments/${instrumentId}`,
-  ] as const;
+  return [`${YDS_BASE_URL}/instruments/${instrumentId}`] as const;
 };
 
 export const getGetInstrumentsInstrumentIdQueryOptions = <
@@ -461,9 +457,7 @@ export const getHealth = async (
 };
 
 export const getGetHealthQueryKey = () => {
-  return [
-    `${YDS_BASE_URL}/health`,
-  ] as const;
+  return [`${YDS_BASE_URL}/health`] as const;
 };
 
 export const getGetHealthQueryOptions = <
@@ -849,9 +843,7 @@ export const getPortfolios = async (
 };
 
 export const getGetPortfoliosQueryKey = () => {
-  return [
-    `${YDS_BASE_URL}/portfolios`,
-  ] as const;
+  return [`${YDS_BASE_URL}/portfolios`] as const;
 };
 
 export const getGetPortfoliosQueryOptions = <
@@ -1031,9 +1023,7 @@ export const getPortfoliosPortfolioId = async (
 };
 
 export const getGetPortfoliosPortfolioIdQueryKey = (portfolioId?: string) => {
-  return [
-    `${YDS_BASE_URL}/portfolios/${portfolioId}`,
-  ] as const;
+  return [`${YDS_BASE_URL}/portfolios/${portfolioId}`] as const;
 };
 
 export const getGetPortfoliosPortfolioIdQueryOptions = <
@@ -1254,9 +1244,7 @@ export const getPortfoliosByWalletWalletAddress = async (
 export const getGetPortfoliosByWalletWalletAddressQueryKey = (
   walletAddress?: string,
 ) => {
-  return [
-    `${YDS_BASE_URL}/portfolios/by-wallet/${walletAddress}`,
-  ] as const;
+  return [`${YDS_BASE_URL}/portfolios/by-wallet/${walletAddress}`] as const;
 };
 
 export const getGetPortfoliosByWalletWalletAddressQueryOptions = <

@@ -7,8 +7,14 @@ import type { FlowStatusRecord } from '@/services/yds/mainnet/schemas';
 import { formatDistanceToNow } from 'date-fns';
 
 const ActivityView: React.FC = () => {
-  const { inProgressFlows, completedFlows, failedFlows, isLoading, isError, error } =
-    usePortfolioActivity();
+  const {
+    inProgressFlows,
+    completedFlows,
+    failedFlows,
+    isLoading,
+    isError,
+    error,
+  } = usePortfolioActivity();
 
   console.log('[ActivityView] activity data:', {
     inProgressFlows,
@@ -16,7 +22,7 @@ const ActivityView: React.FC = () => {
     failedFlows,
     isLoading,
     isError,
-    error
+    error,
   });
 
   const getFlowTitle = (flow: FlowStatusRecord): string => {
