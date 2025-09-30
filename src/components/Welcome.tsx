@@ -2,8 +2,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import Icon from '@/components/ui/icon';
-import { Badge } from '@/components/ui/badge';
-import { CheckCircle2, Play } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { useInstruments } from '@/hooks/useInstruments';
 import ProtocolIcon from './shared/ProtocolIcon';
 import NetworkDisplay from './shared/NetworkDisplay';
@@ -126,16 +125,19 @@ const Welcome: React.FC<WelcomeProps> = ({ onGetStarted }) => {
                     Array.from({ length: 5 }).map((_, i) => (
                       <div
                         key={i}
-                        className="flex items-center justify-between p-3 rounded-xl bg-white/5 animate-pulse"
+                        className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-transparent animate-pulse min-h-[72px]"
                       >
-                        <div className="flex items-center gap-3 flex-1">
-                          <div className="w-9 h-9 rounded-full bg-white/10" />
-                          <div className="space-y-2 flex-1">
+                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                          <div className="w-8 h-8 rounded-full bg-white/10 flex-shrink-0" />
+                          <div className="flex-1 min-w-0 space-y-2">
+                            <div className="flex items-center gap-2">
+                              <div className="h-3.5 bg-white/10 rounded w-20" />
+                              <div className="h-3 bg-white/10 rounded w-16" />
+                            </div>
                             <div className="h-3 bg-white/10 rounded w-24" />
-                            <div className="h-2 bg-white/10 rounded w-32" />
                           </div>
                         </div>
-                        <div className="h-5 bg-white/10 rounded w-14" />
+                        <div className="h-4 bg-white/10 rounded w-12 ml-4 flex-shrink-0" />
                       </div>
                     ))
                   : topOpportunities.map(instrument => (
