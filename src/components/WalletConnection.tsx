@@ -83,8 +83,8 @@ const WalletConnection = () => {
           <div className="space-y-4">
             <div className="space-y-2">
               <div className="flex items-center border border-borderCard rounded-md">
-                <div className="flex-1 p-3 font-mono text-button-secondary-foreground break-all">
-                  {truncate(address, 16, 16)}
+                <div className="flex-1 p-3 font-mono text-button-secondary-foreground whitespace-nowrap overflow-hidden text-ellipsis">
+                  {truncate(address, 12, 12)}
                 </div>
                 <Button
                   variant="ghost"

@@ -11,6 +11,7 @@ export const useWalletDialog = () => {
   const [isKeplrInstalled, setIsKeplrInstalled] = useState<boolean | null>(
     null,
   );
+  const [isConnecting, setIsConnecting] = useState(false);
 
   // Check Keplr installation on mount
   useEffect(() => {
@@ -37,6 +38,7 @@ export const useWalletDialog = () => {
       return;
     }
 
+    setIsConnecting(true);
     try {
       await connectWallet();
       closeDialog();
@@ -47,6 +49,8 @@ export const useWalletDialog = () => {
         description: 'Failed to connect to Keplr wallet',
         variant: 'destructive',
       });
+    } finally {
+      setIsConnecting(false);
     }
   };
 
@@ -56,5 +60,6 @@ export const useWalletDialog = () => {
     closeDialog,
     isKeplrInstalled,
     handleKeplrConnect,
+    isConnecting,
   };
 };
