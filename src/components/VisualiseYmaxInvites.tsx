@@ -45,9 +45,10 @@ const VisualiseTokens: React.FC = () => {
       } else {
         setErrorMsg(data?.reason || data?.message || "Failed to fetch tokens.");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const error = err as Error;
       setErrorMsg(
-        err?.name === "AbortError"
+        error?.name === "AbortError"
           ? "Request timed out. Please try again."
           : "Unexpected error while fetching tokens."
       );

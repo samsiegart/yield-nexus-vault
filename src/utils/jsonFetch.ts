@@ -8,6 +8,7 @@ export default async function jsonFetch(input: RequestInfo | URL, init?: Request
       headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
     });
     const data = await res.json().catch(() => ({}));
+    //eslint-disable-next-line
     return { res, data } as { res: Response; data: any };
   } finally {
     clearTimeout(id);

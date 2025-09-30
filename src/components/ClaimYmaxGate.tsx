@@ -85,11 +85,12 @@ export default function ClaimYmaxGate() {
             data?.message || data?.reason || "This invite link is not valid or has expired.",
           );
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
+        const error = err as Error;
         if (!cancelled) {
           setStatus("error");
           setErrorMsg(
-            err?.name === "AbortError"
+            error?.name === "AbortError"
               ? "Network timeout. Please try again."
               : "Something went wrong while validating.",
           );
@@ -100,7 +101,7 @@ export default function ClaimYmaxGate() {
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, chainName]);
 
   if (status === "invalid") {
     return <Navigate to="/404" replace />;
@@ -204,9 +205,10 @@ function ClaimButton({
             : data?.message || "Unable to claim at this time.";
         setError(message);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const error = err as Error;
       setError(
-        err?.name === "AbortError"
+        error?.name === "AbortError"
           ? "Network timeout. Please try again."
           : "Something went wrong while claiming.",
       );

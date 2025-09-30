@@ -50,7 +50,7 @@ const GenerateYmaxAccessInvite: React.FC = () => {
     }
 
     try {
-      const body: any = { email: email.trim() };
+      const body: { email: string } = { email: email.trim() };
       const { res, data } = await jsonFetch(`${TOKEN_AUTHENTICATOR_API_URLS[chainName]}/token`, {
         method: "POST",
         headers: {
@@ -67,10 +67,10 @@ const GenerateYmaxAccessInvite: React.FC = () => {
         setOk(false);
         setErrorMsg(data?.reason || data?.message || "Failed to create token.");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setOk(false);
       setErrorMsg(
-        err?.name === "AbortError"
+        (err as Error)?.name === "AbortError"
           ? "Request timed out. Please try again."
           : "Unexpected error while creating token."
       );
