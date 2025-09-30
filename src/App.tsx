@@ -12,6 +12,7 @@ import Activity from './pages/Activity';
 import NotFound from './pages/NotFound';
 import EditPortfolioPage from './components/EditPortfolioPage';
 import CreatePortfolioView from './components/CreatePortfolioView';
+import ClaimYmaxGate from './components/ClaimYmaxGate';
 import { setupPortfolioWatcher } from './portfolioWatcher';
 import { FeedbackButton } from './components/FeedbackButton';
 import { useWalletManager } from './hooks/useWalletManager';
@@ -20,6 +21,7 @@ import { useToast } from '@/hooks/use-toast';
 import { WalletConnectionDialog } from '@/components/WalletConnectionDialog';
 import { GetUsdcDialog } from '@/components/GetUsdcDialog';
 import { useWalletStore } from '@/store/wallet';
+import GenerateYmaxAccessInvite from './components/GenerateYmaxAccess';
 
 const queryClient = new QueryClient();
 
@@ -122,6 +124,22 @@ const InnerApp = () => {
               element={
                 <Layout>
                   <CreatePortfolioView />
+                </Layout>
+              }
+            />
+            <Route
+              path="/claim-ymax"
+              element={
+                <Layout>
+                  <ClaimYmaxGate />
+                </Layout>
+              }
+            />
+            <Route
+              path="/generate-ymax-invite"
+              element={
+                <Layout>
+                  <GenerateYmaxAccessInvite />
                 </Layout>
               }
             />
