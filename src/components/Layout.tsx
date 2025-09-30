@@ -47,7 +47,9 @@ const Layout = ({ children }: LayoutProps) => {
   const shouldRedirectToCreate =
     portfolioKnown &&
     !hasPortfolio &&
-    !['/create-portfolio', '/generate-ymax-invite', '/claim-ymax'].includes(location.pathname);
+    !['/create-portfolio', '/generate-ymax-invite', '/claim-ymax'].includes(
+      location.pathname,
+    );
 
   useEffect(() => {
     if (shouldRedirectToDashboard) {
