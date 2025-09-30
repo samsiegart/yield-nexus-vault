@@ -5,9 +5,10 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useWalletManager } from '@/hooks/useWalletManager';
 import { CheckCircle2, AlertTriangle, Copy, Link as LinkIcon } from "lucide-react";
 import jsonFetch from "@/utils/jsonFetch";
-import { TOKEN_AUTHENTICATOR_API_URL } from "@/constants/ymax";
+import { TOKEN_AUTHENTICATOR_API_URLS } from "@/constants/ymax";
 import VisualiseTokens from "./VisualiseYmaxInvites";
 
 
@@ -19,6 +20,7 @@ const GenerateYmaxAccessInvite: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [issuedToken, setIssuedToken] = useState<string>("");
   const [exp, setExp] = useState<number | null>(null);
+  const { chainName } = useWalletManager();
 
   const claimLink = useMemo(() => {
     if (!issuedToken) return "";
@@ -49,7 +51,7 @@ const GenerateYmaxAccessInvite: React.FC = () => {
 
     try {
       const body: any = { email: email.trim() };
-      const { res, data } = await jsonFetch(`${TOKEN_AUTHENTICATOR_API_URL}/token`, {
+      const { res, data } = await jsonFetch(`${TOKEN_AUTHENTICATOR_API_URLS[chainName]}/token`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${accessToken.trim()}`,

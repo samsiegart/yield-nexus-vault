@@ -5,9 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useWalletManager } from '@/hooks/useWalletManager';
 import { AlertTriangle } from "lucide-react";
 import jsonFetch from "@/utils/jsonFetch";
-import { TOKEN_AUTHENTICATOR_API_URL } from "@/constants/ymax";
+import { TOKEN_AUTHENTICATOR_API_URLS } from "@/constants/ymax";
 
 type VisualiseRecord = {
   key: string;
@@ -22,6 +23,7 @@ const VisualiseTokens: React.FC = () => {
   const [records, setRecords] = useState<VisualiseRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
+  const { chainName } = useWalletManager();
 
   const fetchData = async () => {
     setLoading(true);
@@ -29,7 +31,7 @@ const VisualiseTokens: React.FC = () => {
     setRecords([]);
     try {
       const { res, data } = await jsonFetch(
-        `${TOKEN_AUTHENTICATOR_API_URL}/visualise?limit=500`,
+        `${TOKEN_AUTHENTICATOR_API_URLS[chainName]}/visualise?limit=500`,
         {
           method: "GET",
           headers: {

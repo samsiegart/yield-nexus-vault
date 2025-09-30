@@ -8,7 +8,7 @@ import { CheckCircle2, AlertTriangle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useWalletManager } from "@/hooks/useWalletManager";
 import jsonFetch from "@/utils/jsonFetch";
-import { TOKEN_AUTHENTICATOR_API_URL } from "@/constants/ymax";
+import { TOKEN_AUTHENTICATOR_API_URLS } from "@/constants/ymax";
 
 
 
@@ -55,7 +55,7 @@ export default function ClaimYmaxGate() {
     useState<"idle" | "loading" | "valid" | "invalid" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string>("");
   const validatedTokenRef = useRef<string>("");
-  const { address } = useWalletManager();
+  const { address, chainName } = useWalletManager();
 
   // kick off validation when token changes
   useEffect(() => {
@@ -69,7 +69,7 @@ export default function ClaimYmaxGate() {
       setStatus("loading");
       setErrorMsg("");
       try {
-        const { res, data } = await jsonFetch(`${TOKEN_AUTHENTICATOR_API_URL}/verify`, {
+        const { res, data } = await jsonFetch(`${TOKEN_AUTHENTICATOR_API_URLS[chainName]}/verify`, {
           method: "POST",
           credentials: "include",
           body: JSON.stringify({ token, requireOneTime: true }),
@@ -165,6 +165,10 @@ function ClaimButton({
 
   const [userWallet, setUserWallet] = useState<string>("");
 
+  const { chainName } = useWalletManager();
+
+  console.log("chainName", chainName);
+
   useEffect(() => {
     if (connectedWalletAddress) {
       setUserWallet(prev => (prev ? prev : connectedWalletAddress));
@@ -183,17 +187,21 @@ function ClaimButton({
     try {
       // TODO: change this link to `https://followmain.agoric.net/claim-ymax-access` once it is up
 
-      // const { res, data } = await jsonFetch(`https://followmain.agoric.net/claim-ymax-access`, {
-      //   method: "POST",
-      //   credentials: "include",
-      //   body: JSON.stringify({ access_token: tokenRef.current, walletAddress: userWallet }),
-      // });
+      const baseApiUrl = chainName === "agoric-devnet" ? "https://devnet.agoric.net" : "https://followmain.agoric.net";
 
-      const { res, data } = await jsonFetch(`${TOKEN_AUTHENTICATOR_API_URL}/consume`, {
+      const { res, data } = await jsonFetch(`${baseApiUrl}/claim-ymax-access`, {
         method: "POST",
         credentials: "include",
-        body: JSON.stringify({ token: tokenRef.current, walletAddress: userWallet }),
+        body: JSON.stringify({ access_token: tokenRef.current, walletAddress: userWallet }),
       });
+
+      
+      
+      // const { res, data } = await jsonFetch(`${TOKEN_AUTHENTICATOR_API_URL}/consume`, {
+      //   method: "POST",
+      //   credentials: "include",
+      //   body: JSON.stringify({ c: tokenRef.current, walletAddress: userWallet }),
+      // });
 
       if (res.ok && data?.ok === true) {
         setClaimed(true);
