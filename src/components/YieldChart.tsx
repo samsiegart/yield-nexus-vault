@@ -1,45 +1,26 @@
-import React from 'react';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from '@/components/ui/chart';
-import {
-  ComposedChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Area,
-  ReferenceLine,
-} from 'recharts';
+import React, { useState } from 'react';
+import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
+import { ComposedChart, Line, YAxis, CartesianGrid, Area } from 'recharts';
+import { usePortfolioHistory } from '@/hooks/usePortfolioHistory';
+import type { GetPortfoliosPortfolioIdHistoryFrequency } from '@/services/yds/devnet/schemas';
 
-// Fake data for the yield chart
-const yieldData = [
-  { date: '2024-01-15', value: 5000 },
-  { date: '2024-01-30', value: 5200 },
-  { date: '2024-02-14', value: 5400 },
-  { date: '2024-02-28', value: 4800 },
-  { date: '2024-03-15', value: 5100 },
-  { date: '2024-03-30', value: 5500 },
-  { date: '2024-04-15', value: 5700 },
-  { date: '2024-04-30', value: 5800 },
-  { date: '2024-05-15', value: 6000 },
-  { date: '2024-05-30', value: 6200 },
-  { date: '2024-06-15', value: 6400 },
-  { date: '2024-06-30', value: 6500 },
-  { date: '2024-07-15', value: 6700 },
-  { date: '2024-07-30', value: 6800 },
-  { date: '2024-08-15', value: 7000 },
-  { date: '2024-08-30', value: 7200 },
-  { date: '2024-09-15', value: 7400 },
-  { date: '2024-09-30', value: 7500 },
-  { date: '2024-10-15', value: 7700 },
-  { date: '2024-10-30', value: 7800 },
-  { date: '2024-11-15', value: 8000 },
-  { date: '2024-11-30', value: 8100 },
-  { date: '2024-12-15', value: 8200 },
-];
+// Map periods to API frequency values
+const frequencyLabelMap: Record<
+  string,
+  GetPortfoliosPortfolioIdHistoryFrequency
+> = {
+  '4 H': '4h',
+  '1 D': '1d',
+  '1 W': '1w',
+  '1 M': '1m',
+  All: 'all',
+};
+
+const getFrequencyForPeriod = (
+  period: string,
+): GetPortfoliosPortfolioIdHistoryFrequency => {
+  return frequencyLabelMap[period] || '1w';
+};
 
 const chartConfig = {
   value: {
@@ -52,29 +33,64 @@ interface YieldChartProps {
   height?: string;
 }
 
-const YieldChart: React.FC<YieldChartProps> = ({ height = 'h-44' }) => {
+const YieldChart: React.FC<YieldChartProps> = ({
+  height: _height = 'h-44',
+}) => {
+  const [selectedPeriod, setSelectedPeriod] = useState('1 W');
+
+  const {
+    data: historicalData,
+    isLoading,
+    isError,
+  } = usePortfolioHistory({
+    frequency: getFrequencyForPeriod(selectedPeriod),
+  });
+
+  // Calculate dynamic Y-axis domain based on actual data
+  const values = historicalData.map(item => item.value);
+  const minValue = values.length ? Math.min(...values) : 0;
+  const maxValue = values.length ? Math.max(...values) : 0;
+  const padding = values.length ? (maxValue - minValue) * 0.1 : 0;
+  const yAxisMax = maxValue + padding || 1000; // Fallback for empty data
+
   return (
     <div className={`w-full h-52 relative`}>
       {/* Time range buttons */}
       <div className="absolute top-2 left-4 z-20 flex space-x-1">
-        {['1 H', '4 H', '1 D', '1 W', '1 M', 'All'].map(period => (
+        {Object.keys(frequencyLabelMap).map(period => (
           <button
             key={period}
-            className={`px-3 py-1 text-xs rounded-xl transition-colors text-table-text  hover:text-white ${
-              period === '1 H' && 'text-white bg-button-secondary'
+            onClick={() => setSelectedPeriod(period)}
+            className={`px-3 py-1 text-xs rounded-xl transition-colors text-table-text hover:text-white ${
+              period === selectedPeriod ? 'text-white bg-button-secondary' : ''
             }`}
+            disabled={isLoading}
           >
             {period}
           </button>
         ))}
       </div>
 
+      {/* Loading indicator */}
+      {isLoading && (
+        <div className="absolute top-2 right-4 z-20">
+          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+        </div>
+      )}
+
+      {/* Error indicator */}
+      {isError && (
+        <div className="absolute top-2 right-4 z-20 text-red-400 text-xs">
+          Failed to load data
+        </div>
+      )}
+
       <ChartContainer
         config={chartConfig}
         className="w-full h-full relative z-10 [&_.recharts-cartesian-axis-tick_text]:fill-[hsla(0,0%,87%,1)] [&_.recharts-curve.recharts-tooltip-cursor]:stroke-[hsla(196,61%,30%,1)]"
       >
         <ComposedChart
-          data={yieldData}
+          data={historicalData}
           margin={{ top: 60, right: 0, left: -10, bottom: 5 }}
         >
           <defs>
@@ -109,8 +125,10 @@ const YieldChart: React.FC<YieldChartProps> = ({ height = 'h-44' }) => {
             tickLine={false}
             axisLine={false}
             tickFormatter={value => `${(value / 1000).toFixed(0)}k`}
-            domain={[0, 8200]}
-            ticks={[3000, 6000, 9000]}
+            domain={[0, yAxisMax]}
+            ticks={
+              values.length ? [0, yAxisMax / 2, yAxisMax] : [3000, 6000, 9000]
+            }
             tick={{
               fill: 'hsla(0, 0%, 87%, 1)',
               fontSize: 12,
@@ -119,7 +137,7 @@ const YieldChart: React.FC<YieldChartProps> = ({ height = 'h-44' }) => {
           />
 
           <ChartTooltip
-            content={({ active, payload, label }) => {
+            content={({ active, payload }) => {
               if (!active || !payload || !payload.length) {
                 return null;
               }
