@@ -14,14 +14,16 @@ import {
 
 interface PortfolioChangesSummaryProps {
   strategies: SelectedStrategy[];
-  currentAllocations: Record<string, number>; // strategy key -> current allocation percentage
+  currentAllocations?: Record<string, number>; // strategy key -> current allocation percentage
   initialFunding: bigint;
+  showChanges?: boolean; // If false, only show target allocations
 }
 
 const PortfolioChangesSummary: React.FC<PortfolioChangesSummaryProps> = ({
   strategies,
   currentAllocations,
   initialFunding,
+  showChanges = true,
 }) => {
   const formatUsd = (amount: bigint) => `$${stringifyValue(amount, 'nat', 6)}`;
 
@@ -30,15 +32,15 @@ const PortfolioChangesSummary: React.FC<PortfolioChangesSummaryProps> = ({
       <TableHeader>
         <TableRow>
           <TableHead>Positions</TableHead>
-          <TableHead>Current</TableHead>
-          <TableHead></TableHead>
-          <TableHead>Target</TableHead>
+          {showChanges && <TableHead>Current</TableHead>}
+          {showChanges && <TableHead></TableHead>}
+          <TableHead>{showChanges ? 'Target' : 'Allocation'}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {strategies.map(strategy => {
           const currentAllocation =
-            currentAllocations[strategy.strategy.key] || 0;
+            currentAllocations?.[strategy.strategy.key] || 0;
           const targetAmount =
             (initialFunding * BigInt(strategy.allocation)) / 100n;
           const currentAmount =
@@ -51,24 +53,28 @@ const PortfolioChangesSummary: React.FC<PortfolioChangesSummaryProps> = ({
                 <StrategyDisplay strategy={strategy.strategy} />
               </TableCell>
 
-              {/* Current Column */}
-              <TableCell className="px-6 py-4">
-                <div className="flex flex-col items-end">
-                  <span className="text-white font-semibold">
-                    {currentAllocation.toFixed(1)}%
-                  </span>
-                  <span className="text-sm text-table-text">
-                    {formatUsd(currentAmount)}
-                  </span>
-                </div>
-              </TableCell>
+              {showChanges && (
+                <>
+                  {/* Current Column */}
+                  <TableCell className="px-6 py-4">
+                    <div className="flex flex-col items-end">
+                      <span className="text-white font-semibold">
+                        {currentAllocation.toFixed(1)}%
+                      </span>
+                      <span className="text-sm text-table-text">
+                        {formatUsd(currentAmount)}
+                      </span>
+                    </div>
+                  </TableCell>
 
-              {/* Arrows Column */}
-              <TableCell className="px-2 py-4">
-                <ArrowRight className="w-4 h-4 text-white/70" />
-              </TableCell>
+                  {/* Arrows Column */}
+                  <TableCell className="px-2 py-4">
+                    <ArrowRight className="w-4 h-4 text-white/70" />
+                  </TableCell>
+                </>
+              )}
 
-              {/* Target Column */}
+              {/* Target/Allocation Column */}
               <TableCell className="px-6 py-4">
                 <div className="flex flex-col items-end">
                   <span className="font-semibold text-textActivated">

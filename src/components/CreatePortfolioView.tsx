@@ -8,18 +8,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { AgoricChainStoragePathKind as Kind } from '@agoric/rpc';
-import { ArrowRight, Info, Lock, Unlock, Scale } from 'lucide-react';
+import { Lock, Unlock, Scale } from 'lucide-react';
 import { useAgoric, AmountInput } from '@agoric/react-components';
-import { depositSourceChains } from '@/constants/chains';
-import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
 import { stringifyValue } from '@agoric/web-components';
+import type { BaseStrategy, SelectedStrategy } from '@/types/portfolio';
 import { usePurse } from '@/hooks/usePurse';
 import { Slider } from '@/components/ui/slider';
 import Divider from '@/components/ui/divider';
@@ -30,6 +23,7 @@ import {
 import Icon from '@/components/ui/icon';
 import { useWalletDialog } from '@/hooks/useWalletDialog';
 import { GetUsdcButton } from '@/components/GetUsdcButton';
+import { useToast } from '@/hooks/use-toast';
 import ApyDisplay from '@/components/shared/ApyDisplay';
 import AvailableOpportunitiesTable from '@/components/shared/AvailableOpportunitiesTable';
 import NetworkDisplay from './shared/NetworkDisplay';
@@ -37,6 +31,7 @@ import ProtocolIcon from './shared/ProtocolIcon';
 import TruncatedText from './shared/TruncatedText';
 import Welcome from './Welcome';
 import { useWalletStore } from '@/store/wallet';
+import CreatePortfolioModal from './CreatePortfolioModal';
 
 import { capitalize } from '@/lib/utils';
 
@@ -76,6 +71,7 @@ const CreatePortfolioView: React.FC = () => {
   const { walletConnection, chainStorageWatcher: watcher } = useAgoric();
   const { openDialog } = useWalletDialog();
   const { hasRedirectedToDashboard } = useWalletStore();
+  const { toast } = useToast();
   const [hasClickedGetStarted, setHasClickedGetStarted] = useState(false);
   const [initialFunding, setInitialFunding] = useState<bigint | undefined>(
     undefined,
@@ -473,129 +469,95 @@ const CreatePortfolioView: React.FC = () => {
       </Card>
 
       {/* Confirmation Modal */}
-      <Dialog open={showConfirmModal} onOpenChange={setShowConfirmModal}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Portfolio Summary</DialogTitle>
-          </DialogHeader>
+      <CreatePortfolioModal
+        open={showConfirmModal}
+        onOpenChange={setShowConfirmModal}
+        selectedStrategies={selectedStrategies}
+        initialFunding={initialFunding || 0n}
+        onConfirm={async (onSuccess, onError) => {
+          console.log('Creating portfolio...', selectedStrategies);
 
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <span className="text-slate-300">Total Amount:</span>
-              <span className="text-white font-semibold">
-                $
-                {initialFunding === 0n
-                  ? '0'
-                  : stringifyValue(initialFunding, 'nat', 6)}{' '}
-                USDC
-              </span>
-            </div>
+          try {
+            if (!walletConnection) {
+              throw new Error('Wallet not connected');
+            }
 
-            <div className="flex justify-between items-center">
-              <span className="text-slate-300">Pools Selected:</span>
-              <span className="text-white font-semibold">
-                {selectedStrategies.length}
-              </span>
-            </div>
+            // Build the target allocation map expected by the contract
+            const targetAllocation: Record<string, bigint> = {};
+            for (const selected of selectedStrategies) {
+              targetAllocation[selected.strategy.key] = BigInt(
+                selected.allocation,
+              );
+            }
 
-            <div className="flex justify-between items-center">
-              <span className="text-slate-300">Funding Source:</span>
-              <span className="text-white font-semibold">
+            const args = { targetAllocation };
+            console.log('Args:', args);
+
+            const getPoc26Brand = async () => {
+              const res = await watcher?.queryOnce<
+                Array<[string, { brand: Brand }]>
+              >([Kind.Data, 'published.agoricNames.vbankAsset']);
+              const found = res?.find(([name]) => name === 'upoc26');
+              return found?.[1]?.brand;
+            };
+
+            const poc26Brand = await getPoc26Brand();
+
+            if (!poc26Brand) {
+              throw new Error('PoC26 brand not found');
+            }
+
+            const offerId = Date.now();
+
+            // Prepare the give object with Access token
+            const give: Record<string, { brand: Brand; value: bigint }> = {
+              Access: { brand: poc26Brand, value: 1n },
+            };
+
+            // Add USDC deposit if initial funding amount is greater than 0
+            if (initialFunding !== undefined && initialFunding > 0n) {
+              const USDCBrand = usdcPurse?.brand;
+              if (!USDCBrand) {
+                throw new Error('USDC brand not found from purse');
+              }
+
+              const usdcAmount = {
+                brand: USDCBrand as Brand<'nat'>,
+                value: initialFunding,
+              };
+
+              give.Deposit = usdcAmount;
+            }
+
+            // Prepare the offer args
+            const offerArgs: {
+              targetAllocation: Record<string, bigint>;
+              flow?: Array<{
+                src: string;
+                dest: string;
+                amount: { brand: Brand; value: bigint };
+              }>;
+            } = { ...args };
+
+            // Add flow if there's a deposit
+            if (initialFunding && initialFunding > 0n) {
+              const USDCBrand = usdcPurse?.brand;
+              const usdcAmount = {
+                brand: USDCBrand as Brand<'nat'>,
+                value: initialFunding,
+              };
+
+              offerArgs.flow = [
                 {
-                  depositSourceChains.find(chain => chain.id === selectedChain)
-                    ?.name
-                }{' '}
-                Wallet
-              </span>
-            </div>
-          </div>
+                  src: '<Deposit>',
+                  dest: '+agoric',
+                  amount: usdcAmount,
+                },
+              ];
+            }
 
-          <Button
-            onClick={async () => {
-              console.log('Creating portfolio...', selectedStrategies);
-
-              if (!walletConnection) {
-                console.error('Wallet not connected');
-                return;
-              }
-
-              // Build the target allocation map expected by the contract
-              const targetAllocation: Record<string, bigint> = {};
-              for (const selected of selectedStrategies) {
-                targetAllocation[selected.strategy.key] = BigInt(
-                  selected.allocation,
-                );
-              }
-
-              const args = { targetAllocation };
-              console.log('Args:', args);
-
-              const getPoc26Brand = async () => {
-                const res = await watcher?.queryOnce<
-                  Array<[string, { brand: Brand }]>
-                >([Kind.Data, 'published.agoricNames.vbankAsset']);
-                const found = res?.find(([name]) => name === 'upoc26');
-                return found?.[1]?.brand;
-              };
-
-              const poc26Brand = await getPoc26Brand();
-
-              if (!poc26Brand) {
-                console.error('PoC26 brand not found');
-                return;
-              }
-
-              const offerId = Date.now();
-
-              // Prepare the give object with Access token
-              const give: Record<string, { brand: Brand; value: bigint }> = {
-                Access: { brand: poc26Brand, value: 1n },
-              };
-
-              // Add USDC deposit if initial funding amount is greater than 0
-              if (initialFunding !== undefined && initialFunding > 0n) {
-                const USDCBrand = usdcPurse?.brand;
-                if (!USDCBrand) {
-                  console.error('USDC brand not found from purse');
-                  return;
-                }
-
-                const usdcAmount = {
-                  brand: USDCBrand as Brand<'nat'>,
-                  value: initialFunding,
-                };
-
-                give.Deposit = usdcAmount;
-              }
-
-              // Prepare the offer args
-              const offerArgs: {
-                targetAllocation: Record<string, bigint>;
-                flow?: Array<{
-                  src: string;
-                  dest: string;
-                  amount: { brand: Brand; value: bigint };
-                }>;
-              } = { ...args };
-
-              // Add flow if there's a deposit
-              if (initialFunding > 0n) {
-                const USDCBrand = usdcPurse?.brand;
-                const usdcAmount = {
-                  brand: USDCBrand as Brand<'nat'>,
-                  value: initialFunding,
-                };
-
-                offerArgs.flow = [
-                  {
-                    src: '<Deposit>',
-                    dest: '+agoric',
-                    amount: usdcAmount,
-                  },
-                ];
-              }
-
-              // Make the offer
+            // Make the offer with promise-based approach
+            const offerPromise = new Promise<void>((resolve, reject) => {
               walletConnection.makeOffer(
                 {
                   source: 'agoricContract',
@@ -605,33 +567,47 @@ const CreatePortfolioView: React.FC = () => {
                 { give },
                 offerArgs,
                 update => {
-                  console.log('Create portfolio offer update', update.data);
+                  console.log('Create portfolio offer update', update);
+                  if (
+                    update.status === 'error' ||
+                    update.status === 'rejected'
+                  ) {
+                    const errorMessage =
+                      update.data?.message ||
+                      update.data?.error ||
+                      update.data ||
+                      'Transaction failed';
+                    reject(new Error(String(errorMessage)));
+                  } else if (update.status === 'accepted') {
+                    resolve();
+                  }
                 },
                 offerId,
               );
-            }}
-          >
-            <span>Confirm Portfolio Creation</span>
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </Button>
+            });
 
-          <div className="bg-slate-900/50 border border-slate-700 rounded-lg p-4 mt-4">
-            <div className="flex items-start space-x-3">
-              <Info className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0" />
-              <div className="text-sm text-slate-300 leading-relaxed">
-                When you confirm this and authorize it with your wallet, the
-                YMAX contract will orchestrate the transfers, bridging, and
-                operations required to accomplish your request. For details
-                click the information icon.
-                <br />
-                <br />
-                Please be aware of smart contract and stablecoin risks. Digital
-                assets involve risk and may lose value.
-              </div>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+            await offerPromise;
+            onSuccess();
+
+            toast({
+              title: 'Portfolio Created',
+              description: 'Your portfolio has been successfully created.',
+              variant: 'default',
+            });
+          } catch (error) {
+            console.error('Failed to create portfolio:', error);
+            const errorMessage =
+              error instanceof Error ? error.message : String(error);
+
+            toast({
+              title: 'Portfolio creation failed',
+              description: errorMessage,
+              variant: 'destructive',
+            });
+            onError();
+          }
+        }}
+      />
     </div>
   );
 };
