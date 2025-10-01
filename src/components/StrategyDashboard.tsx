@@ -32,10 +32,12 @@ import { useAgoric } from '@agoric/react-components';
 import WalletConnection from '@/components/WalletConnection';
 import { usePortfolioStore } from '@/store';
 import RebalanceModal from '@/components/RebalanceModal';
+import ApplyOptimizationModal from '@/components/ApplyOptimizationModal';
 import { useApy } from '@/hooks/useStrategyMetrics';
 import { formatApy } from '@/lib/utils';
 import { useMemo } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import type { OptimizationSuggestion } from '@/hooks/useOptimizationSuggestions';
 import { depositSourceChains } from '@/constants/chains';
 import { useUSDCBalance } from '@/hooks/useUSDCBalance';
 import { usePortfolioBalance } from '@/hooks/usePortfolioBalance';
@@ -100,6 +102,9 @@ const StrategyDashboard: React.FC = () => {
   const [withdrawAmount, setWithdrawAmount] = useState('');
 
   const [showRebalanceDialog, setShowRebalanceDialog] = useState(false);
+  const [selectedOptimization, setSelectedOptimization] =
+    useState<OptimizationSuggestion | null>(null);
+  const [isOptimizationModalOpen, setIsOptimizationModalOpen] = useState(false);
   const usdcPurse = usePurse('usdc');
 
   const handleQuickWithdraw = () => {
@@ -614,7 +619,15 @@ const StrategyDashboard: React.FC = () => {
                     </span>{' '}
                     / year
                   </p>
-                  <Button variant="secondary">Apply</Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setSelectedOptimization(suggestion);
+                      setIsOptimizationModalOpen(true);
+                    }}
+                  >
+                    Apply
+                  </Button>
                 </div>
               </div>
             </div>
@@ -702,6 +715,12 @@ const StrategyDashboard: React.FC = () => {
         open={showRebalanceDialog}
         onOpenChange={setShowRebalanceDialog}
         onRebalance={handleRebalance}
+      />
+
+      <ApplyOptimizationModal
+        open={isOptimizationModalOpen}
+        onOpenChange={setIsOptimizationModalOpen}
+        suggestion={selectedOptimization}
       />
     </div>
   );
