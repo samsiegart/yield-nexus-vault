@@ -1,10 +1,12 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Clock } from 'lucide-react';
 import { usePortfolioActivity } from '@/hooks/usePortfolioActivity';
 import type { GetPortfoliosPortfolioIdActivity200OneFlowsItem } from '@/services/yds/mainnet/schemas';
 import { formatDistanceToNow } from 'date-fns';
+import { FlowTableRow } from '@/components/FlowTableRow';
+import { ActivityStatusCard } from '@/components/ActivityStatusCard';
+import { FlowStatusBadge } from '@/components/FlowStatusBadge';
 
 const ActivityView: React.FC = () => {
   const {
@@ -80,75 +82,13 @@ const ActivityView: React.FC = () => {
     }
   };
 
-  const getStatusBadge = (
-    flow: GetPortfoliosPortfolioIdActivity200OneFlowsItem,
-  ) => {
-    switch (flow.state) {
-      case 'run':
-        return (
-          <Badge
-            variant="secondary"
-            className="bg-blue-500/20 text-blue-400 border-blue-500/30"
-          >
-            <div className="w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse"></div>
-            Running
-          </Badge>
-        );
-      case 'undo':
-        return (
-          <Badge
-            variant="secondary"
-            className="bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
-          >
-            <div className="w-2 h-2 bg-yellow-500 rounded-full mr-2 animate-pulse"></div>
-            Rolling Back
-          </Badge>
-        );
-      case 'done':
-        return (
-          <Badge
-            variant="secondary"
-            className="bg-green-500/20 text-green-400 border-green-500/30"
-          >
-            Completed
-          </Badge>
-        );
-      case 'fail':
-        return (
-          <Badge
-            variant="secondary"
-            className="bg-red-500/20 text-red-400 border-red-500/30"
-          >
-            Failed
-          </Badge>
-        );
-      default:
-        return (
-          <Badge
-            variant="secondary"
-            className="bg-slate-500/20 text-slate-400 border-slate-500/30"
-          >
-            {flow.state}
-          </Badge>
-        );
-    }
-  };
-
   if (isLoading) {
     return (
-      <div className="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-white flex items-center space-x-2">
-              <Clock className="w-5 h-5" />
-              <span>Loading Activity...</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-slate-400">Fetching portfolio activity...</p>
-          </CardContent>
-        </Card>
-      </div>
+      <ActivityStatusCard
+        title="Loading Activity..."
+        message="Fetching portfolio activity..."
+        showIcon={true}
+      />
     );
   }
 
@@ -161,44 +101,22 @@ const ActivityView: React.FC = () => {
 
   if (hasNoActivity) {
     return (
-      <div className="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-white flex items-center space-x-2">
-              <Clock className="w-5 h-5" />
-              <span>Activity</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-slate-400">
-              No portfolio activity yet. Activity will appear here when you make
-              deposits, withdrawals, or rebalances.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <ActivityStatusCard
+        title="Activity"
+        message="No portfolio activity yet. Activity will appear here when you make deposits, withdrawals, or rebalances."
+        showIcon={true}
+      />
     );
   }
 
   if (isError) {
     return (
-      <div className="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-white">Activity</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-red-400">
-              Failed to load portfolio activity. Please try again later.
-            </p>
-            {error && (
-              <pre className="mt-2 text-xs text-slate-500 overflow-auto">
-                {error instanceof Error ? error.message : String(error)}
-              </pre>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      <ActivityStatusCard
+        title="Activity"
+        message="Failed to load portfolio activity. Please try again later."
+        messageClassName="text-red-400"
+        error={error}
+      />
     );
   }
 
@@ -230,7 +148,7 @@ const ActivityView: React.FC = () => {
                       {getFlowDescription(flow)}
                     </p>
                   </div>
-                  {getStatusBadge(flow)}
+                  <FlowStatusBadge state={flow.state} />
                 </div>
               </div>
             ))}
@@ -256,29 +174,7 @@ const ActivityView: React.FC = () => {
               </thead>
               <tbody>
                 {[...failedFlows, ...completedFlows].map(flow => (
-                  <tr
-                    key={flow.flowKey}
-                    className="border-b border-slate-700 hover:bg-slate-700/50"
-                  >
-                    <td className="py-3 pr-4 text-slate-300 font-mono text-xs">
-                      {flow.flowKey}
-                    </td>
-                    <td className="py-3 pr-4 text-slate-300">
-                      {getFlowTitle(flow)}
-                    </td>
-                    <td className="py-3 pr-4 text-slate-300 max-w-md">
-                      <div
-                        className="truncate"
-                        title={getFlowDescription(flow)}
-                      >
-                        {getFlowDescription(flow)}
-                      </div>
-                    </td>
-                    <td className="py-3 pr-4 text-slate-300">
-                      {getTimestamp(flow)}
-                    </td>
-                    <td className="py-3 pr-4">{getStatusBadge(flow)}</td>
-                  </tr>
+                  <FlowTableRow key={flow.flowKey} flow={flow} />
                 ))}
               </tbody>
             </table>
