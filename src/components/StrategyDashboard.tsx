@@ -164,7 +164,7 @@ const StrategyDashboard: React.FC = () => {
       },
       {
         give: {},
-        want: { usdcAmount },
+        want: { Cash: usdcAmount },
       },
       {}, // no offer args for withdraw
       update => {
