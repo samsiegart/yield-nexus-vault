@@ -241,7 +241,7 @@ const ApplyOptimizationModal: React.FC<ApplyOptimizationModalProps> = ({
                 Back
               </Button>
               <Button onClick={handleConfirm} className="flex-1">
-                Rebalance
+                Confirm
               </Button>
             </div>
           </div>
