@@ -17,6 +17,7 @@ interface PortfolioDataResult {
   isFetching: boolean;
   isError: boolean;
   error: unknown;
+  refetch: () => void;
 }
 
 function extractRawPortfolio(
@@ -111,7 +112,8 @@ export const usePortfolioData = (): PortfolioDataResult => {
   const query = ydsClient.useGetPortfoliosByWalletWalletAddress(address ?? '', {
     query: {
       enabled: queryEnabled,
-      staleTime: 60_000,
+      staleTime: 5 * 60 * 1_000,
+      refetchInterval: 10_000,
     },
   });
 
@@ -125,6 +127,7 @@ export const usePortfolioData = (): PortfolioDataResult => {
         isFetching: false,
         isError: false,
         error: undefined,
+        refetch: () => {},
       };
     }
 
@@ -166,6 +169,7 @@ export const usePortfolioData = (): PortfolioDataResult => {
                 )
               : undefined))
           : undefined,
+      refetch: query.refetch,
     };
   }, [
     queryEnabled,
@@ -174,5 +178,6 @@ export const usePortfolioData = (): PortfolioDataResult => {
     query.isError,
     query.isFetching,
     query.isLoading,
+    query.refetch,
   ]);
 };

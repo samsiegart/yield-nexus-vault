@@ -24,6 +24,7 @@ export const useInstruments = (): InstrumentsResult => {
   const query = ydsClient.useGetInstruments({
     query: {
       staleTime: 5 * 60 * 1000,
+      refetchInterval: 60 * 1000,
     },
   });
 

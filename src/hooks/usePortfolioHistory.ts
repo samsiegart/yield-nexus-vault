@@ -32,7 +32,7 @@ export const usePortfolioHistory = (
     {
       query: {
         enabled: queryEnabled,
-        staleTime: 60_000,
+        refetchInterval: 5 * 60 * 1_000,
       },
     },
   );

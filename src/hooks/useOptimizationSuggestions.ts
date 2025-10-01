@@ -66,7 +66,8 @@ export const useOptimizationSuggestions = () => {
     {
       query: {
         enabled: Boolean(portfolioId),
-        staleTime: 60_000,
+        staleTime: 5 * 60 * 1_000,
+        refetchInterval: 10_000,
       },
     },
   );
