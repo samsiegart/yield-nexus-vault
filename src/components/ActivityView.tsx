@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Clock } from 'lucide-react';
 import { usePortfolioActivity } from '@/hooks/usePortfolioActivity';
-import type { FlowStatusRecord } from '@/services/yds/mainnet/schemas';
+import type { GetPortfoliosPortfolioIdActivity200OneFlowsItem } from '@/services/yds/mainnet/schemas';
 import { formatDistanceToNow } from 'date-fns';
 
 const ActivityView: React.FC = () => {
@@ -25,11 +25,12 @@ const ActivityView: React.FC = () => {
     error,
   });
 
-  const getFlowTitle = (flow: FlowStatusRecord): string => {
+  const getFlowTitle = (
+    flow: GetPortfoliosPortfolioIdActivity200OneFlowsItem,
+  ): string => {
     const details = flow.statusDetails as Record<string, unknown>;
     const flowType = details?.how || 'Transaction';
 
-    // Try to create a readable title from the flow details
     if (typeof flowType === 'string') {
       return flowType
         .split(/(?=[A-Z])/)
@@ -40,29 +41,37 @@ const ActivityView: React.FC = () => {
     return 'Portfolio Transaction';
   };
 
-  const getFlowDescription = (flow: FlowStatusRecord): string => {
-    const details = flow.statusDetails as Record<string, unknown>;
-
-    if (flow.state === 'fail' && details.error) {
-      return `Failed: ${details.error}`;
+  const getFlowDescription = (
+    flow: GetPortfoliosPortfolioIdActivity200OneFlowsItem,
+  ): string => {
+    if (flow.details) {
+      return flow.details;
     }
 
-    if (flow.state === 'run' && details.how) {
-      return `Running: ${details.how}`;
+    const statusDetails = flow.statusDetails as Record<string, unknown>;
+
+    if (flow.state === 'fail' && statusDetails.error) {
+      return `Failed: ${statusDetails.error}`;
     }
 
-    if (flow.state === 'undo' && details.how) {
-      return `Rolling back: ${details.how}`;
+    if (flow.state === 'run' && statusDetails.how) {
+      return `Running: ${statusDetails.how}`;
     }
 
-    if (details.step !== undefined) {
-      return `Step ${details.step}`;
+    if (flow.state === 'undo' && statusDetails.how) {
+      return `Rolling back: ${statusDetails.how}`;
+    }
+
+    if (statusDetails.step !== undefined) {
+      return `Step ${statusDetails.step}`;
     }
 
     return flow.flowKey;
   };
 
-  const getTimestamp = (flow: FlowStatusRecord): string => {
+  const getTimestamp = (
+    flow: GetPortfoliosPortfolioIdActivity200OneFlowsItem,
+  ): string => {
     try {
       const date = new Date(flow.lastUpdatedAt * 1000);
       return formatDistanceToNow(date, { addSuffix: true });
@@ -71,7 +80,9 @@ const ActivityView: React.FC = () => {
     }
   };
 
-  const getStatusBadge = (flow: FlowStatusRecord) => {
+  const getStatusBadge = (
+    flow: GetPortfoliosPortfolioIdActivity200OneFlowsItem,
+  ) => {
     switch (flow.state) {
       case 'run':
         return (
@@ -193,7 +204,6 @@ const ActivityView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* In Progress Section */}
       {inProgressFlows.length > 0 && (
         <Card>
           <CardHeader>
@@ -216,7 +226,7 @@ const ActivityView: React.FC = () => {
                     <p className="text-slate-400 text-sm">
                       {getTimestamp(flow)}
                     </p>
-                    <p className="text-slate-500 text-xs mt-1">
+                    <p className="text-slate-300 text-sm mt-1">
                       {getFlowDescription(flow)}
                     </p>
                   </div>
@@ -228,7 +238,6 @@ const ActivityView: React.FC = () => {
         </Card>
       )}
 
-      {/* Transaction History Section */}
       {(completedFlows.length > 0 || failedFlows.length > 0) && (
         <Card>
           <CardHeader>
@@ -240,6 +249,7 @@ const ActivityView: React.FC = () => {
                 <tr className="border-b border-slate-700 text-slate-400 text-left">
                   <th className="py-3 pr-4">Flow ID</th>
                   <th className="py-3 pr-4">Type</th>
+                  <th className="py-3 pr-4">Details</th>
                   <th className="py-3 pr-4">Time</th>
                   <th className="py-3 pr-4">Status</th>
                 </tr>
@@ -255,6 +265,14 @@ const ActivityView: React.FC = () => {
                     </td>
                     <td className="py-3 pr-4 text-slate-300">
                       {getFlowTitle(flow)}
+                    </td>
+                    <td className="py-3 pr-4 text-slate-300 max-w-md">
+                      <div
+                        className="truncate"
+                        title={getFlowDescription(flow)}
+                      >
+                        {getFlowDescription(flow)}
+                      </div>
                     </td>
                     <td className="py-3 pr-4 text-slate-300">
                       {getTimestamp(flow)}

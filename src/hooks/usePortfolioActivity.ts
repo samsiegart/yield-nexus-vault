@@ -1,18 +1,18 @@
 import { useMemo } from 'react';
 import { useYdsClient } from '@/services/yds';
 import type {
-  FlowStatusRecord,
-  GetPortfoliosPortfolioIdActivity200,
+  GetPortfoliosPortfolioIdActivity200OneFlowsItem,
+  GetPortfoliosPortfolioIdActivity200One,
 } from '@/services/yds/mainnet/schemas';
 import type { getPortfoliosPortfolioIdActivityResponse } from '@/services/yds/mainnet/client';
 import { usePortfolioData } from '@/hooks/usePortfolioData';
 
 interface PortfolioActivityResult {
   raw: getPortfoliosPortfolioIdActivityResponse | undefined;
-  flows: FlowStatusRecord[];
-  inProgressFlows: FlowStatusRecord[];
-  completedFlows: FlowStatusRecord[];
-  failedFlows: FlowStatusRecord[];
+  flows: GetPortfoliosPortfolioIdActivity200OneFlowsItem[];
+  inProgressFlows: GetPortfoliosPortfolioIdActivity200OneFlowsItem[];
+  completedFlows: GetPortfoliosPortfolioIdActivity200OneFlowsItem[];
+  failedFlows: GetPortfoliosPortfolioIdActivity200OneFlowsItem[];
   isLoading: boolean;
   isFetching: boolean;
   isError: boolean;
@@ -21,9 +21,9 @@ interface PortfolioActivityResult {
 
 function extractActivityData(
   response: getPortfoliosPortfolioIdActivityResponse | undefined,
-): GetPortfoliosPortfolioIdActivity200 | undefined {
+): GetPortfoliosPortfolioIdActivity200One | undefined {
   if (response && 'status' in response && response.status === 200) {
-    return response.data as GetPortfoliosPortfolioIdActivity200;
+    return response.data as GetPortfoliosPortfolioIdActivity200One;
   }
   return undefined;
 }
@@ -83,12 +83,37 @@ export const usePortfolioActivity = (): PortfolioActivityResult => {
     const activityData = extractActivityData(query.data);
     const flows = activityData?.flows ?? [];
 
-    // Categorize flows by state
-    const inProgressFlows = flows.filter(
-      flow => flow.state === 'run' || flow.state === 'undo',
-    );
-    const completedFlows = flows.filter(flow => flow.state === 'done');
-    const failedFlows = flows.filter(flow => flow.state === 'fail');
+    const sortFlows = (
+      a: GetPortfoliosPortfolioIdActivity200OneFlowsItem,
+      b: GetPortfoliosPortfolioIdActivity200OneFlowsItem,
+    ) => {
+      const timestampDiff = b.lastUpdatedAt - a.lastUpdatedAt;
+      if (timestampDiff !== 0) {
+        return timestampDiff;
+      }
+
+      const getFlowNumber = (flowKey: string) => {
+        const match = flowKey.match(/flow(\d+)/);
+        return match ? parseInt(match[1], 10) : 0;
+      };
+
+      const aNum = getFlowNumber(a.flowKey);
+      const bNum = getFlowNumber(b.flowKey);
+
+      return bNum - aNum;
+    };
+
+    const inProgressFlows = flows
+      .filter(flow => flow.state === 'run' || flow.state === 'undo')
+      .sort(sortFlows);
+
+    const completedFlows = flows
+      .filter(flow => flow.state === 'done')
+      .sort(sortFlows);
+
+    const failedFlows = flows
+      .filter(flow => flow.state === 'fail')
+      .sort(sortFlows);
 
     return {
       raw: query.data,

@@ -34,7 +34,7 @@ export type InstrumentDetailResponseDataInstrument = {
    */
   totalApy: number;
   feeModel: InstrumentDetailResponseDataInstrumentFeeModel;
-  historical: InstrumentDetailResponseDataInstrumentHistorical;
+  historical?: InstrumentDetailResponseDataInstrumentHistorical;
   /** External, derived social indicators for the pool. */
   socialSignals?: InstrumentDetailResponseDataInstrumentSocialSignals;
   tvl?: number;

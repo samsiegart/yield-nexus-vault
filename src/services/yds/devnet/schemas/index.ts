@@ -8,8 +8,6 @@
 
 export * from './errorResponse';
 export * from './errorResponseDetails';
-export * from './flowStatusRecord';
-export * from './getPortfoliosPortfolioIdActivity200';
 export * from './getOptimizationCandidatesMode';
 export * from './getOptimizationCandidatesParams';
 export * from './getPortfoliosByWalletWalletAddress200';
@@ -24,6 +22,11 @@ export * from './getPortfoliosPortfolioId200OneDataLatestSnapshot';
 export * from './getPortfoliosPortfolioId200OneDataLatestSnapshotBalances';
 export * from './getPortfoliosPortfolioId200OneDataTargetAllocation';
 export * from './getPortfoliosPortfolioId200OneMessage';
+export * from './getPortfoliosPortfolioIdActivity200One';
+export * from './getPortfoliosPortfolioIdActivity200OneFlowsItem';
+export * from './getPortfoliosPortfolioIdActivity200OneFlowsItemState';
+export * from './getPortfoliosPortfolioIdActivity200OneFlowsItemStatusDetails';
+export * from './getPortfoliosPortfolioIdActivity200OneMessage';
 export * from './getPortfoliosPortfolioIdHistory200';
 export * from './getPortfoliosPortfolioIdHistory200DataItem';
 export * from './getPortfoliosPortfolioIdHistory200DataItemBalances';
