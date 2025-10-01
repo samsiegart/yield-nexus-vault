@@ -10,6 +10,7 @@ import { useInstruments } from '@/hooks/useInstruments';
 import PortfolioChangesSummary from '@/components/shared/PortfolioChangesSummary';
 import ProgressView from '@/components/shared/ProgressView';
 import SuccessContent from '@/components/shared/SuccessContent';
+import Divider from '@/components/ui/divider';
 import type { OptimizationSuggestion } from '@/hooks/useOptimizationSuggestions';
 import type { SelectedStrategy } from '@/types/portfolio';
 
@@ -218,12 +219,21 @@ const ApplyOptimizationModal: React.FC<ApplyOptimizationModalProps> = ({
               <p className="text-sm text-sublabel">{suggestion.title}</p>
             </div>
 
-            <PortfolioChangesSummary
-              strategies={strategies}
-              currentAllocations={currentAllocations}
-              showChanges={true}
-              initialFunding={portfolioBalance}
-            />
+            <div>
+              <PortfolioChangesSummary
+                strategies={strategies}
+                currentAllocations={currentAllocations}
+                showChanges={true}
+                initialFunding={portfolioBalance}
+              />
+              <Divider variant="muted" />
+            </div>
+
+            {/* Gas Fees */}
+            <div className="flex items-center justify-between">
+              <span className="text-sublabel">Gas Fees:</span>
+              <span className="text-textSuccess">$0 (Covered by Ymax)</span>
+            </div>
 
             {/* Action Buttons */}
             <div className="flex space-x-3 pt-4">
