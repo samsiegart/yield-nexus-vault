@@ -90,6 +90,7 @@ const Layout = ({ children }: LayoutProps) => {
     )}`;
   }
   queryParams += `&hideReasoning=${encodeURIComponent('true')}`;
+  queryParams += `&hideTools=${encodeURIComponent('true')}`;
 
   const isActiveRoute = (path: string) => location.pathname === path;
 
