@@ -34,7 +34,7 @@ import { usePortfolioStore } from '@/store';
 import RebalanceModal from '@/components/RebalanceModal';
 import ApplyOptimizationModal from '@/components/ApplyOptimizationModal';
 import { useApy } from '@/hooks/useStrategyMetrics';
-import { formatApy } from '@/lib/utils';
+import { formatApy, formatUsdCompact } from '@/lib/utils';
 import { useMemo } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { OptimizationSuggestion } from '@/hooks/useOptimizationSuggestions';
@@ -345,7 +345,7 @@ const StrategyDashboard: React.FC = () => {
                 Portfolio Value
               </p>
               <h3 className="font-heading text-white text-5xl">
-                ${stringifyValue(portfolioBalance, 'nat', 6, 2)}
+                {formatUsdCompact(Number(portfolioBalance) / 1_000_000)}
               </h3>
             </div>
             <div>
