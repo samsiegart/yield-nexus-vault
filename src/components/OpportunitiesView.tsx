@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,21 +10,18 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import EnterStrategyModal from '@/components/EnterStrategyModal';
 import { formatApy, formatUsdCompact } from '@/lib/utils';
-import type { BaseStrategy } from '@/types/portfolio';
 import { useApy } from '@/hooks/useStrategyMetrics';
 import { useInstruments } from '@/hooks/useInstruments';
 import { LoadingState, ErrorState } from '@/components/shared/DataState';
 import { type InstrumentsResponseDataItem } from '@/services/yds/mainnet/schemas';
 import ProtocolDisplay from '@/components/shared/ProtocolDisplay';
 import NetworkDisplay from '@/components/shared/NetworkDisplay';
+import { useEditPortfolioStore } from '@/stores/useEditPortfolioStore';
 
 const OpportunitiesView: React.FC = () => {
-  const [enterOpen, setEnterOpen] = useState(false);
-  const [selectedStrategy, setSelectedStrategy] = useState<BaseStrategy | null>(
-    null,
-  );
+  const navigate = useNavigate();
+  const { setPendingStrategyToAdd } = useEditPortfolioStore();
   const {
     instruments,
     isLoading: instrumentsLoading,
@@ -60,17 +58,22 @@ const OpportunitiesView: React.FC = () => {
             variant="secondary"
             size="sm"
             onClick={() => {
-              setSelectedStrategy({
+              const strategy = {
                 key: strat.id,
                 name: strat.id,
                 chain: strat.network.id,
                 protocolId: strat.protocol.id,
                 protocolName: strat.protocol.name,
-              });
-              setEnterOpen(true);
+              };
+              console.debug(
+                '[OpportunitiesView] Setting pending strategy:',
+                strategy,
+              );
+              setPendingStrategyToAdd(strategy);
+              navigate('/edit-portfolio');
             }}
           >
-            Enter
+            Add
           </Button>
         </TableCell>
       </TableRow>
@@ -78,62 +81,55 @@ const OpportunitiesView: React.FC = () => {
   };
 
   return (
-    <>
-      <Card>
-        <CardHeader>
-          <h1 className="text-2xl font-medium font-heading text-white">
-            All Available Opportunities
-          </h1>
-          <p className="text-sublabel font-medium">
-            Compare and sort available yield opportunities
-          </p>
-        </CardHeader>
-        <CardContent className="overflow-x-auto mt-4">
-          {instrumentsLoading ? (
-            <LoadingState
-              title="Loading opportunities..."
-              message="Please wait while we fetch available strategies"
-            />
-          ) : instrumentsError ? (
-            <ErrorState
-              title="Unable to load opportunities"
-              message={
-                instrumentsErrorData instanceof Error
-                  ? instrumentsErrorData.message
-                  : 'Please try again later.'
-              }
-            />
-          ) : instruments.length === 0 ? (
-            <div className="text-center py-6 text-sublabel text-sm">
-              No opportunities available right now. Please check back later.
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Protocol</TableHead>
-                  <TableHead>Pool</TableHead>
-                  <TableHead>Chain</TableHead>
-                  <TableHead>APY</TableHead>
-                  <TableHead>TVL</TableHead>
-                  <TableHead>Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {instruments.map(s => (
-                  <OpportunityRow key={s.id} strat={s} />
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
-      <EnterStrategyModal
-        strategy={selectedStrategy}
-        open={enterOpen}
-        onOpenChange={setEnterOpen}
-      />
-    </>
+    <Card>
+      <CardHeader>
+        <h1 className="text-2xl font-medium font-heading text-white">
+          All Available Opportunities
+        </h1>
+        <p className="text-sublabel font-medium">
+          Compare and sort available yield opportunities
+        </p>
+      </CardHeader>
+      <CardContent className="overflow-x-auto mt-4">
+        {instrumentsLoading ? (
+          <LoadingState
+            title="Loading opportunities..."
+            message="Please wait while we fetch available strategies"
+          />
+        ) : instrumentsError ? (
+          <ErrorState
+            title="Unable to load opportunities"
+            message={
+              instrumentsErrorData instanceof Error
+                ? instrumentsErrorData.message
+                : 'Please try again later.'
+            }
+          />
+        ) : instruments.length === 0 ? (
+          <div className="text-center py-6 text-sublabel text-sm">
+            No opportunities available right now. Please check back later.
+          </div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Protocol</TableHead>
+                <TableHead>Pool</TableHead>
+                <TableHead>Chain</TableHead>
+                <TableHead>APY</TableHead>
+                <TableHead>TVL</TableHead>
+                <TableHead>Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {instruments.map(s => (
+                <OpportunityRow key={s.id} strat={s} />
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </CardContent>
+    </Card>
   );
 };
 

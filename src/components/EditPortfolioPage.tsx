@@ -37,6 +37,7 @@ import { stringifyValue } from '@agoric/web-components';
 import Divider from './ui/divider';
 import { ErrorState, LoadingState } from '@/components/shared/DataState';
 import ProgressView from '@/components/shared/ProgressView';
+import { useEditPortfolioStore } from '@/stores/useEditPortfolioStore';
 
 type EditStep = 'edit' | 'summary' | 'interstitial';
 
@@ -48,9 +49,13 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = () => {
   const { walletConnection } = useAgoric();
   const { data } = usePortfolioStore();
   const { toast } = useToast();
-  const [selectedStrategies, setSelectedStrategies] = useState<
-    SelectedStrategy[]
-  >([]);
+  const {
+    selectedStrategies,
+    pendingStrategyToAdd,
+    setSelectedStrategies,
+    clearPendingStrategy,
+    reset: resetStore,
+  } = useEditPortfolioStore();
   const [currentStep, setCurrentStep] = useState<EditStep>('edit');
   const modelRef = useRef<AllocationModel>(createAllocationModel());
   const {
@@ -59,6 +64,13 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = () => {
     isError: positionsError,
     error: positionsErrorData,
   } = usePortfolioPositions();
+
+  // Reset store on unmount
+  useEffect(() => {
+    return () => {
+      resetStore();
+    };
+  }, [resetStore]);
 
   const { actualAllocationByKey, actualBalanceByKey } = useMemo(() => {
     return unifiedPositions.reduce<{
@@ -126,7 +138,84 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = () => {
     } else {
       setSelectedStrategies([]);
     }
-  }, [initialStrategies]);
+  }, [initialStrategies, setSelectedStrategies]);
+
+  // Store reference for pending strategy handling
+  const pendingStrategyRef = useRef<BaseStrategy | null>(null);
+
+  // Handle pending strategy to add (from OpportunitiesView)
+  useEffect(() => {
+    console.debug('[EditPortfolioPage] Checking pending strategy:', {
+      pendingStrategyToAdd,
+      selectedStrategiesLength: selectedStrategies.length,
+      initialStrategiesLength: initialStrategies.length,
+      pendingRef: pendingStrategyRef.current,
+    });
+
+    // Only process if we have a pending strategy and haven't processed it yet
+    // We need to wait for initialStrategies to be loaded first
+    if (
+      pendingStrategyToAdd &&
+      pendingStrategyToAdd !== pendingStrategyRef.current &&
+      // Wait until we've attempted to load initial strategies (even if empty)
+      (initialStrategies.length > 0 || !isPositionsLoading)
+    ) {
+      console.debug(
+        '[EditPortfolioPage] Adding pending strategy:',
+        pendingStrategyToAdd,
+      );
+      pendingStrategyRef.current = pendingStrategyToAdd;
+
+      // Add the strategy after a small delay to ensure selectedStrategies is populated
+      setTimeout(() => {
+        setSelectedStrategies(prev => {
+          console.debug(
+            '[EditPortfolioPage] Current strategies before add:',
+            prev.length,
+          );
+
+          if (prev.some(s => s.strategy.key === pendingStrategyToAdd.key)) {
+            console.debug(
+              '[EditPortfolioPage] Strategy already exists, skipping',
+            );
+            return prev;
+          }
+
+          // If this is the first strategy and we have no existing positions, reset the model
+          if (prev.length === 0 && initialStrategies.length === 0) {
+            modelRef.current = createAllocationModel();
+          }
+
+          modelRef.current.addRow();
+          const next = [
+            ...prev,
+            { strategy: pendingStrategyToAdd, allocation: 0 },
+          ];
+          const weights = modelRef.current.getWeights();
+          const result = next.map((item, index) => ({
+            ...item,
+            allocation: weights[index] ?? item.allocation,
+          }));
+
+          console.debug(
+            '[EditPortfolioPage] New strategies after add:',
+            result.length,
+          );
+          return result;
+        });
+      }, 1);
+
+      // Clear the pending strategy
+      clearPendingStrategy();
+    }
+  }, [
+    pendingStrategyToAdd,
+    initialStrategies.length,
+    isPositionsLoading,
+    clearPendingStrategy,
+    setSelectedStrategies,
+    selectedStrategies.length,
+  ]);
 
   // Calculate total allocation
   const totalAllocation = selectedStrategies.reduce(
