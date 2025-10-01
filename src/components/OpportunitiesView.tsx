@@ -1,6 +1,12 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -83,12 +89,10 @@ const OpportunitiesView: React.FC = () => {
   return (
     <Card>
       <CardHeader>
-        <h1 className="text-2xl font-medium font-heading text-white">
-          All Available Opportunities
-        </h1>
-        <p className="text-sublabel font-medium">
+        <CardTitle>All Available Opportunities</CardTitle>
+        <CardDescription>
           Compare and sort available yield opportunities
-        </p>
+        </CardDescription>
       </CardHeader>
       <CardContent className="overflow-x-auto mt-4">
         {instrumentsLoading ? (

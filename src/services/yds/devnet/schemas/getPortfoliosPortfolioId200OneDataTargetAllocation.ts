@@ -6,6 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type GetPortfoliosPortfolioId200DataTargetAllocation = {
+export type GetPortfoliosPortfolioId200OneDataTargetAllocation = {
   [key: string]: number;
 };

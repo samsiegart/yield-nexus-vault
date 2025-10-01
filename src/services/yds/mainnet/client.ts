@@ -18,11 +18,15 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query';
 
+const YDS_BASE_URL =
+  'https://ymax-data-service-mainnet.agoric-core.workers.dev';
+
 import type {
   ErrorResponse,
   GetOptimizationCandidatesParams,
   GetPortfoliosByWalletWalletAddress200,
-  GetPortfoliosPortfolioId200,
+  GetPortfoliosPortfolioId200One,
+  GetPortfoliosPortfolioIdActivity200One,
   GetPortfoliosPortfolioIdHistory200,
   GetPortfoliosPortfolioIdHistoryParams,
   HealthResponse,
@@ -51,7 +55,7 @@ export type getInstrumentsResponse = getInstrumentsResponseComposite & {
 };
 
 export const getGetInstrumentsUrl = () => {
-  return `https://ymax-data-service-mainnet.agoric-core.workers.dev/instruments`;
+  return `${YDS_BASE_URL}/instruments`;
 };
 
 export const getInstruments = async (
@@ -73,9 +77,7 @@ export const getInstruments = async (
 };
 
 export const getGetInstrumentsQueryKey = () => {
-  return [
-    `https://ymax-data-service-mainnet.agoric-core.workers.dev/instruments`,
-  ] as const;
+  return [`${YDS_BASE_URL}/instruments`] as const;
 };
 
 export const getGetInstrumentsQueryOptions = <
@@ -236,7 +238,7 @@ export type getInstrumentsInstrumentIdResponse =
   };
 
 export const getGetInstrumentsInstrumentIdUrl = (instrumentId: string) => {
-  return `https://ymax-data-service-mainnet.agoric-core.workers.dev/instruments/${instrumentId}`;
+  return `${YDS_BASE_URL}/instruments/${instrumentId}`;
 };
 
 export const getInstrumentsInstrumentId = async (
@@ -263,9 +265,7 @@ export const getInstrumentsInstrumentId = async (
 export const getGetInstrumentsInstrumentIdQueryKey = (
   instrumentId?: string,
 ) => {
-  return [
-    `https://ymax-data-service-mainnet.agoric-core.workers.dev/instruments/${instrumentId}`,
-  ] as const;
+  return [`${YDS_BASE_URL}/instruments/${instrumentId}`] as const;
 };
 
 export const getGetInstrumentsInstrumentIdQueryOptions = <
@@ -436,7 +436,7 @@ export type getHealthResponse = getHealthResponseComposite & {
 };
 
 export const getGetHealthUrl = () => {
-  return `https://ymax-data-service-mainnet.agoric-core.workers.dev/health`;
+  return `${YDS_BASE_URL}/health`;
 };
 
 export const getHealth = async (
@@ -458,9 +458,7 @@ export const getHealth = async (
 };
 
 export const getGetHealthQueryKey = () => {
-  return [
-    `https://ymax-data-service-mainnet.agoric-core.workers.dev/health`,
-  ] as const;
+  return [`${YDS_BASE_URL}/health`] as const;
 };
 
 export const getGetHealthQueryOptions = <
@@ -622,8 +620,8 @@ export const getGetOptimizationCandidatesUrl = (
   const stringifiedParams = normalizedParams.toString();
 
   return stringifiedParams.length > 0
-    ? `https://ymax-data-service-mainnet.agoric-core.workers.dev/optimization/candidates?${stringifiedParams}`
-    : `https://ymax-data-service-mainnet.agoric-core.workers.dev/optimization/candidates`;
+    ? `${YDS_BASE_URL}/optimization/candidates?${stringifiedParams}`
+    : `${YDS_BASE_URL}/optimization/candidates`;
 };
 
 export const getOptimizationCandidates = async (
@@ -651,7 +649,7 @@ export const getGetOptimizationCandidatesQueryKey = (
   params?: GetOptimizationCandidatesParams,
 ) => {
   return [
-    `https://ymax-data-service-mainnet.agoric-core.workers.dev/optimization/candidates`,
+    `${YDS_BASE_URL}/optimization/candidates`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -824,7 +822,7 @@ export type getPortfoliosResponse = getPortfoliosResponseComposite & {
 };
 
 export const getGetPortfoliosUrl = () => {
-  return `https://ymax-data-service-mainnet.agoric-core.workers.dev/portfolios`;
+  return `${YDS_BASE_URL}/portfolios`;
 };
 
 export const getPortfolios = async (
@@ -846,9 +844,7 @@ export const getPortfolios = async (
 };
 
 export const getGetPortfoliosQueryKey = () => {
-  return [
-    `https://ymax-data-service-mainnet.agoric-core.workers.dev/portfolios`,
-  ] as const;
+  return [`${YDS_BASE_URL}/portfolios`] as const;
 };
 
 export const getGetPortfoliosQueryOptions = <
@@ -965,8 +961,13 @@ export function useGetPortfolios<
   return query;
 }
 
-export type getPortfoliosPortfolioIdResponse200 = {
-  data: GetPortfoliosPortfolioId200;
+export type getPortfoliosPortfolioIdResponse200ApplicationJson = {
+  data: GetPortfoliosPortfolioId200One;
+  status: 200;
+};
+
+export type getPortfoliosPortfolioIdResponse200TextHtml = {
+  data: string;
   status: 200;
 };
 
@@ -986,7 +987,8 @@ export type getPortfoliosPortfolioIdResponse500 = {
 };
 
 export type getPortfoliosPortfolioIdResponseComposite =
-  | getPortfoliosPortfolioIdResponse200
+  | getPortfoliosPortfolioIdResponse200ApplicationJson
+  | getPortfoliosPortfolioIdResponse200TextHtml
   | getPortfoliosPortfolioIdResponse400
   | getPortfoliosPortfolioIdResponse404
   | getPortfoliosPortfolioIdResponse500;
@@ -997,7 +999,7 @@ export type getPortfoliosPortfolioIdResponse =
   };
 
 export const getGetPortfoliosPortfolioIdUrl = (portfolioId: string) => {
-  return `https://ymax-data-service-mainnet.agoric-core.workers.dev/portfolios/${portfolioId}`;
+  return `${YDS_BASE_URL}/portfolios/${portfolioId}`;
 };
 
 export const getPortfoliosPortfolioId = async (
@@ -1022,9 +1024,7 @@ export const getPortfoliosPortfolioId = async (
 };
 
 export const getGetPortfoliosPortfolioIdQueryKey = (portfolioId?: string) => {
-  return [
-    `https://ymax-data-service-mainnet.agoric-core.workers.dev/portfolios/${portfolioId}`,
-  ] as const;
+  return [`${YDS_BASE_URL}/portfolios/${portfolioId}`] as const;
 };
 
 export const getGetPortfoliosPortfolioIdQueryOptions = <
@@ -1215,7 +1215,7 @@ export type getPortfoliosByWalletWalletAddressResponse =
 export const getGetPortfoliosByWalletWalletAddressUrl = (
   walletAddress: string,
 ) => {
-  return `https://ymax-data-service-mainnet.agoric-core.workers.dev/portfolios/by-wallet/${walletAddress}`;
+  return `${YDS_BASE_URL}/portfolios/by-wallet/${walletAddress}`;
 };
 
 export const getPortfoliosByWalletWalletAddress = async (
@@ -1245,9 +1245,7 @@ export const getPortfoliosByWalletWalletAddress = async (
 export const getGetPortfoliosByWalletWalletAddressQueryKey = (
   walletAddress?: string,
 ) => {
-  return [
-    `https://ymax-data-service-mainnet.agoric-core.workers.dev/portfolios/by-wallet/${walletAddress}`,
-  ] as const;
+  return [`${YDS_BASE_URL}/portfolios/by-wallet/${walletAddress}`] as const;
 };
 
 export const getGetPortfoliosByWalletWalletAddressQueryOptions = <
@@ -1454,8 +1452,8 @@ export const getGetPortfoliosPortfolioIdHistoryUrl = (
   const stringifiedParams = normalizedParams.toString();
 
   return stringifiedParams.length > 0
-    ? `https://ymax-data-service-mainnet.agoric-core.workers.dev/portfolios/${portfolioId}/history?${stringifiedParams}`
-    : `https://ymax-data-service-mainnet.agoric-core.workers.dev/portfolios/${portfolioId}/history`;
+    ? `${YDS_BASE_URL}/portfolios/${portfolioId}/history?${stringifiedParams}`
+    : `${YDS_BASE_URL}/portfolios/${portfolioId}/history`;
 };
 
 export const getPortfoliosPortfolioIdHistory = async (
@@ -1488,7 +1486,7 @@ export const getGetPortfoliosPortfolioIdHistoryQueryKey = (
   params?: GetPortfoliosPortfolioIdHistoryParams,
 ) => {
   return [
-    `https://ymax-data-service-mainnet.agoric-core.workers.dev/portfolios/${portfolioId}/history`,
+    `${YDS_BASE_URL}/portfolios/${portfolioId}/history`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -1644,6 +1642,229 @@ export function useGetPortfoliosPortfolioIdHistory<
   const queryOptions = getGetPortfoliosPortfolioIdHistoryQueryOptions(
     portfolioId,
     params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+export type getPortfoliosPortfolioIdActivityResponse200ApplicationJson = {
+  data: GetPortfoliosPortfolioIdActivity200One;
+  status: 200;
+};
+
+export type getPortfoliosPortfolioIdActivityResponse200TextHtml = {
+  data: string;
+  status: 200;
+};
+
+export type getPortfoliosPortfolioIdActivityResponse400 = {
+  data: ErrorResponse;
+  status: 400;
+};
+
+export type getPortfoliosPortfolioIdActivityResponse404 = {
+  data: ErrorResponse;
+  status: 404;
+};
+
+export type getPortfoliosPortfolioIdActivityResponse500 = {
+  data: ErrorResponse;
+  status: 500;
+};
+
+export type getPortfoliosPortfolioIdActivityResponseComposite =
+  | getPortfoliosPortfolioIdActivityResponse200ApplicationJson
+  | getPortfoliosPortfolioIdActivityResponse200TextHtml
+  | getPortfoliosPortfolioIdActivityResponse400
+  | getPortfoliosPortfolioIdActivityResponse404
+  | getPortfoliosPortfolioIdActivityResponse500;
+
+export type getPortfoliosPortfolioIdActivityResponse =
+  getPortfoliosPortfolioIdActivityResponseComposite & {
+    headers: Headers;
+  };
+
+export const getGetPortfoliosPortfolioIdActivityUrl = (portfolioId: string) => {
+  return `${YDS_BASE_URL}/portfolios/${portfolioId}/activity`;
+};
+
+export const getPortfoliosPortfolioIdActivity = async (
+  portfolioId: string,
+  options?: RequestInit,
+): Promise<getPortfoliosPortfolioIdActivityResponse> => {
+  const res = await fetch(getGetPortfoliosPortfolioIdActivityUrl(portfolioId), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  const data: getPortfoliosPortfolioIdActivityResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getPortfoliosPortfolioIdActivityResponse;
+};
+
+export const getGetPortfoliosPortfolioIdActivityQueryKey = (
+  portfolioId?: string,
+) => {
+  return [`${YDS_BASE_URL}/portfolios/${portfolioId}/activity`] as const;
+};
+
+export const getGetPortfoliosPortfolioIdActivityQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+) => {
+  const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetPortfoliosPortfolioIdActivityQueryKey(portfolioId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>
+  > = ({ signal }) =>
+    getPortfoliosPortfolioIdActivity(portfolioId, { signal, ...fetchOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!portfolioId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetPortfoliosPortfolioIdActivityQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>
+>;
+export type GetPortfoliosPortfolioIdActivityQueryError =
+  | ErrorResponse
+  | ErrorResponse
+  | ErrorResponse;
+
+export function useGetPortfoliosPortfolioIdActivity<
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>,
+          TError,
+          Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetPortfoliosPortfolioIdActivity<
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>,
+          TError,
+          Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>
+        >,
+        'initialData'
+      >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetPortfoliosPortfolioIdActivity<
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetPortfoliosPortfolioIdActivity<
+  TData = Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>,
+  TError = ErrorResponse | ErrorResponse | ErrorResponse,
+>(
+  portfolioId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPortfoliosPortfolioIdActivity>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetPortfoliosPortfolioIdActivityQueryOptions(
+    portfolioId,
     options,
   );
 

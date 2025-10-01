@@ -4,6 +4,8 @@ import {
   CardContent,
   CardHeader,
   CardFooter,
+  CardTitle,
+  CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -198,12 +200,8 @@ const CreatePortfolioView: React.FC = () => {
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-2xl font-medium font-heading text-white">
-                  Create Your Portfolio
-                </h1>
-                <p className="text-sublabel font-medium">
-                  Build your yield portfolio
-                </p>
+                <CardTitle>Create Your Portfolio</CardTitle>
+                <CardDescription>Build your yield portfolio</CardDescription>
               </div>
               {selectedStrategies.length > 1 && (
                 <Button size="sm" variant="secondary" onClick={handleRebalance}>

@@ -33,7 +33,7 @@ export type InstrumentsResponseDataItem = {
    */
   totalApy: number;
   feeModel: InstrumentsResponseDataItemFeeModel;
-  historical: InstrumentsResponseDataItemHistorical;
+  historical?: InstrumentsResponseDataItemHistorical;
   /** External, derived social indicators for the pool. */
   socialSignals?: InstrumentsResponseDataItemSocialSignals;
   tvl?: number;

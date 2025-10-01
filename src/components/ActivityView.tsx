@@ -1,232 +1,223 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Clock, ArrowRight } from 'lucide-react';
-
-interface InProgressActivity {
-  id: string;
-  title: string;
-  timestamp: string;
-  transfers: {
-    from: string;
-    to: string;
-    amount: string;
-  }[];
-  totalAmount: string;
-}
-
-interface TransactionHistory {
-  id: string;
-  time: string;
-  type: string;
-  description: string;
-  amount: string;
-  status: 'completed' | 'failed' | 'pending';
-}
+import {
+  Table,
+  TableBody,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Clock } from 'lucide-react';
+import { usePortfolioActivity } from '@/hooks/usePortfolioActivity';
+import type { GetPortfoliosPortfolioIdActivity200OneFlowsItem } from '@/services/yds/mainnet/schemas';
+import { formatDistanceToNow } from 'date-fns';
+import { FlowTableRow } from '@/components/FlowTableRow';
+import { FlowStatusBadge } from '@/components/FlowStatusBadge';
+import { LoadingState, ErrorState } from '@/components/shared/DataState';
 
 const ActivityView: React.FC = () => {
-  // Mock data for In Progress activities
-  const inProgressActivities: InProgressActivity[] = [
-    {
-      id: '1',
-      title: 'Rebalancing portfolio to target allocations',
-      timestamp: '5m ago',
-      transfers: [
-        {
-          from: 'Aave USDC',
-          to: 'Compound USDT',
-          amount: '$7,216',
-        },
-        {
-          from: 'Compound USDT',
-          to: 'Aave USDC',
-          amount: '$0',
-        },
-      ],
-      totalAmount: '$7,216',
-    },
-    {
-      id: '2',
-      title: 'Deposit $5,000 using current allocation',
-      timestamp: '2m ago',
-      transfers: [
-        {
-          from: 'Wallet',
-          to: 'Aave USDC (40%)',
-          amount: '$2,000',
-        },
-        {
-          from: 'Wallet',
-          to: 'Compound USDT (35%)',
-          amount: '$1,750',
-        },
-        {
-          from: 'Wallet',
-          to: 'Yearn DAI (25%)',
-          amount: '$1,250',
-        },
-      ],
-      totalAmount: '$5,000',
-    },
-  ];
+  const {
+    inProgressFlows,
+    completedFlows,
+    failedFlows,
+    isLoading,
+    isError,
+    error,
+  } = usePortfolioActivity();
 
-  // Mock data for Transaction History
-  const transactionHistory: TransactionHistory[] = [
-    {
-      id: '1',
-      time: '2d ago',
-      type: 'Entry',
-      description: 'Entered Boost USDN position',
-      amount: '$15,000',
-      status: 'completed',
-    },
-    {
-      id: '2',
-      time: '3d ago',
-      type: 'Optimization',
-      description: 'Shifted from Compound to Aave',
-      amount: '$8,500',
-      status: 'completed',
-    },
-    {
-      id: '3',
-      time: '5d ago',
-      type: 'Withdrawal',
-      description: 'Withdrawal to agoricf1... failed',
-      amount: '$2,000',
-      status: 'failed',
-    },
-  ];
+  console.log('[ActivityView] activity data:', {
+    inProgressFlows,
+    completedFlows,
+    failedFlows,
+    isLoading,
+    isError,
+    error,
+  });
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'completed':
-        return 'bg-green-500/20 text-green-400 border-green-500/30';
-      case 'failed':
-        return 'bg-red-500/20 text-red-400 border-red-500/30';
-      case 'pending':
-        return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
-      default:
-        return 'bg-slate-500/20 text-slate-400 border-slate-500/30';
+  const getFlowTitle = (
+    flow: GetPortfoliosPortfolioIdActivity200OneFlowsItem,
+  ): string => {
+    const details = flow.statusDetails as Record<string, unknown>;
+    const flowType = details?.how || 'Transaction';
+
+    if (typeof flowType === 'string') {
+      // Handle camelCase and PascalCase but preserve acronyms like CCTP
+      const result = flowType
+        // Split on transitions from lowercase to uppercase (e.g., unwindCCTP -> unwind CCTP)
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        // Split on transitions from multiple caps to a lowercase (e.g., CCTPTransfer -> CCTP Transfer)
+        .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+        // Capitalize first letter
+        .replace(/^./, str => str.toUpperCase());
+
+      return result;
+    }
+
+    return 'Portfolio Transaction';
+  };
+
+  const getFlowDescription = (
+    flow: GetPortfoliosPortfolioIdActivity200OneFlowsItem,
+  ): string => {
+    if (flow.details) {
+      return flow.details;
+    }
+
+    const statusDetails = flow.statusDetails as Record<string, unknown>;
+
+    if (flow.state === 'fail' && statusDetails.error) {
+      return `Failed: ${statusDetails.error}`;
+    }
+
+    if (flow.state === 'run' && statusDetails.how) {
+      return `Running: ${statusDetails.how}`;
+    }
+
+    if (flow.state === 'undo' && statusDetails.how) {
+      return `Rolling back: ${statusDetails.how}`;
+    }
+
+    if (statusDetails.step !== undefined) {
+      return `Step ${statusDetails.step}`;
+    }
+
+    return flow.flowKey;
+  };
+
+  const getTimestamp = (
+    flow: GetPortfoliosPortfolioIdActivity200OneFlowsItem,
+  ): string => {
+    try {
+      const date = new Date(flow.lastUpdatedAt * 1000);
+      return formatDistanceToNow(date, { addSuffix: true });
+    } catch {
+      return 'Recently';
     }
   };
 
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'completed':
-        return 'completed';
-      case 'failed':
-        return 'failed';
-      case 'pending':
-        return 'pending';
-      default:
-        return status;
-    }
-  };
+  if (isLoading) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Activity</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <LoadingState
+            title="Loading Activity"
+            message="Fetching portfolio activity..."
+          />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const hasNoActivity =
+    !isLoading &&
+    !isError &&
+    inProgressFlows.length === 0 &&
+    completedFlows.length === 0 &&
+    failedFlows.length === 0;
+
+  if (hasNoActivity) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Activity</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8">
+            <Clock className="w-8 h-8 mx-auto mb-3 text-sublabel" />
+            <p className="text-sublabel text-sm">
+              No portfolio activity yet. Activity will appear here when you make
+              deposits, withdrawals, or rebalances.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Activity</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ErrorState
+            title="Unable to load activity"
+            message={
+              error instanceof Error
+                ? error.message
+                : 'Failed to load portfolio activity. Please try again later.'
+            }
+          />
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      {/* In Progress Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-white flex items-center space-x-2">
-            <Clock className="w-5 h-5" />
-            <span>In Progress</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {inProgressActivities.map(activity => (
-            <div
-              key={activity.id}
-              className="bg-slate-900/50 border border-slate-700 rounded-lg p-4"
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div>
-                  <h3 className="text-white font-medium">{activity.title}</h3>
-                  <p className="text-slate-400 text-sm">{activity.timestamp}</p>
-                </div>
-                <Badge
-                  variant="secondary"
-                  className="bg-slate-700 text-slate-300 border-slate-600"
-                >
-                  <div className="w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse"></div>
-                  In Progress
-                </Badge>
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-slate-300 text-sm font-medium">Transfers:</p>
-                {activity.transfers.map((transfer, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center justify-between"
-                  >
-                    <div className="flex items-center space-x-2 text-sm text-slate-400">
-                      <span>{transfer.from}</span>
-                      <ArrowRight className="w-3 h-3" />
-                      <span>{transfer.to}</span>
-                    </div>
-                    <span className="text-sm text-white font-medium">
-                      {transfer.amount}
-                    </span>
+      {inProgressFlows.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Clock className="w-6 h-6" />
+              <span>In Progress</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 mt-4">
+            {inProgressFlows.map(flow => (
+              <div
+                key={flow.flowKey}
+                className="bg-page-bg border border-borderCard rounded-lg p-4"
+              >
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <h3 className="text-white font-medium">
+                      {getFlowTitle(flow)}
+                    </h3>
+                    <p className="text-sublabel/60 text-sm">
+                      {getTimestamp(flow)}
+                    </p>
+                    <p className="text-table-text text-sm mt-1">
+                      {getFlowDescription(flow)}
+                    </p>
                   </div>
-                ))}
+                  <FlowStatusBadge state={flow.state} />
+                </div>
               </div>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
-      {/* Transaction History Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-white">Transaction History</CardTitle>
-        </CardHeader>
-        <CardContent className="overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead>
-              <tr className="border-b border-slate-700 text-slate-400 text-left">
-                <th className="py-3 pr-4">Time</th>
-                <th className="py-3 pr-4">Type</th>
-                <th className="py-3 pr-4">Description</th>
-                <th className="py-3 pr-4">Amount</th>
-                <th className="py-3 pr-4">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {transactionHistory.map(transaction => (
-                <tr
-                  key={transaction.id}
-                  className="border-b border-slate-700 hover:bg-slate-700/50"
-                >
-                  <td className="py-3 pr-4 text-slate-300">
-                    {transaction.time}
-                  </td>
-                  <td className="py-3 pr-4 text-slate-300">
-                    {transaction.type}
-                  </td>
-                  <td className="py-3 pr-4 text-slate-300">
-                    {transaction.description}
-                  </td>
-                  <td className="py-3 pr-4 text-white font-medium">
-                    {transaction.amount}
-                  </td>
-                  <td className="py-3 pr-4">
-                    <Badge
-                      variant="secondary"
-                      className={`${getStatusColor(
-                        transaction.status,
-                      )} text-xs`}
-                    >
-                      {getStatusText(transaction.status)}
-                    </Badge>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
+      {(completedFlows.length > 0 || failedFlows.length > 0) && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Activity</CardTitle>
+          </CardHeader>
+          <CardContent className="overflow-x-auto mt-4">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Flow ID</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Details</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {[...failedFlows, ...completedFlows].map(flow => (
+                  <FlowTableRow key={flow.flowKey} flow={flow} />
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 };

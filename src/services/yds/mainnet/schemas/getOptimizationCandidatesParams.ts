@@ -14,7 +14,9 @@ export type GetOptimizationCandidatesParams = {
    */
   portfolioId: string;
   /**
-   * Candidate generation strategy
-   */
+ * Candidate generation strategy:
+- `options`: All optimization options
+- `switches`: Only options that empty one position and move assets to another
+ */
   mode?: GetOptimizationCandidatesMode;
 };

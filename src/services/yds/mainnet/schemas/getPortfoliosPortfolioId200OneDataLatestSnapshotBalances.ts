@@ -6,6 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type GetPortfoliosPortfolioId200DataLatestSnapshotBalances = {
+export type GetPortfoliosPortfolioId200OneDataLatestSnapshotBalances = {
   [key: string]: number | null;
 };
