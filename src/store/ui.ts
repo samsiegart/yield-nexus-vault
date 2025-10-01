@@ -9,7 +9,7 @@ interface UIStore {
 export const useUIStore = create<UIStore>()(
   persist(
     set => ({
-      chainName: 'agoric-devnet',
+      chainName: 'agoric',
       setChainName: (chainName: string) => set({ chainName }),
     }),
     {
