@@ -22,7 +22,7 @@ export interface UsePortfolioPositionsResult {
 }
 
 export const usePortfolioPositions = (): UsePortfolioPositionsResult => {
-  const { portfolio, positions, isLoading, isFetching, isError, error } =
+  const { portfolio, positions, isLoading, isError, error } =
     usePortfolioData();
   const { byId: instrumentsById } = useInstruments();
 
@@ -87,7 +87,7 @@ export const usePortfolioPositions = (): UsePortfolioPositionsResult => {
 
   return {
     positions: unifiedPositions,
-    isLoading: isLoading || isFetching,
+    isLoading,
     isError,
     error,
   };

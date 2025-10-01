@@ -47,8 +47,8 @@ export const usePortfolioActivity = (): PortfolioActivityResult => {
     {
       query: {
         enabled: queryEnabled,
-        staleTime: 10_000, // 10 seconds cache as per YDS endpoint
-        refetchInterval: 15_000, // Refetch every 15 seconds for live updates
+        staleTime: 5 * 60 * 1_000,
+        refetchInterval: 10_000, // Refetch every 10 seconds for live updates
       },
     },
   );

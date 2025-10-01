@@ -30,15 +30,10 @@ const Layout = ({ children }: LayoutProps) => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const {
-    portfolio,
-    isLoading: isPortfolioLoading,
-    isFetching: isPortfolioFetching,
-  } = usePortfolioData();
+  const { portfolio, isLoading: isPortfolioLoading } = usePortfolioData();
 
   const walletConnected = Boolean(address);
-  const portfolioDataLoading = isPortfolioLoading || isPortfolioFetching;
-  const portfolioKnown = walletConnected && !portfolioDataLoading;
+  const portfolioKnown = walletConnected && !isPortfolioLoading;
   const hasPortfolio = Boolean(portfolio?.portfolioOfferId);
 
   const shouldRedirectToDashboard =

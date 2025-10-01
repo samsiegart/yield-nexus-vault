@@ -122,9 +122,20 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = () => {
     });
   }, [initialStrategies, selectedStrategies]);
 
-  // Load current portfolio positions into selectedStrategies
+  // Track if we've initialized strategies to prevent reset on refetches
+  const hasInitializedRef = useRef(false);
+
+  // Reset initialization flag when component mounts or wallet connects
   useEffect(() => {
-    if (initialStrategies.length > 0) {
+    hasInitializedRef.current = false;
+  }, [address]);
+
+  // Load current portfolio positions into selectedStrategies (only on initial load)
+  useEffect(() => {
+    // Only initialize once when we first get data
+    if (!hasInitializedRef.current && initialStrategies.length > 0) {
+      hasInitializedRef.current = true;
+
       modelRef.current = createAllocationModel();
       initialStrategies.forEach(() => modelRef.current.addRow());
 
@@ -135,10 +146,16 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = () => {
 
       setSelectedStrategies(initialStrategies);
       setCurrentStep('edit');
-    } else {
+    } else if (
+      !hasInitializedRef.current &&
+      initialStrategies.length === 0 &&
+      !isPositionsLoading
+    ) {
+      // Only set empty if we've confirmed there are no positions and we're not loading
+      hasInitializedRef.current = true;
       setSelectedStrategies([]);
     }
-  }, [initialStrategies, setSelectedStrategies]);
+  }, [initialStrategies, setSelectedStrategies, isPositionsLoading]);
 
   // Store reference for pending strategy handling
   const pendingStrategyRef = useRef<BaseStrategy | null>(null);

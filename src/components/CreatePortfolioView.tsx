@@ -26,6 +26,7 @@ import Icon from '@/components/ui/icon';
 import { useWalletDialog } from '@/hooks/useWalletDialog';
 import { GetUsdcButton } from '@/components/GetUsdcButton';
 import { useToast } from '@/hooks/use-toast';
+import { usePortfolioData } from '@/hooks/usePortfolioData';
 import ApyDisplay from '@/components/shared/ApyDisplay';
 import AvailableOpportunitiesTable from '@/components/shared/AvailableOpportunitiesTable';
 import NetworkDisplay from './shared/NetworkDisplay';
@@ -74,12 +75,12 @@ const CreatePortfolioView: React.FC = () => {
   const { openDialog } = useWalletDialog();
   const { hasRedirectedToDashboard } = useWalletStore();
   const { toast } = useToast();
+  const { refetch: refetchPortfolioData } = usePortfolioData();
   const [hasClickedGetStarted, setHasClickedGetStarted] = useState(false);
   const [initialFunding, setInitialFunding] = useState<bigint | undefined>(
     undefined,
   );
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const selectedChain = 'agoric';
   const modelRef = useRef<AllocationModel>(createAllocationModel());
 
   const [selectedStrategies, setSelectedStrategies] = useState<
@@ -594,6 +595,10 @@ const CreatePortfolioView: React.FC = () => {
             });
 
             await offerPromise;
+
+            // Refresh portfolio data to pick up the new portfolio
+            await refetchPortfolioData();
+
             onSuccess();
 
             toast({
