@@ -31,13 +31,11 @@ import { ArrowRight, Wallet } from 'lucide-react';
 import { useAgoric } from '@agoric/react-components';
 import WalletConnection from '@/components/WalletConnection';
 import { usePortfolioStore } from '@/store';
-import EnterStrategyModal from '@/components/EnterStrategyModal';
 import RebalanceModal from '@/components/RebalanceModal';
 import { useApy } from '@/hooks/useStrategyMetrics';
 import { formatApy } from '@/lib/utils';
 import { useMemo } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import type { BaseStrategy } from '@/types/portfolio';
 import { depositSourceChains } from '@/constants/chains';
 import { useUSDCBalance } from '@/hooks/useUSDCBalance';
 import { usePortfolioBalance } from '@/hooks/usePortfolioBalance';
@@ -103,13 +101,6 @@ const StrategyDashboard: React.FC = () => {
 
   const [showRebalanceDialog, setShowRebalanceDialog] = useState(false);
   const usdcPurse = usePurse('usdc');
-
-  // enter opportunity modal
-  const [enterOpen, setEnterOpen] = useState(false);
-  const [selectedEnterStrategy, setSelectedEnterStrategy] =
-    useState<BaseStrategy | null>(null);
-
-  // edit portfolio modal
 
   const handleQuickWithdraw = () => {
     console.log(`Withdrawing $${withdrawAmount} USDC`);
@@ -706,12 +697,6 @@ const StrategyDashboard: React.FC = () => {
           </Table>
         )}
       </Card>
-
-      <EnterStrategyModal
-        strategy={selectedEnterStrategy}
-        open={enterOpen}
-        onOpenChange={setEnterOpen}
-      />
 
       <RebalanceModal
         open={showRebalanceDialog}
