@@ -34,10 +34,16 @@ const ActivityView: React.FC = () => {
     const flowType = details?.how || 'Transaction';
 
     if (typeof flowType === 'string') {
-      return flowType
-        .split(/(?=[A-Z])/)
-        .join(' ')
+      // Handle camelCase and PascalCase but preserve acronyms like CCTP
+      const result = flowType
+        // Split on transitions from lowercase to uppercase (e.g., unwindCCTP -> unwind CCTP)
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        // Split on transitions from multiple caps to a lowercase (e.g., CCTPTransfer -> CCTP Transfer)
+        .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+        // Capitalize first letter
         .replace(/^./, str => str.toUpperCase());
+
+      return result;
     }
 
     return 'Portfolio Transaction';
