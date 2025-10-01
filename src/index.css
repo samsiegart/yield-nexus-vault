@@ -98,6 +98,10 @@
     /* Slider colors */
     --slider-active: 156 92% 71%;
 
+    /* Status colors */
+    --text-info: 195 100% 60%; /* hsla(195, 100%, 60%, 1) - Blue info color */
+    --text-warning: 44 73% 84%; /* hsla(44, 73%, 84%, 1) - Yellow warning color */
+
     /* APY badge tokens (Figma) */
     --badge-apy-bg: rgba(3, 65, 41, 0.3);
     --badge-apy-border: rgba(255, 255, 255, 0.1);
@@ -222,6 +226,8 @@
     --text-success: 156 91% 77%;
     --text-on-action-invert: 156 93% 94%;
     --badge-primary: 156 58% 60%;
+    --text-info: 195 100% 60%;
+    --text-warning: 44 73% 84%;
     --dialog-overlay: 0 0% 0% 0.5;
     --dialog-border: hsla(0, 0%, 100%, 0.15);
 

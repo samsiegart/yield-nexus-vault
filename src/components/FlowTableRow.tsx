@@ -2,6 +2,7 @@ import React from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import type { GetPortfoliosPortfolioIdActivity200OneFlowsItem } from '@/services/yds/mainnet/schemas';
 import { FlowStatusBadge } from '@/components/FlowStatusBadge';
+import { TableRow, TableCell } from '@/components/ui/table';
 
 interface FlowTableRowProps {
   flow: GetPortfoliosPortfolioIdActivity200OneFlowsItem;
@@ -70,20 +71,18 @@ export const FlowTableRow: React.FC<FlowTableRowProps> = ({ flow }) => {
   };
 
   return (
-    <tr className="border-b border-slate-700 hover:bg-slate-700/50">
-      <td className="py-3 pr-4 text-slate-300 font-mono text-xs">
-        {flow.flowKey}
-      </td>
-      <td className="py-3 pr-4 text-slate-300">{getFlowTitle(flow)}</td>
-      <td className="py-3 pr-4 text-slate-300 max-w-md">
+    <TableRow>
+      <TableCell className="font-mono text-xs">{flow.flowKey}</TableCell>
+      <TableCell>{getFlowTitle(flow)}</TableCell>
+      <TableCell className="max-w-md">
         <div className="truncate" title={getFlowDescription(flow)}>
           {getFlowDescription(flow)}
         </div>
-      </td>
-      <td className="py-3 pr-4 text-slate-300">{getTimestamp(flow)}</td>
-      <td className="py-3 pr-4">
+      </TableCell>
+      <TableCell>{getTimestamp(flow)}</TableCell>
+      <TableCell>
         <FlowStatusBadge state={flow.state} />
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 };

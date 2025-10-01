@@ -279,11 +279,12 @@ const StrategyDashboard: React.FC = () => {
 
   const [selectedChain, setSelectedChain] = useState('agoric');
 
-  // Helper function to determine badge color based on target vs actual percentage
-  const getPercentageBadgeColor = (actual: number, target: number) => {
-    return actual === target
-      ? 'bg-green-500/20 text-green-400 border-green-500/30'
-      : 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
+  // Helper function to determine badge variant based on target vs actual percentage
+  const getPercentageBadgeVariant = (
+    actual: number,
+    target: number,
+  ): 'success' | 'warning' => {
+    return actual === target ? 'success' : 'warning';
   };
 
   // Table row component to display a position with live APY fetched via useStrategyMetrics
@@ -318,11 +319,11 @@ const StrategyDashboard: React.FC = () => {
         </TableCell>
         <TableCell>
           <Badge
-            variant="secondary"
-            className={`${getPercentageBadgeColor(
+            variant={getPercentageBadgeVariant(
               position.actualAllocation,
               position.targetAllocation,
-            )} text-xs`}
+            )}
+            className="text-xs"
           >
             {position.actualAllocation.toFixed(2)}%
           </Badge>

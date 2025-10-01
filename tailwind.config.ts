@@ -79,6 +79,8 @@ export default {
         navActive: 'hsl(var(--nav-active))',
         textActivated: 'hsl(var(--text-activated))',
         textSuccess: 'hsl(var(--text-success))',
+        textInfo: 'hsl(var(--text-info))',
+        textWarning: 'hsl(var(--text-warning))',
         textOnActionInvert: 'hsl(var(--text-on-action-invert))',
         badgePrimary: 'hsl(var(--badge-primary))',
         dialogOverlay: 'hsla(var(--dialog-overlay))',

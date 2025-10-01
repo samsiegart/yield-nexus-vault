@@ -1,12 +1,19 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Clock } from 'lucide-react';
 import { usePortfolioActivity } from '@/hooks/usePortfolioActivity';
 import type { GetPortfoliosPortfolioIdActivity200OneFlowsItem } from '@/services/yds/mainnet/schemas';
 import { formatDistanceToNow } from 'date-fns';
 import { FlowTableRow } from '@/components/FlowTableRow';
-import { ActivityStatusCard } from '@/components/ActivityStatusCard';
 import { FlowStatusBadge } from '@/components/FlowStatusBadge';
+import { LoadingState, ErrorState } from '@/components/shared/DataState';
 
 const ActivityView: React.FC = () => {
   const {
@@ -90,11 +97,17 @@ const ActivityView: React.FC = () => {
 
   if (isLoading) {
     return (
-      <ActivityStatusCard
-        title="Loading Activity..."
-        message="Fetching portfolio activity..."
-        showIcon={true}
-      />
+      <Card>
+        <CardHeader>
+          <CardTitle>Activity</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <LoadingState
+            title="Loading Activity"
+            message="Fetching portfolio activity..."
+          />
+        </CardContent>
+      </Card>
     );
   }
 
@@ -107,22 +120,40 @@ const ActivityView: React.FC = () => {
 
   if (hasNoActivity) {
     return (
-      <ActivityStatusCard
-        title="Activity"
-        message="No portfolio activity yet. Activity will appear here when you make deposits, withdrawals, or rebalances."
-        showIcon={true}
-      />
+      <Card>
+        <CardHeader>
+          <CardTitle>Activity</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8">
+            <Clock className="w-8 h-8 mx-auto mb-3 text-sublabel" />
+            <p className="text-sublabel text-sm">
+              No portfolio activity yet. Activity will appear here when you make
+              deposits, withdrawals, or rebalances.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 
   if (isError) {
     return (
-      <ActivityStatusCard
-        title="Activity"
-        message="Failed to load portfolio activity. Please try again later."
-        messageClassName="text-red-400"
-        error={error}
-      />
+      <Card>
+        <CardHeader>
+          <CardTitle>Activity</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ErrorState
+            title="Unable to load activity"
+            message={
+              error instanceof Error
+                ? error.message
+                : 'Failed to load portfolio activity. Please try again later.'
+            }
+          />
+        </CardContent>
+      </Card>
     );
   }
 
@@ -131,26 +162,26 @@ const ActivityView: React.FC = () => {
       {inProgressFlows.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-white flex items-center space-x-2">
-              <Clock className="w-5 h-5" />
+            <CardTitle className="flex items-center space-x-2">
+              <Clock className="w-6 h-6" />
               <span>In Progress</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 mt-4">
             {inProgressFlows.map(flow => (
               <div
                 key={flow.flowKey}
-                className="bg-slate-900/50 border border-slate-700 rounded-lg p-4"
+                className="bg-page-bg border border-borderCard rounded-lg p-4"
               >
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <h3 className="text-white font-medium">
                       {getFlowTitle(flow)}
                     </h3>
-                    <p className="text-slate-400 text-sm">
+                    <p className="text-sublabel/60 text-sm">
                       {getTimestamp(flow)}
                     </p>
-                    <p className="text-slate-300 text-sm mt-1">
+                    <p className="text-table-text text-sm mt-1">
                       {getFlowDescription(flow)}
                     </p>
                   </div>
@@ -165,25 +196,25 @@ const ActivityView: React.FC = () => {
       {(completedFlows.length > 0 || failedFlows.length > 0) && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-white">Transaction History</CardTitle>
+            <CardTitle>Activity</CardTitle>
           </CardHeader>
-          <CardContent className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead>
-                <tr className="border-b border-slate-700 text-slate-400 text-left">
-                  <th className="py-3 pr-4">Flow ID</th>
-                  <th className="py-3 pr-4">Type</th>
-                  <th className="py-3 pr-4">Details</th>
-                  <th className="py-3 pr-4">Time</th>
-                  <th className="py-3 pr-4">Status</th>
-                </tr>
-              </thead>
-              <tbody>
+          <CardContent className="overflow-x-auto mt-4">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Flow ID</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Details</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {[...failedFlows, ...completedFlows].map(flow => (
                   <FlowTableRow key={flow.flowKey} flow={flow} />
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
       )}

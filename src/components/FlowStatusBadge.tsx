@@ -6,49 +6,51 @@ interface FlowStatusBadgeProps {
   state: GetPortfoliosPortfolioIdActivity200OneFlowsItem['state'];
 }
 
+type BadgeVariant = 'info' | 'warning' | 'success' | 'error' | 'secondary';
+
 interface StatusConfig {
   label: string;
-  color: string;
+  variant: BadgeVariant;
+  pulseClass?: string;
   showPulse?: boolean;
 }
 
 const statusConfigs: Record<string, StatusConfig> = {
   run: {
     label: 'Running',
-    color: 'blue',
+    variant: 'info',
+    pulseClass: 'bg-textInfo',
     showPulse: true,
   },
   undo: {
     label: 'Rolling Back',
-    color: 'yellow',
+    variant: 'warning',
+    pulseClass: 'bg-textWarning',
     showPulse: true,
   },
   done: {
     label: 'Completed',
-    color: 'green',
+    variant: 'success',
   },
   fail: {
     label: 'Failed',
-    color: 'red',
+    variant: 'error',
   },
 };
 
 export const FlowStatusBadge: React.FC<FlowStatusBadgeProps> = ({ state }) => {
   const config = statusConfigs[state] || {
     label: state,
-    color: 'slate',
+    variant: 'secondary' as BadgeVariant,
   };
 
-  const { label, color, showPulse } = config;
+  const { label, variant, pulseClass, showPulse } = config;
 
   return (
-    <Badge
-      variant="secondary"
-      className={`bg-${color}-500/20 text-${color}-400 border-${color}-500/30`}
-    >
-      {showPulse && (
+    <Badge variant={variant}>
+      {showPulse && pulseClass && (
         <div
-          className={`w-2 h-2 bg-${color}-500 rounded-full mr-2 animate-pulse`}
+          className={`w-2 h-2 ${pulseClass} rounded-full mr-2 animate-pulse`}
         ></div>
       )}
       {label}
