@@ -16,6 +16,7 @@ interface PortfolioChangesSummaryProps {
   strategies: SelectedStrategy[];
   currentAllocations?: Record<string, number>; // strategy key -> current allocation percentage
   initialFunding: bigint;
+  depositAmount?: bigint; // Optional deposit amount to add to target amounts
   showChanges?: boolean; // If false, only show target allocations
 }
 
@@ -23,6 +24,7 @@ const PortfolioChangesSummary: React.FC<PortfolioChangesSummaryProps> = ({
   strategies,
   currentAllocations,
   initialFunding,
+  depositAmount,
   showChanges = true,
 }) => {
   const formatUsd = (amount: bigint) => `$${stringifyValue(amount, 'nat', 6)}`;
@@ -31,18 +33,19 @@ const PortfolioChangesSummary: React.FC<PortfolioChangesSummaryProps> = ({
     <Table variant="lined">
       <TableHeader>
         <TableRow>
-          <TableHead>Positions</TableHead>
-          {showChanges && <TableHead>Current</TableHead>}
+          <TableHead>Allocation</TableHead>
+          {showChanges && <TableHead>Before</TableHead>}
           {showChanges && <TableHead></TableHead>}
-          <TableHead>{showChanges ? 'Target' : 'Allocation'}</TableHead>
+          <TableHead>{showChanges ? 'After' : 'Target'}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {strategies.map(strategy => {
           const currentAllocation =
             currentAllocations?.[strategy.strategy.key] || 0;
+          const totalFunding = initialFunding + (depositAmount || 0n);
           const targetAmount =
-            (initialFunding * BigInt(strategy.allocation)) / 100n;
+            (totalFunding * BigInt(strategy.allocation)) / 100n;
           const currentAmount =
             (initialFunding * BigInt(Math.round(currentAllocation))) / 100n;
 
