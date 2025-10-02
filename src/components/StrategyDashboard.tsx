@@ -98,9 +98,85 @@ const StrategyDashboard: React.FC = () => {
   const usdcPurse = usePurse('usdc');
 
   const handleQuickWithdraw = () => {
+    // This would handle the withdraw logic
     console.log(`Withdrawing $${withdrawAmount} USDC`);
-    setShowWithdrawDialog(false);
-    setWithdrawAmount('');
+
+    const parsedAmount = Number(withdrawAmount) * 1_000_000;
+    const withdrawAmountBigInt = BigInt(parsedAmount);
+
+    if (!walletConnection) {
+      toast({
+        title: 'Wallet not connected',
+        description: 'Please connect your wallet first.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    if (withdrawAmountBigInt === 0n) {
+      toast({
+        title: 'Invalid amount',
+        description: 'Please enter a non-zero amount.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    if (!portfolioOfferId) {
+      toast({
+        title: 'Portfolio Not Found',
+        description:
+          'A portfolio must be created before making a quick withdraw.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    const USDCBrand = usdcPurse?.brand;
+    if (!USDCBrand) {
+      toast({
+        title: 'Missing brand',
+        description: 'Required brand (USDC) is not available in purses.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    const offerId = Date.now();
+    const usdcAmount = {
+      brand: USDCBrand as Brand<'nat'>,
+      value: withdrawAmountBigInt,
+    };
+
+    walletConnection.makeOffer(
+      {
+        source: 'continuing',
+        invitationMakerName: 'Withdraw',
+        previousOffer: portfolioOfferId,
+      },
+      {
+        give: {},
+        want: { Cash: usdcAmount },
+      },
+      {}, // no offer args for withdraw
+      update => {
+        console.log('Withdraw offer update', update);
+        toast({
+          title: `Offer ${update.status}`,
+          // Show description only if message exists (e.g., Error objects)
+          description:
+            update.data &&
+            typeof update.data === 'object' &&
+            'message' in update.data
+              ? (update.data as { message: string }).message
+              : undefined,
+          variant:
+            update.status === 'error' || update.status === 'rejected'
+              ? 'destructive'
+              : update.status === 'accepted'
+                ? 'success'
+                : 'default',
+        });
+      },
+      offerId,
+    );
   };
 
   const handleRebalance = (targetAllocation, onSuccess, onError) => {
