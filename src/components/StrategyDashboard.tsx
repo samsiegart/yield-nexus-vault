@@ -11,13 +11,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -33,12 +26,12 @@ import WalletConnection from '@/components/WalletConnection';
 import { usePortfolioStore } from '@/store';
 import RebalanceModal from '@/components/RebalanceModal';
 import ApplyOptimizationModal from '@/components/ApplyOptimizationModal';
+import QuickDepositDialog from '@/components/QuickDepositDialog';
 import { useApy } from '@/hooks/useStrategyMetrics';
 import { formatApy, formatUsdCompact } from '@/lib/utils';
 import { useMemo } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { OptimizationSuggestion } from '@/hooks/useOptimizationSuggestions';
-import { depositSourceChains } from '@/constants/chains';
 import { useUSDCBalance } from '@/hooks/useUSDCBalance';
 import { usePortfolioBalance } from '@/hooks/usePortfolioBalance';
 import {
@@ -94,9 +87,6 @@ const StrategyDashboard: React.FC = () => {
 
     return totalWeightedApy / 100; // Divide by 100 since allocations are percentages
   }, [unifiedPositions]);
-
-  const [showDepositDialog, setShowDepositDialog] = useState(false);
-  const [depositAmount, setDepositAmount] = useState('');
 
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState('');
@@ -174,110 +164,6 @@ const StrategyDashboard: React.FC = () => {
       offerId,
     );
   };
-
-  const handleQuickDeposit = () => {
-    // This would handle the deposit logic
-    console.log(`Depositing $${depositAmount} USDC`);
-    const parsedAmount = Number(depositAmount) * 1_000_000;
-    const depositAmountBigInt = BigInt(parsedAmount);
-    if (!walletConnection) {
-      toast({
-        title: 'Wallet not connected',
-        description: 'Please connect your wallet first.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    if (depositAmountBigInt === 0n) {
-      toast({
-        title: 'Invalid amount',
-        description: 'Please enter a non-zero amount.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    if (!portfolioOfferId) {
-      toast({
-        title: 'Portfolio Not Found',
-        description:
-          'A portfolio must be created before making a quick deposit.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    const USDCBrand = usdcPurse?.brand;
-    if (!USDCBrand) {
-      toast({
-        title: 'Missing brand',
-        description: 'Required brand (USDC) is not available in purses.',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    const offerId = Date.now();
-    const usdcAmount = {
-      brand: USDCBrand as Brand<'nat'>,
-      value: depositAmountBigInt,
-    };
-
-    walletConnection.makeOffer(
-      {
-        source: 'continuing',
-        invitationMakerName: 'Rebalance',
-        previousOffer: portfolioOfferId,
-      },
-      {
-        give: {
-          Deposit: usdcAmount,
-        },
-      },
-      {
-        flow: [
-          {
-            src: '<Deposit>',
-            dest: '+agoric',
-            amount: usdcAmount,
-          },
-        ],
-      },
-      update => {
-        console.log('Deposit offer update', update);
-
-        const errorMessage =
-          update.data &&
-          typeof update.data === 'object' &&
-          'message' in update.data
-            ? (update.data as { message: string }).message
-            : undefined;
-        const errorStr = String(errorMessage || '').toLowerCase();
-
-        // UNTIL: @https://github.com/agoric-labs/ymax-poc-ui/issues/58
-        // Treat "invalid string" error as success
-        const effectiveStatus =
-          (update.status === 'error' || update.status === 'rejected') &&
-          errorStr.includes('invalid string')
-            ? 'accepted'
-            : update.status;
-
-        toast({
-          title: `Offer ${effectiveStatus}`,
-          // Show description only if message exists (e.g., Error objects)
-          description:
-            effectiveStatus === 'accepted' ? undefined : errorMessage,
-          variant:
-            effectiveStatus === 'error' || effectiveStatus === 'rejected'
-              ? 'destructive'
-              : effectiveStatus === 'accepted'
-                ? 'success'
-                : 'default',
-        });
-      },
-      offerId,
-    );
-  };
-
-  const [selectedChain, setSelectedChain] = useState('agoric');
 
   // Helper function to determine badge variant based on target vs actual percentage
   const getPercentageBadgeVariant = (
@@ -373,110 +259,7 @@ const StrategyDashboard: React.FC = () => {
           </div>
           {walletConnection && (
             <div className="flex justify-start items-center gap-2">
-              <Dialog
-                open={showDepositDialog}
-                onOpenChange={setShowDepositDialog}
-              >
-                <DialogTrigger asChild>
-                  <Button>
-                    Deposit
-                    <Icon name="arrow-down-line" size={16} />
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Quick Deposit</DialogTitle>
-                    <DialogDescription>
-                      Deposit USDC that will be allocated proportionally to your
-                      current distribution
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    {/* Deposit Source */}
-                    <div>
-                      <Label className="text-white mb-1 block">
-                        Source Chain
-                      </Label>
-                      <Select
-                        value={selectedChain}
-                        onValueChange={setSelectedChain}
-                      >
-                        <SelectTrigger className="bg-slate-700/50 border-slate-600 text-white">
-                          <SelectValue placeholder="Select" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-slate-800 border-slate-600 text-white">
-                          {depositSourceChains.map(chain => (
-                            <SelectItem
-                              key={chain.id}
-                              value={chain.id}
-                              disabled={!chain.available}
-                              className={
-                                chain.available
-                                  ? ''
-                                  : 'opacity-50 cursor-not-allowed'
-                              }
-                            >
-                              {chain.name}
-                              {!chain.available && (
-                                <span className="text-xs ml-2 text-slate-400">
-                                  Coming soon
-                                </span>
-                              )}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      {selectedChain === 'agoric' && usdcPurse && (
-                        <p className="text-xs text-slate-400 mt-1">
-                          Available:{' '}
-                          {stringifyValue(
-                            usdcPurse.currentAmount.value,
-                            'nat',
-                            6,
-                            2,
-                          )}{' '}
-                          USDC
-                        </p>
-                      )}
-                    </div>
-                    <div>
-                      <Label htmlFor="deposit-amount" className="text-white">
-                        Amount (USDC)
-                      </Label>
-                      <Input
-                        id="deposit-amount"
-                        type="number"
-                        value={depositAmount}
-                        onChange={e => setDepositAmount(e.target.value)}
-                        className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-blue-500"
-                        placeholder="0"
-                      />
-                    </div>
-
-                    {/* Current allocation list */}
-                    <div className="text-sm text-slate-300 bg-slate-800/50 p-3 rounded-lg">
-                      <p className="mb-2">Current allocation:</p>
-                      <ul className="space-y-1">
-                        {Object.values(unifiedPositions).map(position => (
-                          <li key={position.key}>
-                            • {position.strategy?.protocolName ?? position.key}:
-                            ${stringifyValue(position.balance, 'nat', 6, 2)} |
-                            Target {position.targetAllocation.toFixed(0)}%
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <Button
-                      onClick={handleQuickDeposit}
-                      disabled={!depositAmount || Number(depositAmount) <= 0}
-                      className="w-full"
-                    >
-                      Confirm Deposit
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
+              <QuickDepositDialog />
 
               {/* Withdraw Button */}
               <Dialog
@@ -485,8 +268,8 @@ const StrategyDashboard: React.FC = () => {
               >
                 <DialogTrigger asChild>
                   <Button variant="secondary">
-                    Withdraw
                     <Icon name="arrow-up-line" size={16} />
+                    Withdraw
                   </Button>
                 </DialogTrigger>
                 <DialogContent>
@@ -546,8 +329,8 @@ const StrategyDashboard: React.FC = () => {
                 variant="secondary"
                 onClick={() => setShowRebalanceDialog(true)}
               >
-                Rebalance
                 <Icon name="refresh-line" size={16} />
+                Rebalance
               </Button>
             </div>
           )}

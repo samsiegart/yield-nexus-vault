@@ -62,6 +62,8 @@ export const usePortfolioHistory = (
       );
   }, [query.data]);
 
+  console.log('history data', transformedData);
+
   return {
     data: transformedData,
     isLoading: query.isLoading,

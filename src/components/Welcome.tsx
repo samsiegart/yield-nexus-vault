@@ -2,7 +2,6 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import Icon from '@/components/ui/icon';
-import { Play } from 'lucide-react';
 import { useInstruments } from '@/hooks/useInstruments';
 import ProtocolIcon from './shared/ProtocolIcon';
 import NetworkDisplay from './shared/NetworkDisplay';
@@ -54,7 +53,7 @@ const Welcome: React.FC<WelcomeProps> = ({ onGetStarted }) => {
                 <p className="text-sm text-sublabel leading-relaxed">
                   Ymax's OneSig technology allows you to add, change, or exit
                   positions across any number of networks or protocols without
-                  an endless stream of approvals
+                  an endless stream of approvals.
                 </p>
               </div>
             </div>
@@ -178,25 +177,6 @@ const Welcome: React.FC<WelcomeProps> = ({ onGetStarted }) => {
                         </div>
                       </div>
                     ))}
-              </div>
-
-              {/* Video CTA at bottom */}
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
-                <Button
-                  size="icon"
-                  variant="secondary"
-                  className="h-10 w-10 rounded-full flex-shrink-0"
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                </Button>
-                <div>
-                  <h3 className="text-white font-semibold text-sm mb-0.5">
-                    Watch Introduction Video
-                  </h3>
-                  <p className="text-xs text-sublabel">
-                    Quickly learn how to use Ymax
-                  </p>
-                </div>
               </div>
             </div>
           </Card>

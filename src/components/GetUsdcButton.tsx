@@ -7,6 +7,7 @@ interface GetUsdcButtonProps {
   variant?: 'default' | 'secondary' | 'ghost' | 'outline';
   className?: string;
   children?: React.ReactNode;
+  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
 export const GetUsdcButton: React.FC<GetUsdcButtonProps> = ({
@@ -14,6 +15,7 @@ export const GetUsdcButton: React.FC<GetUsdcButtonProps> = ({
   variant = 'secondary',
   className = 'px-3 py-1 rounded-md text-xs',
   children = 'Get USDC',
+  onClick,
 }) => {
   const { openDialog } = useGetUsdcDialog();
 
@@ -23,7 +25,7 @@ export const GetUsdcButton: React.FC<GetUsdcButtonProps> = ({
       size={size}
       variant={variant}
       className={className}
-      onClick={openDialog}
+      onClick={onClick ? onClick : openDialog}
     >
       {children}
     </Button>
