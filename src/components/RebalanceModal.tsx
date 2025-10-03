@@ -13,6 +13,7 @@ import { usePortfolioPositions } from '@/hooks/usePortfolioPositions';
 import PortfolioChangesSummary from './shared/PortfolioChangesSummary';
 import { usePortfolioBalance } from '@/hooks/usePortfolioBalance';
 import Divider from './ui/divider';
+import GasFeesDisplay from './shared/GasFeesDisplay';
 
 type RebalanceState = 'form' | 'progress' | 'success';
 
@@ -69,8 +70,9 @@ const RebalanceModal: React.FC<RebalanceModalProps> = ({
       case 'progress':
         return (
           <ProgressView
-            title="Rebalance pending..."
+            title="Rebalance Pending"
             description={['Please approve the offer in your wallet.']}
+            className="max-w-2xl"
           />
         );
       case 'success':
@@ -81,6 +83,7 @@ const RebalanceModal: React.FC<RebalanceModalProps> = ({
               'Ymax is adjusting your allocations to align with your targets. Head back to the dashboard to monitor progress and view details in Activity.',
             ]}
             onReturnToDashboard={handleReturnToDashboard}
+            className="max-w-2xl"
           />
         );
       default:
@@ -93,6 +96,7 @@ const RebalanceModal: React.FC<RebalanceModalProps> = ({
                 allocations.
               </DialogDescription>
             </DialogHeader>
+
             <PortfolioChangesSummary
               strategies={positions.positions.map(p => ({
                 strategy: {
@@ -100,7 +104,7 @@ const RebalanceModal: React.FC<RebalanceModalProps> = ({
                   protocolId: p.strategy.protocolId,
                   protocolName: p.strategy.protocolName,
                   name: p.strategy.assetSymbol,
-                  chain: p.strategy.networkName,
+                  chain: p.strategy.networkId,
                 },
                 allocation: p.targetAllocation,
               }))}
@@ -111,13 +115,8 @@ const RebalanceModal: React.FC<RebalanceModalProps> = ({
               initialFunding={portfolioBalance}
             />
 
-            <Divider variant="muted" className="-mt-4" />
-
             {/* Gas Fees */}
-            <div className="flex items-center justify-between">
-              <span className="text-sublabel">Gas Fees:</span>
-              <span className="text-textSuccess">$0 (Covered by Ymax)</span>
-            </div>
+            <GasFeesDisplay />
 
             {/* Action Buttons */}
             <div className="flex space-x-3 pt-4">
@@ -135,8 +134,10 @@ const RebalanceModal: React.FC<RebalanceModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-fit max-w-[95vw] max-h-[90vh] overflow-y-auto">
-        {renderContent()}
+      <DialogContent className="pb-2 w-fit max-w-[95vw] overflow-y-visible max-h-[90vh] grid grid-rows-[auto_1fr]">
+        <div className="overflow-y-auto min-h-0 space-y-6">
+          {renderContent()}
+        </div>
       </DialogContent>
     </Dialog>
   );

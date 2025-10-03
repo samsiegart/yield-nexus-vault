@@ -15,7 +15,7 @@ export default function UsdcTooltip({
   iconClassName,
 }: UsdcTooltipProps) {
   return (
-    <Tooltip delayDuration={200}>
+    <Tooltip>
       <TooltipTrigger asChild>
         <button
           type="button"

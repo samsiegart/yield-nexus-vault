@@ -21,6 +21,7 @@ import { useGetUsdcDialog } from '@/stores/useGetUsdcDialog';
 import ProgressView from '@/components/shared/ProgressView';
 import PortfolioChangesSummary from '@/components/shared/PortfolioChangesSummary';
 import SuccessContent from '@/components/shared/SuccessContent';
+import GasFeesDisplay from '@/components/shared/GasFeesDisplay';
 import { usePortfolioPositions } from '@/hooks/usePortfolioPositions';
 import { usePortfolioBalance } from '@/hooks/usePortfolioBalance';
 import Divider from './ui/divider';
@@ -113,7 +114,7 @@ export default function QuickDepositDialog() {
     setCurrentStep('confirmation');
   };
 
-  const handleConfirmDeposit = () => {
+  const handleConfirmDeposit = async () => {
     if (!depositAmount) return;
 
     console.log(
@@ -139,64 +140,84 @@ export default function QuickDepositDialog() {
       value: depositAmount,
     };
 
-    walletConnection.makeOffer(
-      {
-        source: 'continuing',
-        invitationMakerName: 'Rebalance',
-        previousOffer: portfolioOfferId,
-      },
-      {
-        give: {
-          Deposit: usdcAmount,
-        },
-      },
-      {
-        flow: [
-          {
-            src: '<Deposit>',
-            dest: '+agoric',
-            amount: usdcAmount,
+    try {
+      const offerPromise = new Promise<void>((resolve, reject) => {
+        const offerSpec = {
+          source: 'continuing',
+          invitationMakerName: 'Rebalance',
+          previousOffer: portfolioOfferId,
+        };
+
+        const proposal = {
+          give: {
+            Deposit: usdcAmount,
           },
-        ],
-      },
-      update => {
-        console.log('Deposit offer update', update);
+        };
 
-        const errorMessage =
-          update.data &&
-          typeof update.data === 'object' &&
-          'message' in update.data
-            ? (update.data as { message: string }).message
-            : undefined;
-        const errorStr = String(errorMessage || '').toLowerCase();
+        const args = {
+          flow: [
+            {
+              src: '<Deposit>',
+              dest: '+agoric',
+              amount: usdcAmount,
+            },
+          ],
+        };
 
-        // UNTIL: @https://github.com/agoric-labs/ymax-poc-ui/issues/58
-        // Treat "invalid string" error as success
-        const effectiveStatus =
-          (update.status === 'error' || update.status === 'rejected') &&
-          errorStr.includes('invalid string')
-            ? 'accepted'
-            : update.status;
+        walletConnection.makeOffer(
+          offerSpec,
+          proposal,
+          args,
+          update => {
+            if (update.status === 'error' || update.status === 'rejected') {
+              const errorMessage =
+                update.data?.message ||
+                update.data?.error ||
+                update.data ||
+                'Transaction failed';
+              const errorStr = String(errorMessage).toLowerCase();
 
-        if (effectiveStatus === 'accepted') {
-          setCurrentStep('success');
-        } else {
-          toast({
-            title: `Offer ${effectiveStatus}`,
-            description: errorMessage,
-            variant: 'destructive',
-          });
-          setCurrentStep('confirmation');
-        }
-      },
-      offerId,
-    );
+              // UNTIL: @https://github.com/agoric-labs/ymax-poc-ui/issues/58
+              // Treat "invalid string" error as success
+              if (errorStr.includes('invalid string')) {
+                resolve();
+                return;
+              }
+
+              reject(new Error(errorMessage));
+            } else if (update.status === 'accepted') {
+              resolve();
+            }
+          },
+          offerId,
+        );
+      });
+
+      await offerPromise;
+
+      toast({
+        title: 'Deposit Confirmed',
+        description: 'Your deposit has been successfully submitted.',
+        variant: 'success',
+      });
+
+      setCurrentStep('success');
+    } catch (error) {
+      console.error('Deposit failed:', error);
+      toast({
+        title: 'Deposit Failed',
+        description:
+          error instanceof Error ? error.message : 'Transaction failed',
+        variant: 'destructive',
+      });
+      setCurrentStep('confirmation');
+    }
   };
 
   const renderInputView = () => (
     <div className="space-y-6">
       {/* Deposit Amount Field */}
-      <div>
+      <div className="max-w-2xl">
         <Label className="text-white mb-4 block">Enter the amount</Label>
         <div className="flex items-center justify-between gap-4">
           <div className="flex-1 flex items-center">
@@ -248,12 +269,6 @@ export default function QuickDepositDialog() {
         </div>
       </div>
 
-      {/* Gas Fees */}
-      <div className="flex items-center justify-between">
-        <span className="text-white">Gas Fees:</span>
-        <span className="text-textSuccess">$0 (Covered by Ymax)</span>
-      </div>
-
       {/* Proceed Button */}
       <Button
         onClick={handleProceed}
@@ -276,7 +291,7 @@ export default function QuickDepositDialog() {
           protocolId: position.strategy.protocolId,
           protocolName: position.strategy.protocolName,
           name: position.strategy.assetSymbol,
-          chain: position.strategy.networkName,
+          chain: position.strategy.networkId,
           apy: position.strategy.baseApy,
         },
         allocation: position.targetAllocation,
@@ -295,38 +310,33 @@ export default function QuickDepositDialog() {
 
     return (
       <div className="space-y-6">
-        <div className="bg-card-bg p-4 rounded-lg">
+        <div className="bg-card-bg p-4 rounded-lg max-w-2xl">
           <div className="text-sublabel text-sm">Deposit Amount</div>
           <div className="flex flex-row items-end justify-start gap-3 mt-4">
             <span className="text-white font-heading text-4xl md:text-5xl">
               ${stringifyValue(depositAmount, 'nat', 6, 2)}
             </span>
-            <div className="flex flex-row  gap-1">
-              <span className="text-white text-2xl font-heading ">USDC</span>
+            <div className="flex flex-row gap-1">
+              <span className="text-white text-2xl font-heading">USDC</span>
               <UsdcTooltip />
             </div>
           </div>
         </div>
-        <div>
-          <PortfolioChangesSummary
-            strategies={strategies}
-            currentAllocations={currentAllocations}
-            initialFunding={initialFunding}
-            depositAmount={depositAmount}
-            showChanges={true}
-          />
-          <Divider variant="muted" />
-        </div>
+
+        <PortfolioChangesSummary
+          strategies={strategies}
+          currentAllocations={currentAllocations}
+          initialFunding={initialFunding}
+          depositAmount={depositAmount}
+          showChanges={true}
+        />
 
         {/* Gas Fees */}
-        <div className="flex items-center justify-between">
-          <span className="text-sublabel">Gas Fees:</span>
-          <span className="text-textSuccess">$0 (Covered by Ymax)</span>
-        </div>
+        <GasFeesDisplay />
 
         {/* Action Buttons */}
         <div className="flex space-x-3 pt-4">
-          <Button variant="secondary" onClick={() => handleClose()}>
+          <Button variant="secondary" onClick={() => setCurrentStep('input')}>
             Back
           </Button>
           <Button onClick={handleConfirmDeposit} className="flex-1">
@@ -336,11 +346,10 @@ export default function QuickDepositDialog() {
 
         {/* Terms of Service */}
         {/* TODO: Add Terms of Service link */}
-        <div className="bg-card-bg p-4 rounded-lg mt-4">
+        <div className="bg-card-bg p-4 rounded-lg mt-4 max-w-2xl">
           <div className="text-sublabel text-sm">
             By confirming this transaction, you authorize YMax to execute the
-            transactions needed to complete your request and agree to the Terms
-            of Service{' '}
+            transactions needed to complete your request and agree to the{' '}
             <a
               href="#"
               className="text-textActivated underline hover:opacity-80"
@@ -368,7 +377,7 @@ export default function QuickDepositDialog() {
     <SuccessContent
       title="Deposit Confirmed"
       description={[
-        'Your deposit has been successfully submitted to your Ymax portfolio. We’re orchestrating the bridges, transfers, and other operations needed to complete your deposit. As part of your deposit, we will be rebalancing your portfolio back to your target allocations and you may see some of your positions both increasing and decreasing to accomplish efficiently. This may take up to 30 minutes. You can track progress anytime from your dashboard.',
+        "Your deposit has been successfully submitted to your Ymax portfolio. We're orchestrating the bridges, transfers, and other operations needed to complete your deposit. As part of your deposit, we will be rebalancing your portfolio back to your target allocations and you may see some of your positions both increasing and decreasing to accomplish efficiently. This may take up to 30 minutes. You can track progress anytime from your dashboard.",
       ]}
       onReturnToDashboard={handleClose}
     />
@@ -395,7 +404,7 @@ export default function QuickDepositDialog() {
         return (
           <DialogHeader>
             <DialogTitle>Deposit Funds</DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="max-w-2xl">
               When you deposit additional funds we will deploy them into your
               portfolio and rebalance your positions back to their target
               allocations.
@@ -406,7 +415,7 @@ export default function QuickDepositDialog() {
         return (
           <DialogHeader>
             <DialogTitle>Review Deposit</DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="max-w-2xl">
               When you deposit additional funds we will deploy them into your
               portfolio and rebalance your positions back to their target
               allocations.
@@ -420,7 +429,7 @@ export default function QuickDepositDialog() {
         return (
           <DialogHeader>
             <DialogTitle>Deposit Funds</DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="max-w-2xl">
               When you deposit additional funds we will deploy them into your
               portfolio and rebalance your positions back to their target
               allocations.
@@ -438,9 +447,11 @@ export default function QuickDepositDialog() {
           Deposit
         </Button>
       </DialogTrigger>
-      <DialogContent>
-        {renderDialogHeader()}
-        {renderDialogContent()}
+      <DialogContent className="pb-2 w-fit max-w-[95vw] overflow-y-visible max-h-[90vh] grid grid-rows-[auto_1fr]">
+        <div className="overflow-y-auto min-h-0 space-y-6">
+          {renderDialogHeader()}
+          {renderDialogContent()}
+        </div>
       </DialogContent>
     </Dialog>
   );

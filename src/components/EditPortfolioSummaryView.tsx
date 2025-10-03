@@ -4,6 +4,7 @@ import type { SelectedStrategy } from '@/types/portfolio';
 import PortfolioChangesSummary from '@/components/shared/PortfolioChangesSummary';
 import { stringifyValue } from '@agoric/web-components';
 import Divider from './ui/divider';
+import GasFeesDisplay from './shared/GasFeesDisplay';
 
 interface EditPortfolioSummaryViewProps {
   selectedStrategies: SelectedStrategy[];
@@ -83,20 +84,16 @@ const EditPortfolioSummaryView: React.FC<EditPortfolioSummaryViewProps> = ({
           Rebalance Portfolio
         </h2>
         <p className="text-sublabel mt-1">
-          Review your portfolio allocation changes before confirming
+          Review your portfolio allocation changes before confirming.
         </p>
       </div>
 
-      <div>
-        {/* Portfolio Changes Table */}
-        <PortfolioChangesSummary
-          strategies={allStrategiesToShow}
-          currentAllocations={currentAllocations}
-          initialFunding={totalPortfolioValue}
-        />
-
-        <Divider variant="muted" />
-      </div>
+      {/* Portfolio Changes Table */}
+      <PortfolioChangesSummary
+        strategies={allStrategiesToShow}
+        currentAllocations={currentAllocations}
+        initialFunding={totalPortfolioValue}
+      />
 
       {/* Total Value */}
       <div className="flex items-center justify-between">
@@ -107,10 +104,7 @@ const EditPortfolioSummaryView: React.FC<EditPortfolioSummaryViewProps> = ({
       </div>
 
       {/* Gas Fees */}
-      <div className="flex items-center justify-between">
-        <span className="text-sublabel">Gas Fees:</span>
-        <span className="text-textSuccess">$0 (Covered by Ymax)</span>
-      </div>
+      <GasFeesDisplay />
 
       {/* Action Buttons */}
       <div className="flex gap-3 pt-1">

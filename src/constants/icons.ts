@@ -11,6 +11,7 @@ export const protocolIcons: Record<string, string> = {
 };
 
 export const chainIcons: Record<string, string> = {
+  agoric: '/icons/agoric.svg',
   ethereum: '/icons/ethereum.png',
   arbitrum: '/icons/arbitrum.svg',
   'arbitrum-one': '/icons/arbitrum.svg',

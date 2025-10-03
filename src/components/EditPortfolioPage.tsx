@@ -451,7 +451,7 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = () => {
       case 'interstitial':
         return (
           <ProgressView
-            title="Reallocation in progress..."
+            title="Reallocation in Progress"
             description={['Please approve the offer in your wallet.']}
           />
         );
@@ -788,8 +788,8 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = () => {
           }
         }}
       >
-        <DialogContent className="w-fit max-w-[95vw] max-h-[90vh] overflow-y-auto">
-          {renderDialogContent()}
+        <DialogContent className="w-fit max-w-[95vw] overflow-y-visible max-h-[90vh] grid grid-rows-[auto_1fr]">
+          <div className="overflow-y-auto min-h-0">{renderDialogContent()}</div>
         </DialogContent>
       </Dialog>
     </>
