@@ -79,7 +79,7 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
         );
       default:
         return (
-          <>
+          <div className="space-y-4">
             <DialogHeader>
               <DialogTitle>Portfolio Summary</DialogTitle>
               <DialogDescription>
@@ -94,19 +94,17 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
             />
 
             {/* Summary Info */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sublabel">Total Amount:</span>
-                <span className="text-white font-semibold">
-                  {formatUsd(initialFunding)}
-                </span>
-              </div>
-
-              <GasFeesDisplay />
+            <div className="flex items-center justify-between">
+              <span className="text-sublabel">Total Amount:</span>
+              <span className="text-white font-semibold">
+                {formatUsd(initialFunding)}
+              </span>
             </div>
 
+            <GasFeesDisplay />
+
             {/* Action Buttons */}
-            <div className="flex space-x-3 pt-4">
+            <div className="flex space-x-3">
               <Button variant="secondary" onClick={() => onOpenChange(false)}>
                 Back
               </Button>
@@ -114,14 +112,14 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
                 Confirm Portfolio Creation
               </Button>
             </div>
-          </>
+          </div>
         );
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-fit max-w-[95vw] overflow-y-visible max-h-[90vh] grid grid-rows-[auto_1fr]">
+      <DialogContent className="pb-2 w-fit max-w-[95vw] overflow-y-visible max-h-[90vh] grid grid-rows-[auto_1fr]">
         <div className="overflow-y-auto min-h-0">{renderContent()}</div>
       </DialogContent>
     </Dialog>
