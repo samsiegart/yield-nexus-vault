@@ -11,6 +11,7 @@ import ProgressView from '@/components/shared/ProgressView';
 import SuccessContent from '@/components/shared/SuccessContent';
 import PortfolioChangesSummary from './shared/PortfolioChangesSummary';
 import Divider from './ui/divider';
+import GasFeesDisplay from './shared/GasFeesDisplay';
 import type { SelectedStrategy } from '@/types/portfolio';
 import { stringifyValue } from '@agoric/web-components';
 
@@ -60,10 +61,9 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
       case 'progress':
         return (
           <ProgressView
-            title="Deployment in progress..."
+            title="Deployment in Progress"
             description={[
-              'Your Ymax portfolio is currently under creation.',
-              'It may take few minutes to complete.',
+              'Your Ymax portfolio is currently under creation. It may take few minutes to complete.',
             ]}
           />
         );
@@ -93,8 +93,6 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
               showChanges={false}
             />
 
-            <Divider variant="muted" className="-mt-4" />
-
             {/* Summary Info */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
@@ -104,10 +102,7 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center justify-between">
-                <span className="text-sublabel">Gas Fees:</span>
-                <span className="text-textSuccess">$0 (Covered by Ymax)</span>
-              </div>
+              <GasFeesDisplay />
             </div>
 
             {/* Action Buttons */}
@@ -126,8 +121,8 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-fit max-w-[95vw] max-h-[90vh] overflow-y-auto">
-        {renderContent()}
+      <DialogContent className="w-fit max-w-[95vw] overflow-y-visible max-h-[90vh] grid grid-rows-[auto_1fr]">
+        <div className="overflow-y-auto min-h-0">{renderContent()}</div>
       </DialogContent>
     </Dialog>
   );

@@ -10,29 +10,19 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { ArrowRight, Wallet } from 'lucide-react';
+import { Wallet } from 'lucide-react';
 import { useAgoric } from '@agoric/react-components';
 import WalletConnection from '@/components/WalletConnection';
 import { usePortfolioStore } from '@/store';
 import RebalanceModal from '@/components/RebalanceModal';
 import ApplyOptimizationModal from '@/components/ApplyOptimizationModal';
 import QuickDepositDialog from '@/components/QuickDepositDialog';
+import QuickWithdrawDialog from '@/components/QuickWithdrawDialog';
 import { useApy } from '@/hooks/useStrategyMetrics';
 import { formatApy, formatUsdCompact } from '@/lib/utils';
 import { useMemo } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { OptimizationSuggestion } from '@/hooks/useOptimizationSuggestions';
-import { useUSDCBalance } from '@/hooks/useUSDCBalance';
 import { usePortfolioBalance } from '@/hooks/usePortfolioBalance';
 import {
   usePortfolioPositions,
@@ -40,7 +30,6 @@ import {
 } from '@/hooks/usePortfolioPositions';
 import { ErrorState, LoadingState } from '@/components/shared/DataState';
 import { stringifyValue } from '@agoric/web-components';
-import { usePurse } from '@/hooks/usePurse';
 import Icon from './ui/icon';
 import { useOptimizationSuggestions } from '@/hooks/useOptimizationSuggestions';
 import YieldChart from './YieldChart';
@@ -61,7 +50,6 @@ const StrategyDashboard: React.FC = () => {
   } = usePortfolioPositions();
 
   const { optimizationSuggestions } = useOptimizationSuggestions();
-  const usdcBalance = useUSDCBalance();
   const portfolioBalance = usePortfolioBalance();
 
   // TODO: calculate gains
@@ -88,96 +76,10 @@ const StrategyDashboard: React.FC = () => {
     return totalWeightedApy / 100; // Divide by 100 since allocations are percentages
   }, [unifiedPositions]);
 
-  const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
-  const [withdrawAmount, setWithdrawAmount] = useState('');
-
   const [showRebalanceDialog, setShowRebalanceDialog] = useState(false);
   const [selectedOptimization, setSelectedOptimization] =
     useState<OptimizationSuggestion | null>(null);
   const [isOptimizationModalOpen, setIsOptimizationModalOpen] = useState(false);
-  const usdcPurse = usePurse('usdc');
-
-  const handleQuickWithdraw = () => {
-    // This would handle the withdraw logic
-    console.log(`Withdrawing $${withdrawAmount} USDC`);
-
-    const parsedAmount = Number(withdrawAmount) * 1_000_000;
-    const withdrawAmountBigInt = BigInt(parsedAmount);
-
-    if (!walletConnection) {
-      toast({
-        title: 'Wallet not connected',
-        description: 'Please connect your wallet first.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    if (withdrawAmountBigInt === 0n) {
-      toast({
-        title: 'Invalid amount',
-        description: 'Please enter a non-zero amount.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    if (!portfolioOfferId) {
-      toast({
-        title: 'Portfolio Not Found',
-        description:
-          'A portfolio must be created before making a quick withdraw.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    const USDCBrand = usdcPurse?.brand;
-    if (!USDCBrand) {
-      toast({
-        title: 'Missing brand',
-        description: 'Required brand (USDC) is not available in purses.',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    const offerId = Date.now();
-    const usdcAmount = {
-      brand: USDCBrand as Brand<'nat'>,
-      value: withdrawAmountBigInt,
-    };
-
-    walletConnection.makeOffer(
-      {
-        source: 'continuing',
-        invitationMakerName: 'Withdraw',
-        previousOffer: portfolioOfferId,
-      },
-      {
-        give: {},
-        want: { Cash: usdcAmount },
-      },
-      {}, // no offer args for withdraw
-      update => {
-        console.log('Withdraw offer update', update);
-        toast({
-          title: `Offer ${update.status}`,
-          // Show description only if message exists (e.g., Error objects)
-          description:
-            update.data &&
-            typeof update.data === 'object' &&
-            'message' in update.data
-              ? (update.data as { message: string }).message
-              : undefined,
-          variant:
-            update.status === 'error' || update.status === 'rejected'
-              ? 'destructive'
-              : update.status === 'accepted'
-                ? 'success'
-                : 'default',
-        });
-      },
-      offerId,
-    );
-  };
 
   const handleRebalance = (targetAllocation, onSuccess, onError) => {
     const offerId = Date.now();
@@ -337,68 +239,7 @@ const StrategyDashboard: React.FC = () => {
             <div className="flex justify-start items-center gap-2">
               <QuickDepositDialog />
 
-              {/* Withdraw Button */}
-              <Dialog
-                open={showWithdrawDialog}
-                onOpenChange={setShowWithdrawDialog}
-              >
-                <DialogTrigger asChild>
-                  <Button variant="secondary">
-                    <Icon name="arrow-up-line" size={16} />
-                    Withdraw
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Quick Withdraw</DialogTitle>
-                    <DialogDescription>
-                      Withdraw USDC proportionally from your current
-                      distribution
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="withdraw-amount" className="text-white">
-                        Amount (USDC)
-                      </Label>
-                      <Input
-                        id="withdraw-amount"
-                        type="number"
-                        value={withdrawAmount}
-                        onChange={e => setWithdrawAmount(e.target.value)}
-                        className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-blue-500"
-                        placeholder="0"
-                      />
-                    </div>
-
-                    {/* Current allocation list */}
-                    <div className="text-sm text-slate-300 bg-slate-800/50 p-3 rounded-lg">
-                      <p className="mb-2">Current allocation:</p>
-                      <ul className="space-y-1">
-                        {unifiedPositions.map(position => (
-                          <li key={position.key}>
-                            • {position.strategy?.protocolName ?? position.key}:{' '}
-                            {position.targetAllocation.toFixed(0)}%
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <p className="text-xs text-slate-400">
-                      Total available to withdraw:{' '}
-                      {stringifyValue(usdcBalance, 'nat', 6, 2)} USDC
-                    </p>
-                    <Button
-                      onClick={handleQuickWithdraw}
-                      disabled={!withdrawAmount || Number(withdrawAmount) <= 0}
-                      className="w-full"
-                    >
-                      Confirm Withdraw
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
+              <QuickWithdrawDialog />
 
               {/* Rebalance Button */}
               <Button

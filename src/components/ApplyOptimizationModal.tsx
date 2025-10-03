@@ -11,6 +11,7 @@ import PortfolioChangesSummary from '@/components/shared/PortfolioChangesSummary
 import ProgressView from '@/components/shared/ProgressView';
 import SuccessContent from '@/components/shared/SuccessContent';
 import Divider from '@/components/ui/divider';
+import GasFeesDisplay from '@/components/shared/GasFeesDisplay';
 import type { OptimizationSuggestion } from '@/hooks/useOptimizationSuggestions';
 import type { SelectedStrategy } from '@/types/portfolio';
 
@@ -82,7 +83,7 @@ const ApplyOptimizationModal: React.FC<ApplyOptimizationModalProps> = ({
       protocolId: position.strategy.protocolId,
       protocolName: position.strategy.protocolName,
       name: position.strategy.assetSymbol,
-      chain: position.strategy.networkName,
+      chain: position.strategy.networkId,
     },
     allocation: targetAllocations[position.key] || 0,
   }));
@@ -209,64 +210,59 @@ const ApplyOptimizationModal: React.FC<ApplyOptimizationModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="w-fit max-w-[95vw] max-h-[90vh] overflow-y-auto">
-        {state === 'summary' && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-xl font-medium text-white mb-2">
-                Apply Optimization
-              </h2>
-              <p className="text-sm text-sublabel">{suggestion.title}</p>
-            </div>
+      <DialogContent className="pb-2 w-fit max-w-[95vw] overflow-y-visible max-h-[90vh] grid grid-rows-[auto_1fr]">
+        <div className="overflow-y-auto min-h-0 space-y-6">
+          {state === 'summary' && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xl font-medium text-white mb-2">
+                  Apply Optimization
+                </h2>
+                <p className="text-sm text-sublabel">{suggestion.title}</p>
+              </div>
 
-            <div>
               <PortfolioChangesSummary
                 strategies={strategies}
                 currentAllocations={currentAllocations}
                 showChanges={true}
                 initialFunding={portfolioBalance}
               />
-              <Divider variant="muted" />
+
+              {/* Gas Fees */}
+              <GasFeesDisplay />
+
+              {/* Action Buttons */}
+              <div className="flex space-x-3 pt-4">
+                <Button variant="secondary" onClick={() => handleClose()}>
+                  Back
+                </Button>
+                <Button onClick={handleConfirm} className="flex-1">
+                  Confirm
+                </Button>
+              </div>
             </div>
+          )}
 
-            {/* Gas Fees */}
-            <div className="flex items-center justify-between">
-              <span className="text-sublabel">Gas Fees:</span>
-              <span className="text-textSuccess">$0 (Covered by Ymax)</span>
-            </div>
+          {state === 'progress' && (
+            <ProgressView
+              title="Optimization in Progress"
+              description={[
+                'Your portfolio is being updated. This may take a few moments.',
+              ]}
+            />
+          )}
 
-            {/* Action Buttons */}
-            <div className="flex space-x-3 pt-4">
-              <Button variant="secondary" onClick={() => handleClose()}>
-                Back
-              </Button>
-              <Button onClick={handleConfirm} className="flex-1">
-                Confirm
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {state === 'progress' && (
-          <ProgressView
-            title="Optimization in progress..."
-            description={[
-              'Your portfolio is being updated.',
-              'This may take a few moments.',
-            ]}
-          />
-        )}
-
-        {state === 'success' && (
-          <SuccessContent
-            title="Optimization Applied!"
-            description={[
-              'Your portfolio has been successfully optimized.',
-              'The changes are now active.',
-            ]}
-            onReturnToDashboard={handleClose}
-          />
-        )}
+          {state === 'success' && (
+            <SuccessContent
+              title="Optimization Applied!"
+              description={[
+                'Your portfolio has been successfully optimized.',
+                'The changes are now active.',
+              ]}
+              onReturnToDashboard={handleClose}
+            />
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );

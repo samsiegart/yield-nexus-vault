@@ -6,15 +6,19 @@ interface SuccessContentProps {
   title: string;
   description: string[];
   onReturnToDashboard?: () => void;
+  className?: string;
 }
 
 const SuccessContent: React.FC<SuccessContentProps> = ({
   title,
   description,
   onReturnToDashboard,
+  className,
 }) => {
   return (
-    <div className="flex flex-col items-center justify-center py-8 px-4">
+    <div
+      className={`flex flex-col items-center justify-center py-8 px-4 ${className || ''}`}
+    >
       {/* Success Icon */}
       <div className="mb-8">
         <div
@@ -28,7 +32,7 @@ const SuccessContent: React.FC<SuccessContentProps> = ({
       {/* Success Text */}
       <div className="text-center space-y-4 mb-8">
         <h2 className="text-2xl font-medium text-white">{title}</h2>
-        <div className="space-y-2 text-sublabel max-w-md">
+        <div className="text-left space-y-2 text-sublabel max-w-md">
           {description.map((text, index) => (
             <p key={index}>{text}</p>
           ))}

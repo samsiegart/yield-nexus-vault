@@ -3,14 +3,18 @@ import React from 'react';
 interface ProgressContentProps {
   title: string;
   description: string[];
+  className?: string;
 }
 
 const ProgressContent: React.FC<ProgressContentProps> = ({
   title,
   description,
+  className,
 }) => {
   return (
-    <div className="flex flex-col items-center justify-center py-8 px-4">
+    <div
+      className={`flex flex-col items-center justify-center py-8 px-4 ${className || ''}`}
+    >
       {/* Loading Spinner */}
       <div className="mb-8">
         <div className="relative w-16 h-16">
@@ -39,7 +43,7 @@ const ProgressContent: React.FC<ProgressContentProps> = ({
       {/* Progress Text */}
       <div className="text-center space-y-4">
         <h2 className="text-2xl font-medium text-white">{title}</h2>
-        <div className="space-y-2 text-sublabel">
+        <div className="text-left space-y-2 text-sublabel">
           {description.map((text, index) => (
             <p key={index}>{text}</p>
           ))}
