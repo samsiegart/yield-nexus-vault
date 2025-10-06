@@ -15,7 +15,7 @@ import { useUIStore } from '@/store/ui';
 import { useWalletStore } from '@/store/wallet';
 import Icon from '@/components/ui/icon';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useYmaxVersion } from '@/contexts/YmaxVersionContext';
+import { useYmaxVersion } from '@/hooks/useYmaxVersion';
 
 interface LayoutProps {
   children: React.ReactNode;

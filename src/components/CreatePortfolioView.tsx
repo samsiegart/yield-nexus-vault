@@ -35,7 +35,7 @@ import TruncatedText from './shared/TruncatedText';
 import Welcome from './Welcome';
 import { useWalletStore } from '@/store/wallet';
 import CreatePortfolioModal from './CreatePortfolioModal';
-import { useYmaxVersion } from '@/contexts/YmaxVersionContext';
+import { useYmaxVersion } from '@/hooks/useYmaxVersion';
 
 import { capitalize } from '@/lib/utils';
 
