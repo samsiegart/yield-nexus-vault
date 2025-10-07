@@ -144,7 +144,7 @@ export default function QuickDepositDialog() {
       const offerPromise = new Promise<void>((resolve, reject) => {
         const offerSpec = {
           source: 'continuing',
-          invitationMakerName: 'Rebalance',
+          invitationMakerName: 'Deposit',
           previousOffer: portfolioOfferId,
         };
 
@@ -154,15 +154,7 @@ export default function QuickDepositDialog() {
           },
         };
 
-        const args = {
-          flow: [
-            {
-              src: '<Deposit>',
-              dest: '+agoric',
-              amount: usdcAmount,
-            },
-          ],
-        };
+        const args = {};
 
         walletConnection.makeOffer(
           offerSpec,

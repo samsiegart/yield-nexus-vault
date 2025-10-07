@@ -358,7 +358,7 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = () => {
 
       const offerSpec = {
         source: 'continuing',
-        invitationMakerName: 'Rebalance',
+        invitationMakerName: 'SimpleRebalance',
         previousOffer: data.portfolioOfferId,
       };
 

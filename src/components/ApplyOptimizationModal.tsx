@@ -152,7 +152,7 @@ const ApplyOptimizationModal: React.FC<ApplyOptimizationModalProps> = ({
           {
             source: 'continuing',
             previousOffer: data.portfolioOfferId,
-            invitationMakerName: 'MakeUpdatePortfolioInvitation',
+            invitationMakerName: 'SimpleRebalance',
           },
           undefined,
           args,

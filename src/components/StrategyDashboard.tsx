@@ -105,7 +105,7 @@ const StrategyDashboard: React.FC = () => {
     walletConnection.makeOffer(
       {
         source: 'continuing',
-        invitationMakerName: 'Rebalance',
+        invitationMakerName: 'SimpleRebalance',
         previousOffer: portfolioOfferId,
       },
       {},
