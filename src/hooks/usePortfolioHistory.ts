@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useYdsClient } from '@/services/yds';
 import { usePortfolioData } from './usePortfolioData';
-import type { GetPortfoliosPortfolioIdHistoryParams } from '@/services/yds/devnet/schemas';
+import type { GetPortfoliosPortfolioIdHistoryParams } from '@/services/yds/mainnetYmax1/schemas';
 
 export interface HistoricalDataPoint {
   date: string;

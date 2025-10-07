@@ -1,6 +1,6 @@
 import React from 'react';
 import { Badge } from '@/components/ui/badge';
-import type { GetPortfoliosPortfolioIdActivity200OneFlowsItem } from '@/services/yds/mainnet/schemas';
+import type { GetPortfoliosPortfolioIdActivity200OneFlowsItem } from '@/services/yds/mainnetYmax1/schemas';
 
 interface FlowStatusBadgeProps {
   state: GetPortfoliosPortfolioIdActivity200OneFlowsItem['state'];

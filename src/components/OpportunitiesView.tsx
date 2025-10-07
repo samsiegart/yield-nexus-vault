@@ -20,7 +20,7 @@ import { formatApy, formatUsdCompact } from '@/lib/utils';
 import { useApy } from '@/hooks/useStrategyMetrics';
 import { useInstruments } from '@/hooks/useInstruments';
 import { LoadingState, ErrorState } from '@/components/shared/DataState';
-import { type InstrumentsResponseDataItem } from '@/services/yds/mainnet/schemas';
+import { type InstrumentsResponseDataItem } from '@/services/yds/mainnetYmax1/schemas';
 import ProtocolDisplay from '@/components/shared/ProtocolDisplay';
 import NetworkDisplay from '@/components/shared/NetworkDisplay';
 import { useEditPortfolioStore } from '@/stores/useEditPortfolioStore';

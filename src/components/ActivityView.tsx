@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/table';
 import { Clock } from 'lucide-react';
 import { usePortfolioActivity } from '@/hooks/usePortfolioActivity';
-import type { GetPortfoliosPortfolioIdActivity200OneFlowsItem } from '@/services/yds/mainnet/schemas';
+import type { GetPortfoliosPortfolioIdActivity200OneFlowsItem } from '@/services/yds/mainnetYmax1/schemas';
 import { formatDistanceToNow } from 'date-fns';
 import { FlowTableRow } from '@/components/FlowTableRow';
 import { FlowStatusBadge } from '@/components/FlowStatusBadge';

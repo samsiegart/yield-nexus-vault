@@ -3,8 +3,8 @@ import { useYdsClient } from '@/services/yds';
 import type {
   InstrumentsResponseDataItem,
   InstrumentsResponse,
-} from '@/services/yds/mainnet/schemas';
-import type { getInstrumentsResponse } from '@/services/yds/mainnet/client';
+} from '@/services/yds/mainnetYmax1/schemas';
+import type { getInstrumentsResponse } from '@/services/yds/mainnetYmax1/client';
 
 interface InstrumentsResult {
   raw: getInstrumentsResponse | undefined;

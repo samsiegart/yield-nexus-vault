@@ -3,8 +3,8 @@ import { useYdsClient } from '@/services/yds';
 import type {
   GetPortfoliosPortfolioIdActivity200OneFlowsItem,
   GetPortfoliosPortfolioIdActivity200One,
-} from '@/services/yds/mainnet/schemas';
-import type { getPortfoliosPortfolioIdActivityResponse } from '@/services/yds/mainnet/client';
+} from '@/services/yds/mainnetYmax1/schemas';
+import type { getPortfoliosPortfolioIdActivityResponse } from '@/services/yds/mainnetYmax1/client';
 import { usePortfolioData } from '@/hooks/usePortfolioData';
 
 interface PortfolioActivityResult {

@@ -2,7 +2,7 @@ import { useYdsClient } from '@/services/yds';
 import type {
   OptimizationCandidate,
   OptimizationCandidatesResponse,
-} from '@/services/yds/mainnet/schemas';
+} from '@/services/yds/mainnetYmax1/schemas';
 import type { StrategyKey } from '@/constants/strategies';
 import { usePortfolioData } from '@/hooks/usePortfolioData';
 

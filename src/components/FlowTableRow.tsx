@@ -1,6 +1,6 @@
 import React from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import type { GetPortfoliosPortfolioIdActivity200OneFlowsItem } from '@/services/yds/mainnet/schemas';
+import type { GetPortfoliosPortfolioIdActivity200OneFlowsItem } from '@/services/yds/mainnetYmax1/schemas';
 import { FlowStatusBadge } from '@/components/FlowStatusBadge';
 import { TableRow, TableCell } from '@/components/ui/table';
 

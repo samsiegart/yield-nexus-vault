@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { ComposedChart, Line, YAxis, CartesianGrid, Area } from 'recharts';
 import { usePortfolioHistory } from '@/hooks/usePortfolioHistory';
-import type { GetPortfoliosPortfolioIdHistoryFrequency } from '@/services/yds/devnet/schemas';
+import type { GetPortfoliosPortfolioIdHistoryFrequency } from '@/services/yds/mainnetYmax1/schemas';
 
 // Map periods to API frequency values
 const frequencyLabelMap: Record<
