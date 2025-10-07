@@ -59,10 +59,6 @@ const ActivityView: React.FC = () => {
   const getFlowDescription = (
     flow: GetPortfoliosPortfolioIdActivity200OneFlowsItem,
   ): string => {
-    if (flow.details) {
-      return flow.details;
-    }
-
     const statusDetails = flow.statusDetails as Record<string, unknown>;
 
     if (flow.state === 'fail' && statusDetails.error) {
