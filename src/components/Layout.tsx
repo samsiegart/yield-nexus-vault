@@ -15,7 +15,6 @@ import { useUIStore } from '@/store/ui';
 import { useWalletStore } from '@/store/wallet';
 import Icon from '@/components/ui/icon';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useYmaxVersion } from '@/hooks/useYmaxVersion';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -25,12 +24,11 @@ const Layout = ({ children }: LayoutProps) => {
   const [showChatbot, setShowChatbot] = useState(false);
   const chatIframeRef = useRef(null);
   const { address } = useAgoric();
-  const { chainName, setChainName } = useUIStore();
+  const { chainName, setChainName, ymaxVersion, setYmaxVersion } = useUIStore();
   const { hasRedirectedToDashboard, setHasRedirectedToDashboard } =
     useWalletStore();
   const location = useLocation();
   const navigate = useNavigate();
-  const { version: ymaxVersion, setVersion: setYmaxVersion } = useYmaxVersion();
 
   const { portfolio, isLoading: isPortfolioLoading } = usePortfolioData();
 
