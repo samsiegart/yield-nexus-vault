@@ -1,8 +1,8 @@
 import { useAgoric } from '@agoric/react-components';
 import { useMemo } from 'react';
 import { useYdsClient } from '@/services/yds';
-import type { GetPortfoliosByWalletWalletAddress200 } from '@/services/yds/mainnet/schemas';
-import type { getPortfoliosByWalletWalletAddressResponse } from '@/services/yds/mainnet/client';
+import type { GetPortfoliosByWalletWalletAddress200 } from '@/services/yds/mainnetYmax1/schemas';
+import type { getPortfoliosByWalletWalletAddressResponse } from '@/services/yds/mainnetYmax1/client';
 import type { PortfolioData as StorePortfolioData, Position } from '@/store';
 
 type PortfolioPositions = Record<string, Position>;
