@@ -35,6 +35,7 @@ import TruncatedText from './shared/TruncatedText';
 import Welcome from './Welcome';
 import { useWalletStore } from '@/store/wallet';
 import CreatePortfolioModal from './CreatePortfolioModal';
+import { useUIStore } from '@/store/ui';
 
 import { capitalize } from '@/lib/utils';
 
@@ -76,6 +77,7 @@ const CreatePortfolioView: React.FC = () => {
   const { hasRedirectedToDashboard } = useWalletStore();
   const { toast } = useToast();
   const { refetch: refetchPortfolioData } = usePortfolioData();
+  const { ymaxVersion } = useUIStore();
   const [hasClickedGetStarted, setHasClickedGetStarted] = useState(false);
   const [initialFunding, setInitialFunding] = useState<bigint | undefined>(
     undefined,
@@ -560,7 +562,7 @@ const CreatePortfolioView: React.FC = () => {
               walletConnection.makeOffer(
                 {
                   source: 'agoricContract',
-                  instancePath: ['ymax0'],
+                  instancePath: [ymaxVersion],
                   callPipe: [['makeOpenPortfolioInvitation', []]],
                 },
                 { give },
