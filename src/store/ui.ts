@@ -3,11 +3,16 @@ import { persist } from 'zustand/middleware';
 
 type YmaxVersion = 'ymax0' | 'ymax1';
 
+// Read ymax version from environment variable, default to ymax1
+const getYmaxVersion = (): YmaxVersion => {
+  const envVersion = import.meta.env.VITE_YMAX_VERSION;
+  return envVersion === 'ymax0' ? 'ymax0' : 'ymax1';
+};
+
 interface UIStore {
   chainName: string;
   setChainName: (chainName: string) => void;
   ymaxVersion: YmaxVersion;
-  setYmaxVersion: (ymaxVersion: YmaxVersion) => void;
 }
 
 export const useUIStore = create<UIStore>()(
@@ -15,8 +20,7 @@ export const useUIStore = create<UIStore>()(
     set => ({
       chainName: 'agoric',
       setChainName: (chainName: string) => set({ chainName }),
-      ymaxVersion: 'ymax1',
-      setYmaxVersion: (ymaxVersion: YmaxVersion) => set({ ymaxVersion }),
+      ymaxVersion: getYmaxVersion(),
     }),
     {
       name: 'ui-store',
