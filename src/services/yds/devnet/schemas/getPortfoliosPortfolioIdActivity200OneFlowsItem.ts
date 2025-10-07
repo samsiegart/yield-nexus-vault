@@ -6,12 +6,13 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { GetPortfoliosPortfolioIdActivity200OneFlowsItemState } from './getPortfoliosPortfolioIdActivity200OneFlowsItemState';
-import type { GetPortfoliosPortfolioIdActivity200OneFlowsItemStatusDetails } from './getPortfoliosPortfolioIdActivity200OneFlowsItemStatusDetails';
+import type { FlowStatus } from './flowStatus';
+import type { FlowStep } from './flowStep';
 
 export type GetPortfoliosPortfolioIdActivity200OneFlowsItem = {
   flowKey: string;
   state: GetPortfoliosPortfolioIdActivity200OneFlowsItemState;
-  statusDetails: GetPortfoliosPortfolioIdActivity200OneFlowsItemStatusDetails;
+  statusDetails: FlowStatus;
+  stepsList: FlowStep[];
   lastUpdatedAt: number;
-  details?: string;
 };

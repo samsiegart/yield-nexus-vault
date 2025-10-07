@@ -34,10 +34,6 @@ export const FlowTableRow: React.FC<FlowTableRowProps> = ({ flow }) => {
   const getFlowDescription = (
     flow: GetPortfoliosPortfolioIdActivity200OneFlowsItem,
   ): string => {
-    if (flow.details) {
-      return flow.details;
-    }
-
     const statusDetails = flow.statusDetails as Record<string, unknown>;
 
     if (flow.state === 'fail' && statusDetails.error) {

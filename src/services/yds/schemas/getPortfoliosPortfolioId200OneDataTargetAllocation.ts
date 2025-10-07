@@ -6,6 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type GetPortfoliosPortfolioIdActivity200OneFlowsItemStatusDetails = {
-  [key: string]: unknown | null;
+export type GetPortfoliosPortfolioId200OneDataTargetAllocation = {
+  [key: string]: number;
 };

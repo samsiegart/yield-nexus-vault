@@ -6,6 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type GetPortfoliosPortfolioIdActivity200OneFlowsItemStatusDetails = {
+/**
+ * Raw TVL payload from the upstream collector.
+ */
+export type InstrumentDetailResponseDataSnapshotsItemRawTotalValueLocked = {
   [key: string]: unknown | null;
 };
