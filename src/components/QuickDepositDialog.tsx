@@ -44,7 +44,8 @@ export default function QuickDepositDialog() {
   const { positions } = usePortfolioPositions();
   const portfolioBalance = usePortfolioBalance();
   // Calculate available balance
-  const availableBalance = usdcPurse?.currentAmount.value ?? 0n;
+  const availableBalance =
+    (usdcPurse?.currentAmount.value as bigint | undefined) ?? 0n;
 
   // Validation
   const hasInsufficientBalance =
@@ -167,14 +168,6 @@ export default function QuickDepositDialog() {
                 update.data?.error ||
                 update.data ||
                 'Transaction failed';
-              const errorStr = String(errorMessage).toLowerCase();
-
-              // UNTIL: @https://github.com/agoric-labs/ymax-poc-ui/issues/58
-              // Treat "invalid string" error as success
-              if (errorStr.includes('invalid string')) {
-                resolve();
-                return;
-              }
 
               reject(new Error(errorMessage));
             } else if (update.status === 'accepted') {

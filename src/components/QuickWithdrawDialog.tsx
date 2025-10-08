@@ -165,14 +165,6 @@ export default function QuickWithdrawDialog() {
                 update.data?.error ||
                 update.data ||
                 'Transaction failed';
-              const errorStr = String(errorMessage).toLowerCase();
-
-              // UNTIL: @https://github.com/agoric-labs/ymax-poc-ui/issues/58
-              // Treat "invalid string" error as success
-              if (errorStr.includes('invalid string')) {
-                resolve();
-                return;
-              }
 
               reject(new Error(errorMessage));
             } else if (update.status === 'seated') {

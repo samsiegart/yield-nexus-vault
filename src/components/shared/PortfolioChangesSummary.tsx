@@ -40,7 +40,8 @@ const PortfolioChangesSummary: React.FC<PortfolioChangesSummaryProps> = ({
 }) => {
   const { address } = useAgoric();
   const usdcPurse = usePurse('usdc');
-  const walletBalance = usdcPurse?.currentAmount.value ?? 0n;
+  const walletBalance =
+    (usdcPurse?.currentAmount.value as bigint | undefined) ?? 0n;
   const formatUsd = (amount: bigint) =>
     `$${stringifyValue(amount, 'nat', 6, 2)}`;
 
