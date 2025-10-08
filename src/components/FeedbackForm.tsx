@@ -91,7 +91,9 @@ export const FeedbackForm = ({ isOpen, onClose }: FeedbackFormProps) => {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name" className="text-white">
+              Name
+            </Label>
             <Input id="name" {...register('name')} placeholder="Your name" />
             {errors.name && (
               <p className="text-sm text-red-500">{errors.name.message}</p>
@@ -99,7 +101,9 @@ export const FeedbackForm = ({ isOpen, onClose }: FeedbackFormProps) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email" className="text-white">
+              Email
+            </Label>
             <Input
               id="email"
               type="email"
@@ -112,7 +116,9 @@ export const FeedbackForm = ({ isOpen, onClose }: FeedbackFormProps) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="category">Category</Label>
+            <Label htmlFor="category" className="text-white">
+              Category
+            </Label>
             <select
               id="category"
               {...register('category')}
@@ -130,7 +136,9 @@ export const FeedbackForm = ({ isOpen, onClose }: FeedbackFormProps) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="message">Message</Label>
+            <Label htmlFor="message" className="text-white">
+              Message
+            </Label>
             <Textarea
               id="message"
               {...register('message')}
