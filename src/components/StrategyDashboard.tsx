@@ -122,14 +122,6 @@ const StrategyDashboard: React.FC = () => {
             'message' in update.data
               ? (update.data as { message: string }).message
               : undefined;
-          const errorStr = String(errorMessage || '').toLowerCase();
-
-          // UNTIL: @https://github.com/agoric-labs/ymax-poc-ui/issues/58
-          // Treat "invalid string" error as success
-          if (errorStr.includes('invalid string')) {
-            onSuccess();
-            return;
-          }
 
           onError();
           toast({

@@ -96,7 +96,7 @@ const CreatePortfolioView: React.FC = () => {
   );
 
   const usdcPurse = usePurse('usdc');
-  const availableBalance = usdcPurse?.currentAmount.value;
+  const availableBalance = usdcPurse?.currentAmount.value as bigint | undefined;
 
   const { validationErrors, infoMessages, canCreatePortfolio } =
     usePortfolioValidation(
@@ -570,14 +570,6 @@ const CreatePortfolioView: React.FC = () => {
                       update.data?.error ||
                       update.data ||
                       'Transaction failed';
-                    const errorStr = String(errorMessage).toLowerCase();
-
-                    // UNTIL: @https://github.com/agoric-labs/ymax-poc-ui/issues/58
-                    // Treat "invalid string" error as success
-                    if (errorStr.includes('invalid string')) {
-                      resolve();
-                      return;
-                    }
 
                     reject(new Error(String(errorMessage)));
                   } else if (update.status === 'accepted') {
