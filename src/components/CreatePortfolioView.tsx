@@ -547,14 +547,6 @@ const CreatePortfolioView: React.FC = () => {
                 brand: USDCBrand as Brand<'nat'>,
                 value: initialFunding,
               };
-
-              offerArgs.flow = [
-                {
-                  src: '<Deposit>',
-                  dest: '+agoric',
-                  amount: usdcAmount,
-                },
-              ];
             }
 
             // Make the offer with promise-based approach
