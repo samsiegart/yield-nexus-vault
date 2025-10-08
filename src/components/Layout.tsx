@@ -10,7 +10,7 @@ import {
 import WalletConnection from '@/components/WalletConnection';
 import { useAgoric } from '@agoric/react-components';
 import { usePortfolioData } from '@/hooks/usePortfolioData';
-import { X, Code, ChevronDown, Package } from 'lucide-react';
+import { X, Code, ChevronDown } from 'lucide-react';
 import { useUIStore } from '@/store/ui';
 import { useWalletStore } from '@/store/wallet';
 import Icon from '@/components/ui/icon';
@@ -24,7 +24,7 @@ const Layout = ({ children }: LayoutProps) => {
   const [showChatbot, setShowChatbot] = useState(false);
   const chatIframeRef = useRef(null);
   const { address } = useAgoric();
-  const { chainName, setChainName, ymaxVersion, setYmaxVersion } = useUIStore();
+  const { chainName, setChainName } = useUIStore();
   const { hasRedirectedToDashboard, setHasRedirectedToDashboard } =
     useWalletStore();
   const location = useLocation();
@@ -194,39 +194,6 @@ const Layout = ({ children }: LayoutProps) => {
             </div>
 
             <div className="flex items-center space-x-3">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="nav">
-                    <Package className="w-4 h-4 mr-2" />
-                    {ymaxVersion === 'ymax0' ? 'Dev' : 'Prod'}
-                    <ChevronDown className="w-4 h-4 ml-2" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  className="bg-slate-800 border-slate-600 text-white"
-                  align="end"
-                >
-                  <DropdownMenuRadioGroup
-                    value={ymaxVersion}
-                    onValueChange={value => {
-                      setYmaxVersion(value as 'ymax0' | 'ymax1');
-                    }}
-                  >
-                    <DropdownMenuRadioItem
-                      value="ymax1"
-                      className="text-white focus:bg-slate-700 focus:text-white"
-                    >
-                      Prod (ymax1)
-                    </DropdownMenuRadioItem>
-                    <DropdownMenuRadioItem
-                      value="ymax0"
-                      className="text-white focus:bg-slate-700 focus:text-white"
-                    >
-                      Dev (ymax0)
-                    </DropdownMenuRadioItem>
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="nav">
