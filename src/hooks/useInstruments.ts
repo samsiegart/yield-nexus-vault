@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
 import { useYdsClient } from '@/services/yds';
-import type {
-  InstrumentsResponseDataItem,
-  InstrumentsResponse,
+import {
+  type InstrumentsResponseDataItem,
+  type InstrumentsResponse,
+  InstrumentsResponseDataItemVisibility,
 } from '@/services/yds/mainnetYmax1/schemas';
 import type { getInstrumentsResponse } from '@/services/yds/mainnetYmax1/client';
+import { useUIStore } from '@/store/ui';
 
 interface InstrumentsResult {
   raw: getInstrumentsResponse | undefined;
@@ -27,6 +29,7 @@ export const useInstruments = (): InstrumentsResult => {
       refetchInterval: 60 * 1000,
     },
   });
+  const { ymaxVersion } = useUIStore();
 
   return useMemo<InstrumentsResult>(() => {
     const status =
@@ -38,8 +41,18 @@ export const useInstruments = (): InstrumentsResult => {
         ? (query.data?.data as InstrumentsResponse)
         : undefined;
 
-    const instruments = instrumentsResponse?.data ?? [];
-    console.log('instruments', instruments);
+    const allInstruments = instrumentsResponse?.data ?? [];
+    console.log('instruments', allInstruments);
+
+    const instruments =
+      ymaxVersion === 'ymax1'
+        ? allInstruments.filter(instrument => {
+            return [
+              InstrumentsResponseDataItemVisibility.beta as string,
+              InstrumentsResponseDataItemVisibility.public as string,
+            ].includes(instrument.visibility);
+          })
+        : allInstruments;
 
     const byId: Record<string, InstrumentsResponseDataItem> = {};
     const protocols: Record<string, string> = {};
