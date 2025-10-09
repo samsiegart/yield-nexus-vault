@@ -50,7 +50,7 @@ export const usePortfolioHistory = (
     return historyData.data
       .map(item => ({
         date: new Date(item.ts).toISOString().split('T')[0], // Format as YYYY-MM-DD
-        value: Object.values(item.balances).reduce(
+        value: Object.values(item.balances.positions).reduce(
           (sum, balance) => sum + balance,
           0,
         ),
