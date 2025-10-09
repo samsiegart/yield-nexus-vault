@@ -46,7 +46,7 @@ const mapPositions = (
   }
 
   const targetAllocation = rawPortfolio.data.targetAllocation ?? {};
-  const balances = rawPortfolio.data.latestSnapshot?.balances ?? {};
+  const balances = rawPortfolio.data.latestSnapshot?.balances?.positions ?? {};
 
   const strategyKeys = new Set<string>([
     ...Object.keys(targetAllocation),
