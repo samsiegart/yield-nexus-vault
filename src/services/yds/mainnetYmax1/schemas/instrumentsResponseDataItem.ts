@@ -8,6 +8,7 @@
 import type { InstrumentsResponseDataItemProtocol } from './instrumentsResponseDataItemProtocol';
 import type { InstrumentsResponseDataItemNetwork } from './instrumentsResponseDataItemNetwork';
 import type { InstrumentsResponseDataItemAsset } from './instrumentsResponseDataItemAsset';
+import type { InstrumentsResponseDataItemVisibility } from './instrumentsResponseDataItemVisibility';
 import type { InstrumentsResponseDataItemFeeModel } from './instrumentsResponseDataItemFeeModel';
 import type { InstrumentsResponseDataItemHistorical } from './instrumentsResponseDataItemHistorical';
 import type { InstrumentsResponseDataItemSocialSignals } from './instrumentsResponseDataItemSocialSignals';
@@ -22,6 +23,8 @@ export type InstrumentsResponseDataItem = {
   /** Execution network where a pool/protocol lives. */
   network: InstrumentsResponseDataItemNetwork;
   asset: InstrumentsResponseDataItemAsset;
+  /** Availability tier that determines which cohorts can see the instrument. */
+  visibility: InstrumentsResponseDataItemVisibility;
   /**
    * Nominal base APY before rewards and fees.
    * @minimum 0

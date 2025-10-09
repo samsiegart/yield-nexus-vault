@@ -5,7 +5,10 @@
  * Public read-only API for YMax portfolios.
  * OpenAPI spec version: 1.0.0
  */
+import type { GetPortfoliosByWalletWalletAddress200DataLatestSnapshotBalancesPositions } from './getPortfoliosByWalletWalletAddress200DataLatestSnapshotBalancesPositions';
+import type { GetPortfoliosByWalletWalletAddress200DataLatestSnapshotBalancesAccounts } from './getPortfoliosByWalletWalletAddress200DataLatestSnapshotBalancesAccounts';
 
 export type GetPortfoliosByWalletWalletAddress200DataLatestSnapshotBalances = {
-  [key: string]: number | null;
+  positions: GetPortfoliosByWalletWalletAddress200DataLatestSnapshotBalancesPositions;
+  accounts: GetPortfoliosByWalletWalletAddress200DataLatestSnapshotBalancesAccounts;
 };

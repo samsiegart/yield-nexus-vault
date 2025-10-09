@@ -5,7 +5,10 @@
  * Public read-only API for YMax portfolios.
  * OpenAPI spec version: 1.0.0
  */
+import type { GetPortfoliosPortfolioIdHistory200DataItemBalancesPositions } from './getPortfoliosPortfolioIdHistory200DataItemBalancesPositions';
+import type { GetPortfoliosPortfolioIdHistory200DataItemBalancesAccounts } from './getPortfoliosPortfolioIdHistory200DataItemBalancesAccounts';
 
 export type GetPortfoliosPortfolioIdHistory200DataItemBalances = {
-  [key: string]: number | null;
+  positions: GetPortfoliosPortfolioIdHistory200DataItemBalancesPositions;
+  accounts: GetPortfoliosPortfolioIdHistory200DataItemBalancesAccounts;
 };
