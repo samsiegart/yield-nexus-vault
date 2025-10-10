@@ -72,7 +72,6 @@ export function formatUsd(value: number | bigint): string {
   return `${formattedInteger}.${decimalPart}`;
 }
 
-
 /**
  * Capitalize the first letter of a string
  * @param str - The string to capitalize
