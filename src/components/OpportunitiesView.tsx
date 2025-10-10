@@ -17,7 +17,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatApy, formatUsdCompact } from '@/lib/utils';
-import { useApy } from '@/hooks/useStrategyMetrics';
+import { useApy, useTvl } from '@/hooks/useStrategyMetrics';
 import { useInstruments } from '@/hooks/useInstruments';
 import { LoadingState, ErrorState } from '@/components/shared/DataState';
 import { type InstrumentsResponseDataItem } from '@/services/yds/mainnetYmax1/schemas';
@@ -38,8 +38,7 @@ const OpportunitiesView: React.FC = () => {
     strat,
   }) => {
     const { data: apy, isLoading: apyLoading } = useApy(strat.id);
-    const tvl = 0;
-
+    const { data: tvl, isLoading: tvlLoading } = useTvl(strat.id);
     return (
       <TableRow>
         <TableCell>
@@ -58,7 +57,9 @@ const OpportunitiesView: React.FC = () => {
         <TableCell className="font-semibold">
           {apyLoading ? 'Loading...' : formatApy(apy)}
         </TableCell>
-        <TableCell>{formatUsdCompact(tvl)}</TableCell>
+        <TableCell>
+          {tvlLoading ? 'Loading...' : formatUsdCompact(strat.tvl)}
+        </TableCell>
         <TableCell>
           <Button
             variant="secondary"

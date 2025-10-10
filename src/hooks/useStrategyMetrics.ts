@@ -17,13 +17,17 @@ export const useApy = (key: StrategyKey) => {
   }, [apyById, byId, error, isError, isLoading, key]);
 };
 
-// TODO: fetch real TVL from YDS once supported
 export const useTvl = (key: StrategyKey) => {
-  return {
-    data: 0,
-    isLoading: false,
-    isFetching: false,
-    isError: false,
-    error: undefined,
-  };
+  const { byId, isLoading, isError, error } = useInstruments();
+
+  return useMemo(() => {
+    const instrument = byId[key];
+    return {
+      data: instrument?.tvl ?? 0,
+      isLoading,
+      isFetching: isLoading,
+      isError,
+      error,
+    };
+  }, [byId, error, isError, isLoading, key]);
 };
