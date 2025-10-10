@@ -54,22 +54,19 @@ export function formatUsd(value: number | bigint): string {
 
   // Handle NaN and Infinity
   if (!isFinite(value) || value === 0) {
-    return '0.00';
+    return '$0.00';
   }
 
   // Handle small positive values less than 0.01
   if (value > 0 && value < 0.01) {
-    return '<0.01';
+    return '<$0.01';
   }
 
-  // Round to 2 decimal places and keep two digits
-  const rounded = (Math.round(value * 100) / 100).toFixed(2);
-
-  // Format with thousands separators manually
-  const [integerPart, decimalPart] = rounded.split('.');
-  const formattedInteger = Number(integerPart).toLocaleString('en-US');
-
-  return `${formattedInteger}.${decimalPart}`;
+  const formatter = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return `$${formatter.format(value)}`;
 }
 
 /**
