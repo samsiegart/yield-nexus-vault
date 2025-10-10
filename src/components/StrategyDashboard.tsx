@@ -19,7 +19,7 @@ import ApplyOptimizationModal from '@/components/ApplyOptimizationModal';
 import QuickDepositDialog from '@/components/QuickDepositDialog';
 import QuickWithdrawDialog from '@/components/QuickWithdrawDialog';
 import { useApy } from '@/hooks/useStrategyMetrics';
-import { formatApy, formatUsdCompact } from '@/lib/utils';
+import { formatApy, formatUsd } from '@/lib/utils';
 import { useMemo } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { OptimizationSuggestion } from '@/hooks/useOptimizationSuggestions';
@@ -202,7 +202,7 @@ const StrategyDashboard: React.FC = () => {
                 Portfolio Value
               </p>
               <h3 className="font-heading text-white text-5xl">
-                {formatUsdCompact(Number(portfolioBalance) / 1_000_000)}
+                {formatUsd(portfolioBalance)}
               </h3>
             </div>
             <div>

@@ -5,6 +5,7 @@ import PortfolioChangesSummary from '@/components/shared/PortfolioChangesSummary
 import { stringifyValue } from '@agoric/web-components';
 import Divider from './ui/divider';
 import GasFeesDisplay from './shared/GasFeesDisplay';
+import { formatUsd } from '@/lib/utils';
 
 interface EditPortfolioSummaryViewProps {
   selectedStrategies: SelectedStrategy[];
@@ -73,8 +74,6 @@ const EditPortfolioSummaryView: React.FC<EditPortfolioSummaryViewProps> = ({
 
     return Array.from(strategiesMap.values());
   }, [selectedStrategies, actualAllocationByKey, originalPositions]);
-
-  const formatUsd = (amount: bigint) => `$${stringifyValue(amount, 'nat', 6)}`;
 
   return (
     <div className="space-y-4">
