@@ -44,9 +44,6 @@ export default function QuickWithdrawDialog() {
   // Calculate available balance for withdrawal (portfolio balance)
   const availableBalance = portfolioBalance ?? 0n;
 
-  // Helper function to format USD amounts
-  const formatUsd = (amount: bigint) => `$${stringifyValue(amount, 'nat', 6)}`;
-
   // Validation
   const hasInsufficientBalance =
     withdrawAmount !== undefined && withdrawAmount > availableBalance;

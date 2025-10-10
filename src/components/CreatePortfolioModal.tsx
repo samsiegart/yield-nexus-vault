@@ -14,6 +14,7 @@ import Divider from './ui/divider';
 import GasFeesDisplay from './shared/GasFeesDisplay';
 import type { SelectedStrategy } from '@/types/portfolio';
 import { stringifyValue } from '@agoric/web-components';
+import { formatUsd } from '@/lib/utils';
 
 type CreatePortfolioState = 'form' | 'progress' | 'success';
 
@@ -53,8 +54,6 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
     onOpenChange(false);
     setState('form');
   };
-
-  const formatUsd = (amount: bigint) => `$${stringifyValue(amount, 'nat', 6)}`;
 
   const renderContent = () => {
     switch (state) {

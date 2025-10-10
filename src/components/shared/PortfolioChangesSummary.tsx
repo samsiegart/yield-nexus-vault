@@ -20,6 +20,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import Divider from '@/components/ui/divider';
+import { formatUsd } from '@/lib/utils';
 
 interface PortfolioChangesSummaryProps {
   strategies: SelectedStrategy[];
@@ -42,9 +43,6 @@ const PortfolioChangesSummary: React.FC<PortfolioChangesSummaryProps> = ({
   const usdcPurse = usePurse('usdc');
   const walletBalance =
     (usdcPurse?.currentAmount.value as bigint | undefined) ?? 0n;
-  const formatUsd = (amount: bigint) =>
-    `$${stringifyValue(amount, 'nat', 6, 2)}`;
-
   const renderWalletWithdrawalTable = () => {
     if (!withdrawAmount || !address) {
       return null;
