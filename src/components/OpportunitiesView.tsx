@@ -24,6 +24,7 @@ import { type InstrumentsResponseDataItem } from '@/services/yds/mainnetYmax1/sc
 import ProtocolDisplay from '@/components/shared/ProtocolDisplay';
 import NetworkDisplay from '@/components/shared/NetworkDisplay';
 import { useEditPortfolioStore } from '@/stores/useEditPortfolioStore';
+import { getChainName } from '@/constants/caipChains';
 
 const OpportunitiesView: React.FC = () => {
   const navigate = useNavigate();
@@ -50,8 +51,8 @@ const OpportunitiesView: React.FC = () => {
         <TableCell>{strat.id}</TableCell>
         <TableCell>
           <NetworkDisplay
-            chainId={strat.network.id}
-            chainName={strat.network.name}
+            chainId={strat.caipChainId}
+            chainName={getChainName(strat.caipChainId)}
           />
         </TableCell>
         <TableCell className="font-semibold">
@@ -68,7 +69,7 @@ const OpportunitiesView: React.FC = () => {
               const strategy = {
                 key: strat.id,
                 name: strat.id,
-                chain: strat.network.id,
+                chain: strat.caipChainId,
                 protocolId: strat.protocol.id,
                 protocolName: strat.protocol.name,
               };

@@ -28,6 +28,7 @@ import { GetUsdcButton } from '@/components/GetUsdcButton';
 import { useToast } from '@/hooks/use-toast';
 import { usePortfolioData } from '@/hooks/usePortfolioData';
 import ApyDisplay from '@/components/shared/ApyDisplay';
+import { getChainName } from '@/constants/caipChains';
 import AvailableOpportunitiesTable from '@/components/shared/AvailableOpportunitiesTable';
 import NetworkDisplay from './shared/NetworkDisplay';
 import ProtocolIcon from './shared/ProtocolIcon';
@@ -260,7 +261,7 @@ const CreatePortfolioView: React.FC = () => {
                             <span className="text-divider">|</span>
                             <NetworkDisplay
                               chainId={selected.strategy.chain}
-                              chainName={capitalize(selected.strategy.chain)}
+                              chainName={getChainName(selected.strategy.chain)}
                             />
                           </div>
                         </div>

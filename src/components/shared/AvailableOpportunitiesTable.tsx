@@ -16,6 +16,7 @@ import ProtocolDisplay from '@/components/shared/ProtocolDisplay';
 import NetworkDisplay from '@/components/shared/NetworkDisplay';
 import { useInstruments } from '@/hooks/useInstruments';
 import { LoadingState, ErrorState } from '@/components/shared/DataState';
+import { getChainName } from '@/constants/caipChains';
 
 interface AvailableOpportunitiesTableProps {
   selectedStrategyKeys: string[];
@@ -40,8 +41,8 @@ const AvailableOpportunitiesTable: React.FC<
         protocolName:
           instrument.protocol?.name ?? instrument.protocol?.id ?? instrument.id,
         name: instrument.id,
-        chain: instrument.network?.id ?? '',
-        chainLabel: instrument.network?.name ?? instrument.network?.id ?? '',
+        chain: instrument.caipChainId,
+        chainLabel: getChainName(instrument.caipChainId),
       })),
     [rawInstruments],
   );

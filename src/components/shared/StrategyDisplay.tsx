@@ -5,6 +5,7 @@ import ProtocolIcon from '../shared/ProtocolIcon';
 import TruncatedText from '@/components/shared/TruncatedText';
 import NetworkDisplay from '@/components/shared/NetworkDisplay';
 import ApyDisplay from '@/components/shared/ApyDisplay';
+import { getChainName } from '@/constants/caipChains';
 
 interface Strategy {
   protocolId: string;
@@ -42,7 +43,7 @@ const StrategyDisplay: React.FC<StrategyDisplayProps> = ({ strategy }) => {
           <span className="text-divider">|</span>
           <NetworkDisplay
             chainId={strategy.chain}
-            chainName={capitalize(strategy.chain)}
+            chainName={getChainName(strategy.chain)}
           />
         </div>
       </div>

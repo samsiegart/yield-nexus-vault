@@ -28,6 +28,7 @@ import { usePortfolioStore } from '@/store';
 import { useToast } from '@/hooks/use-toast';
 import EditPortfolioSummaryView from './EditPortfolioSummaryView';
 import ApyDisplay from '@/components/shared/ApyDisplay';
+import { getChainName } from '@/constants/caipChains';
 import AvailableOpportunitiesTable from '@/components/shared/AvailableOpportunitiesTable';
 import ProtocolIcon from '@/components/shared/ProtocolIcon';
 import NetworkDisplay from '@/components/shared/NetworkDisplay';
@@ -593,7 +594,7 @@ const EditPortfolioPage: React.FC<EditPortfolioPageProps> = () => {
                                       <span className="text-divider">|</span>
                                       <NetworkDisplay
                                         chainId={selected.strategy.chain}
-                                        chainName={capitalize(
+                                        chainName={getChainName(
                                           selected.strategy.chain,
                                         )}
                                       />

@@ -64,8 +64,8 @@ export const useInstruments = (): InstrumentsResult => {
       if (instrument.protocol?.id) {
         protocols[instrument.id] = instrument.protocol.id;
       }
-      if (instrument.network?.id) {
-        networks[instrument.id] = instrument.network.id;
+      if (instrument.caipChainId) {
+        networks[instrument.id] = instrument.caipChainId;
       }
       if (typeof instrument.baseApy === 'number') {
         apyById[instrument.id] = instrument.baseApy;
@@ -101,5 +101,6 @@ export const useInstruments = (): InstrumentsResult => {
     query.isError,
     query.isFetching,
     query.isLoading,
+    ymaxVersion,
   ]);
 };
