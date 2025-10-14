@@ -10,7 +10,6 @@ import { useInstruments } from '@/hooks/useInstruments';
 import PortfolioChangesSummary from '@/components/shared/PortfolioChangesSummary';
 import ProgressView from '@/components/shared/ProgressView';
 import SuccessContent from '@/components/shared/SuccessContent';
-import Divider from '@/components/ui/divider';
 import GasFeesDisplay from '@/components/shared/GasFeesDisplay';
 import type { OptimizationSuggestion } from '@/hooks/useOptimizationSuggestions';
 import type { SelectedStrategy } from '@/types/portfolio';
@@ -103,7 +102,7 @@ const ApplyOptimizationModal: React.FC<ApplyOptimizationModalProps> = ({
           protocolId: targetInstrument.protocol?.id || '',
           protocolName: targetInstrument.protocol?.name || '',
           name: targetInstrument.asset?.symbol || suggestion.targetKey,
-          chain: targetInstrument.network?.id || '',
+          chain: targetInstrument.caipChainId,
         },
         allocation: targetAllocations[suggestion.targetKey] || 0,
       });

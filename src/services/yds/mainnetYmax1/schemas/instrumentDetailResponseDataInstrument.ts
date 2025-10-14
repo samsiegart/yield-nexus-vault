@@ -6,7 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { InstrumentDetailResponseDataInstrumentProtocol } from './instrumentDetailResponseDataInstrumentProtocol';
-import type { InstrumentDetailResponseDataInstrumentNetwork } from './instrumentDetailResponseDataInstrumentNetwork';
 import type { InstrumentDetailResponseDataInstrumentAsset } from './instrumentDetailResponseDataInstrumentAsset';
 import type { InstrumentDetailResponseDataInstrumentVisibility } from './instrumentDetailResponseDataInstrumentVisibility';
 import type { InstrumentDetailResponseDataInstrumentFeeModel } from './instrumentDetailResponseDataInstrumentFeeModel';
@@ -20,9 +19,12 @@ import type { InstrumentDetailResponseDataInstrumentLatestSnapshot } from './ins
 export type InstrumentDetailResponseDataInstrument = {
   /** @minLength 1 */
   id: string;
+  /**
+   * CAIP-2 chain identifier (e.g., "eip155:1").
+   * @pattern ^[^:]+:[^:]+$
+   */
+  caipChainId: string;
   protocol: InstrumentDetailResponseDataInstrumentProtocol;
-  /** Execution network where a pool/protocol lives. */
-  network: InstrumentDetailResponseDataInstrumentNetwork;
   asset: InstrumentDetailResponseDataInstrumentAsset;
   /** Availability tier that determines which cohorts can see the instrument. */
   visibility: InstrumentDetailResponseDataInstrumentVisibility;

@@ -11,15 +11,16 @@ export const protocolIcons: Record<string, string> = {
 };
 
 export const chainIcons: Record<string, string> = {
-  agoric: '/icons/agoric.svg',
-  ethereum: '/icons/ethereum.png',
-  arbitrum: '/icons/arbitrum.svg',
-  'arbitrum-one': '/icons/arbitrum.svg',
-  optimism: '/icons/optimism.svg',
-  base: '/icons/base.svg',
-  avalanche: '/icons/avalanche.svg',
-  polygon: '/icons/polygon.png',
-  'polygon-pos': '/icons/polygon.png',
-  'bnb-chain': '/icons/bnb.svg',
-  noble: '/icons/noble.png',
+  // Cosmos chains
+  'cosmos:agoric-3': '/icons/agoric.svg',
+  'cosmos:noble-1': '/icons/noble.png',
+
+  // EVM chains (EIP-155)
+  'eip155:1': '/icons/ethereum.png',
+  'eip155:42161': '/icons/arbitrum.svg',
+  'eip155:10': '/icons/optimism.svg',
+  'eip155:8453': '/icons/base.svg',
+  'eip155:43114': '/icons/avalanche.svg',
+  'eip155:137': '/icons/polygon.png',
+  'eip155:56': '/icons/bnb.svg',
 };

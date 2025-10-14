@@ -28,6 +28,7 @@ import { GetUsdcButton } from '@/components/GetUsdcButton';
 import { useToast } from '@/hooks/use-toast';
 import { usePortfolioData } from '@/hooks/usePortfolioData';
 import ApyDisplay from '@/components/shared/ApyDisplay';
+import { getChainName } from '@/constants/caipChains';
 import AvailableOpportunitiesTable from '@/components/shared/AvailableOpportunitiesTable';
 import NetworkDisplay from './shared/NetworkDisplay';
 import ProtocolIcon from './shared/ProtocolIcon';
@@ -204,7 +205,6 @@ const CreatePortfolioView: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle>Create Your Portfolio</CardTitle>
-                <CardDescription>Build your yield portfolio</CardDescription>
               </div>
               {selectedStrategies.length > 1 && (
                 <Button size="sm" variant="secondary" onClick={handleRebalance}>
@@ -219,10 +219,10 @@ const CreatePortfolioView: React.FC = () => {
               <div className="text-center py-14">
                 <Icon name="coin-line" size={40} color="white" />
                 <h3 className="text-lg font-medium text-white mb-1">
-                  No pools selected yet
+                  No opportunities selected
                 </h3>
                 <p className="text-sublabel">
-                  Add opportunities below to start building your portfolio
+                  Add opportunities from below to create your portfolio
                 </p>
               </div>
             ) : (
@@ -260,7 +260,7 @@ const CreatePortfolioView: React.FC = () => {
                             <span className="text-divider">|</span>
                             <NetworkDisplay
                               chainId={selected.strategy.chain}
-                              chainName={capitalize(selected.strategy.chain)}
+                              chainName={getChainName(selected.strategy.chain)}
                             />
                           </div>
                         </div>
@@ -283,9 +283,9 @@ const CreatePortfolioView: React.FC = () => {
                         />
                         <div className="mt-2 flex justify-between text-sublabel text-xs">
                           <span>0%</span>
-                          <span>20%</span>
+                          <span>25%</span>
                           <span>50%</span>
-                          <span>70%</span>
+                          <span>75%</span>
                           <span>100%</span>
                         </div>
                       </div>

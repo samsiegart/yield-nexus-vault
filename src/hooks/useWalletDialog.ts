@@ -13,19 +13,34 @@ export const useWalletDialog = () => {
   );
   const [isConnecting, setIsConnecting] = useState(false);
 
-  // Check Keplr installation on mount
+  // Check Keplr installation on mount and periodically if not installed
   useEffect(() => {
     const checkKeplrInstallation = async () => {
       try {
         const keplr = await getKeplr();
         setIsKeplrInstalled(!!keplr);
+        return !!keplr;
       } catch (error) {
         console.error('Error checking Keplr installation:', error);
         setIsKeplrInstalled(false);
+        return false;
       }
     };
 
+    // Initial check
     checkKeplrInstallation();
+
+    // Set up periodic recheck every 10 seconds if not installed
+    const intervalId = setInterval(async () => {
+      const isInstalled = await checkKeplrInstallation();
+      // Clear interval if Keplr is detected
+      if (isInstalled) {
+        clearInterval(intervalId);
+      }
+    }, 10000);
+
+    // Cleanup interval on unmount
+    return () => clearInterval(intervalId);
   }, []);
 
   const handleKeplrConnect = async () => {

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { usePortfolioData } from '@/hooks/usePortfolioData';
 import { useInstruments } from '@/hooks/useInstruments';
 import type { InstrumentStrategy, StrategyKey } from '@/constants/strategies';
+import { getChainName } from '@/constants/caipChains';
 
 export interface UnifiedPosition {
   key: StrategyKey;
@@ -65,9 +66,10 @@ export const usePortfolioPositions = (): UsePortfolioPositionsResult => {
           instrument?.protocol?.name ??
           instrument?.protocol?.id ??
           instrumentId,
-        networkId: instrument?.network?.id ?? instrumentId,
-        networkName:
-          instrument?.network?.name ?? instrument?.network?.id ?? instrumentId,
+        networkId: instrument?.caipChainId ?? instrumentId,
+        networkName: instrument?.caipChainId
+          ? getChainName(instrument.caipChainId)
+          : instrumentId,
         assetSymbol: instrument?.asset?.symbol ?? '',
         baseApy: instrument?.baseApy,
       };

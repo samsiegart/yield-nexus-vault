@@ -6,6 +6,7 @@ import { useInstruments } from '@/hooks/useInstruments';
 import ProtocolIcon from './shared/ProtocolIcon';
 import NetworkDisplay from './shared/NetworkDisplay';
 import { capitalize } from '@/lib/utils';
+import { getChainName } from '@/constants/caipChains';
 
 interface WelcomeProps {
   onGetStarted: () => void;
@@ -162,8 +163,8 @@ const Welcome: React.FC<WelcomeProps> = ({ onGetStarted }) => {
                               </div>
                             </div>
                             <NetworkDisplay
-                              chainId={instrument.network?.id || ''}
-                              chainName={instrument.network?.name || ''}
+                              chainId={instrument.caipChainId}
+                              chainName={getChainName(instrument.caipChainId)}
                               className="text-white"
                               height={4}
                               width={4}

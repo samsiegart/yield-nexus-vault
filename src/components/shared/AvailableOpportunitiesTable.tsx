@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -16,12 +16,17 @@ import ProtocolDisplay from '@/components/shared/ProtocolDisplay';
 import NetworkDisplay from '@/components/shared/NetworkDisplay';
 import { useInstruments } from '@/hooks/useInstruments';
 import { LoadingState, ErrorState } from '@/components/shared/DataState';
+import { getChainName } from '@/constants/caipChains';
+import { ChevronUp, ChevronDown } from 'lucide-react';
 
 interface AvailableOpportunitiesTableProps {
   selectedStrategyKeys: string[];
   onAddStrategy: (strategy: BaseStrategy) => void;
   onRemoveStrategy?: (strategy: BaseStrategy) => void;
 }
+
+type SortColumn = 'protocol' | 'pool' | 'chain' | 'apy' | 'tvl';
+type SortDirection = 'asc' | 'desc';
 
 const AvailableOpportunitiesTable: React.FC<
   AvailableOpportunitiesTableProps
@@ -31,20 +36,61 @@ const AvailableOpportunitiesTable: React.FC<
     isLoading: instrumentsLoading,
     isError: instrumentsError,
     error: instrumentsErrorData,
+    apyById,
   } = useInstruments();
-  const instruments = useMemo(
-    () =>
-      rawInstruments.map(instrument => ({
-        key: instrument.id,
-        protocolId: instrument.protocol?.id ?? instrument.id,
-        protocolName:
-          instrument.protocol?.name ?? instrument.protocol?.id ?? instrument.id,
-        name: instrument.id,
-        chain: instrument.network?.id ?? '',
-        chainLabel: instrument.network?.name ?? instrument.network?.id ?? '',
-      })),
-    [rawInstruments],
-  );
+
+  const [sortColumn, setSortColumn] = useState<SortColumn>('apy');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+
+  const handleSort = (column: SortColumn) => {
+    if (sortColumn === column) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortColumn(column);
+      setSortDirection(column === 'apy' || column === 'tvl' ? 'desc' : 'asc');
+    }
+  };
+
+  const instruments = useMemo(() => {
+    const mapped = rawInstruments.map(instrument => ({
+      key: instrument.id,
+      protocolId: instrument.protocol?.id ?? instrument.id,
+      protocolName:
+        instrument.protocol?.name ?? instrument.protocol?.id ?? instrument.id,
+      name: instrument.id,
+      chain: instrument.caipChainId,
+      chainLabel: getChainName(instrument.caipChainId),
+      apy: apyById[instrument.id] ?? 0,
+      tvl: instrument.tvl ?? 0,
+    }));
+
+    // Sort the instruments
+    const sorted = [...mapped].sort((a, b) => {
+      let comparison = 0;
+
+      switch (sortColumn) {
+        case 'protocol':
+          comparison = a.protocolName.localeCompare(b.protocolName);
+          break;
+        case 'pool':
+          comparison = a.name.localeCompare(b.name);
+          break;
+        case 'chain':
+          comparison = a.chainLabel.localeCompare(b.chainLabel);
+          break;
+        case 'apy':
+          comparison = a.apy - b.apy;
+          break;
+        case 'tvl':
+          comparison = a.tvl - b.tvl;
+          break;
+      }
+
+      return sortDirection === 'asc' ? comparison : -comparison;
+    });
+
+    return sorted;
+  }, [rawInstruments, apyById, sortColumn, sortDirection]);
 
   const isStrategySelected = (strategy: BaseStrategy) => {
     return selectedStrategyKeys.includes(strategy.key);
@@ -80,16 +126,55 @@ const AvailableOpportunitiesTable: React.FC<
     );
   }
 
+  const SortIcon = ({ column }: { column: SortColumn }) => {
+    if (sortColumn !== column) return null;
+    return sortDirection === 'asc' ? (
+      <ChevronUp className="inline-block w-4 h-4 ml-1" />
+    ) : (
+      <ChevronDown className="inline-block w-4 h-4 ml-1" />
+    );
+  };
+
   return (
     <div className="overflow-x-auto">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Protocol</TableHead>
-            <TableHead>Pool</TableHead>
-            <TableHead>Chain</TableHead>
-            <TableHead>APY</TableHead>
-            <TableHead>TVL</TableHead>
+            <TableHead
+              className="cursor-pointer select-none hover:text-white transition-colors"
+              onClick={() => handleSort('protocol')}
+            >
+              Protocol
+              <SortIcon column="protocol" />
+            </TableHead>
+            <TableHead
+              className="cursor-pointer select-none hover:text-white transition-colors"
+              onClick={() => handleSort('pool')}
+            >
+              Pool
+              <SortIcon column="pool" />
+            </TableHead>
+            <TableHead
+              className="cursor-pointer select-none hover:text-white transition-colors"
+              onClick={() => handleSort('chain')}
+            >
+              Chain
+              <SortIcon column="chain" />
+            </TableHead>
+            <TableHead
+              className="cursor-pointer select-none hover:text-white transition-colors"
+              onClick={() => handleSort('apy')}
+            >
+              APY
+              <SortIcon column="apy" />
+            </TableHead>
+            <TableHead
+              className="cursor-pointer select-none hover:text-white transition-colors"
+              onClick={() => handleSort('tvl')}
+            >
+              TVL
+              <SortIcon column="tvl" />
+            </TableHead>
             <TableHead>Action</TableHead>
           </TableRow>
         </TableHeader>
