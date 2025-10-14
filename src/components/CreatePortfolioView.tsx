@@ -205,7 +205,6 @@ const CreatePortfolioView: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle>Create Your Portfolio</CardTitle>
-                <CardDescription>Build your yield portfolio</CardDescription>
               </div>
               {selectedStrategies.length > 1 && (
                 <Button size="sm" variant="secondary" onClick={handleRebalance}>
