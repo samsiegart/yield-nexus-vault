@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatApy, formatUsd } from '@/lib/utils';
+import { formatApy, formatUsdCompact } from '@/lib/utils';
 import { useApy, useTvl } from '@/hooks/useStrategyMetrics';
 import { useInstruments } from '@/hooks/useInstruments';
 import { LoadingState, ErrorState } from '@/components/shared/DataState';
@@ -59,7 +59,7 @@ const OpportunitiesView: React.FC = () => {
           {apyLoading ? 'Loading...' : formatApy(apy)}
         </TableCell>
         <TableCell>
-          {tvlLoading ? 'Loading...' : formatUsd(strat.tvl)}
+          {tvlLoading ? 'Loading...' : formatUsdCompact(strat.tvl)}
         </TableCell>
         <TableCell>
           <Button

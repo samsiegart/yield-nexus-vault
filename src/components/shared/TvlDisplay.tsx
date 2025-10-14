@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatUsd } from '@/lib/utils';
+import { formatUsdCompact } from '@/lib/utils';
 import { useTvl } from '@/hooks/useStrategyMetrics';
 import type { StrategyKey } from '@/constants/strategies';
 
@@ -15,7 +15,7 @@ const TvlDisplay: React.FC<TvlDisplayProps> = ({ strategyKey, className }) => {
     return <span className="text-slate-400">Loading...</span>;
   }
 
-  return <span className={className}>{formatUsd(tvl)}</span>;
+  return <span className={className}>{formatUsdCompact(tvl)}</span>;
 };
 
 export default TvlDisplay;
