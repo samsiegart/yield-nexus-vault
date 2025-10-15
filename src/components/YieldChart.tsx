@@ -124,7 +124,15 @@ const YieldChart: React.FC<YieldChartProps> = ({
             fontSize={12}
             tickLine={false}
             axisLine={false}
-            tickFormatter={value => `${(value / 1000).toFixed(0)}k`}
+            tickFormatter={value => {
+              if (yAxisMax >= 2000) {
+                return `${(value / 1000).toFixed(0)}k`;
+              } else if (yAxisMax >= 1000) {
+                return `${(value / 1000).toFixed(1)}k`;
+              } else {
+                return `${value.toFixed(0)}`;
+              }
+            }}
             domain={[0, yAxisMax]}
             ticks={
               values.length ? [0, yAxisMax / 2, yAxisMax] : [3000, 6000, 9000]
