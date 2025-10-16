@@ -55,7 +55,9 @@ const usePortfolioValidation = (
   }
 
   if (totalAllocation !== 100 && selectedStrategies.length > 0) {
-    validationErrors.push('Total allocation must equal 100%');
+    validationErrors.push(
+      'Your total allocation needs to equal 100% to proceed',
+    );
   }
 
   if (
@@ -409,7 +411,7 @@ const CreatePortfolioView: React.FC = () => {
           )}
         </Card>
 
-        <Card className="max-h-fit">
+        <Card className="sticky top-[5rem] self-start max-h-[calc(100vh-6rem)]">
           <h2 className="text-2xl font-heading text-white mb-5">
             Deposit Amount:
           </h2>
