@@ -5,6 +5,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
+import { usePostHog } from 'posthog-js/react';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import Discover from './pages/Discover';
@@ -22,6 +23,7 @@ import { WalletConnectionDialog } from '@/components/WalletConnectionDialog';
 import { GetUsdcDialog } from '@/components/GetUsdcDialog';
 import { useWalletStore } from '@/store/wallet';
 import GenerateYmaxAccessInvite from './components/GenerateYmaxAccess';
+import { useFeatureFlagsStore } from '@/stores/useFeatureFlagsStore';
 
 const queryClient = new QueryClient();
 
@@ -35,9 +37,23 @@ const InnerApp = () => {
   const { chainStorageWatcher, offerIdsToPublicSubscribers } = useAgoric();
   const { disconnect } = useWalletManager();
   const { toast } = useToast();
+  const posthog = usePostHog();
+  const { setShowOptimizationSuggestions } = useFeatureFlagsStore();
 
   // Auto-reconnect logic - only runs once at app level
   useWalletAutoReconnect();
+
+  // Load feature flags from PostHog
+  useEffect(() => {
+    posthog.onFeatureFlags(() => {
+      const isEnabled = posthog.isFeatureEnabled(
+        'show-optimization-suggestions',
+      );
+      console.debug('[App] showOptimizationSuggestions', isEnabled);
+      // Default to true if not explicitly disabled
+      setShowOptimizationSuggestions(isEnabled ?? true);
+    });
+  }, [posthog, setShowOptimizationSuggestions]);
 
   // Global Keplr keystore change listener
   useEffect(() => {
