@@ -283,9 +283,9 @@ const CreatePortfolioView: React.FC = () => {
                         />
                         <div className="mt-2 flex justify-between text-sublabel text-xs">
                           <span>0%</span>
-                          <span>25%</span>
-                          <span>50%</span>
-                          <span>75%</span>
+                          <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;25%</span>
+                          <span>&nbsp;&nbsp;&nbsp;&nbsp;50%</span>
+                          <span>&nbsp;&nbsp;&nbsp;75%</span>
                           <span>100%</span>
                         </div>
                       </div>
