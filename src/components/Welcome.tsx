@@ -23,10 +23,10 @@ const Welcome: React.FC<WelcomeProps> = ({ onGetStarted }) => {
   }, [instruments, apyById]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-8">
-      <Card className="w-full max-w-6xl flex flex-row justify-between items-start">
+    <div className="flex items-center justify-center px-4 py-8 min-h-[calc(100vh-5rem)]">
+      <Card className="w-full max-w-6xl flex flex-col lg:flex-row justify-between items-start gap-8 lg:gap-0">
         {/* Left Column - Hero Content */}
-        <div className="flex flex-col justify-center items-center space-y-6 max-w-xl">
+        <div className="flex flex-col justify-center items-center space-y-6 w-full lg:max-w-xl">
           {/* Logo */}
           <div className="w-12 h-12">
             <Icon name="ymax" size={48} preserveColors />
@@ -43,10 +43,13 @@ const Welcome: React.FC<WelcomeProps> = ({ onGetStarted }) => {
           </div>
 
           {/* Features */}
-          <div className="space-y-5">
+          <div className="space-y-5 w-full">
             {/* Feature 1 */}
-            <div className="flex items-start gap-3">
-              <img src="/ui-icons/check.svg" className="h-6 w-6" />
+            <div className="flex items-start gap-3 text-left">
+              <img
+                src="/ui-icons/check.svg"
+                className="h-6 w-6 flex-shrink-0"
+              />
               <div>
                 <h3 className="text-base font-semibold text-white mb-1">
                   One Signature for All Your Positions
@@ -60,8 +63,11 @@ const Welcome: React.FC<WelcomeProps> = ({ onGetStarted }) => {
             </div>
 
             {/* Feature 2 */}
-            <div className="flex items-start gap-3">
-              <img src="/ui-icons/check.svg" className="h-6 w-6" />
+            <div className="flex items-start gap-3 text-left">
+              <img
+                src="/ui-icons/check.svg"
+                className="h-6 w-6 flex-shrink-0"
+              />
               <div>
                 <h3 className="text-base font-semibold text-white mb-1">
                   Stay in Control
@@ -75,8 +81,11 @@ const Welcome: React.FC<WelcomeProps> = ({ onGetStarted }) => {
             </div>
 
             {/* Feature 3 */}
-            <div className="flex items-start gap-3">
-              <img src="/ui-icons/check.svg" className="h-6 w-6" />
+            <div className="flex items-start gap-3 text-left">
+              <img
+                src="/ui-icons/check.svg"
+                className="h-6 w-6 flex-shrink-0"
+              />
               <div>
                 <h3 className="text-base font-semibold text-white mb-1">
                   Intelligent Discovery & Portfolio Optimization
@@ -103,10 +112,10 @@ const Welcome: React.FC<WelcomeProps> = ({ onGetStarted }) => {
           </div>
         </div>
 
-        <div className="w-px self-stretch bg-divider" />
+        <div className="h-px w-full lg:h-auto lg:w-px lg:self-stretch bg-divider" />
 
         {/* Right Column - Opportunities Card */}
-        <div className="flex items-center flex-1">
+        <div className="flex items-center w-full lg:flex-1">
           <Card className="w-full">
             <div className="p-5 space-y-4">
               <div>
