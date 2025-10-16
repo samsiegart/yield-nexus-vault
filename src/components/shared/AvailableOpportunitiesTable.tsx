@@ -175,7 +175,7 @@ const AvailableOpportunitiesTable: React.FC<
               TVL
               <SortIcon column="tvl" />
             </TableHead>
-            <TableHead>Action</TableHead>
+            <TableHead className="w-60">Action</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -203,7 +203,7 @@ const AvailableOpportunitiesTable: React.FC<
               <TableCell>
                 <TvlDisplay strategyKey={strategy.key} />
               </TableCell>
-              <TableCell>
+              <TableCell className="w-60">
                 {isStrategySelected(strategy) ? (
                   onRemoveStrategy ? (
                     <Button

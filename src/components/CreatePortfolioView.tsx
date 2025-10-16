@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useLayoutEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -51,7 +51,7 @@ const usePortfolioValidation = (
   const infoMessages: string[] = [];
 
   if (selectedStrategies.length === 0) {
-    infoMessages.push('Add pools to enable creation');
+    infoMessages.push('Add opportunities to your portfolio to proceed');
   }
 
   if (totalAllocation !== 100 && selectedStrategies.length > 0) {
@@ -85,10 +85,20 @@ const CreatePortfolioView: React.FC = () => {
   );
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const modelRef = useRef<AllocationModel>(createAllocationModel());
+  const opportunitiesCardRef = useRef<HTMLDivElement>(null);
+  const previousTablePositionRef = useRef<number | null>(null);
 
   const [selectedStrategies, setSelectedStrategies] = useState<
     SelectedStrategy[]
   >([]);
+
+  // Helper to capture table position before layout changes
+  const captureTablePosition = () => {
+    if (opportunitiesCardRef.current) {
+      previousTablePositionRef.current =
+        opportunitiesCardRef.current.getBoundingClientRect().top;
+    }
+  };
 
   // Calculate total allocation
   const totalAllocation = selectedStrategies.reduce(
@@ -106,6 +116,24 @@ const CreatePortfolioView: React.FC = () => {
       initialFunding,
       availableBalance,
     );
+
+  // Restore scroll position after changes that affect layout
+  useLayoutEffect(() => {
+    if (
+      previousTablePositionRef.current !== null &&
+      opportunitiesCardRef.current
+    ) {
+      const currentPosition =
+        opportunitiesCardRef.current.getBoundingClientRect().top;
+      const offset = currentPosition - previousTablePositionRef.current;
+
+      if (offset !== 0) {
+        window.scrollBy({ top: offset, behavior: 'instant' });
+      }
+
+      previousTablePositionRef.current = null;
+    }
+  }, [selectedStrategies, validationErrors, infoMessages]);
 
   const handleGetStarted = () => {
     setHasClickedGetStarted(true);
@@ -125,6 +153,8 @@ const CreatePortfolioView: React.FC = () => {
   };
 
   const handleAddStrategy = (strategy: BaseStrategy) => {
+    captureTablePosition();
+
     setSelectedStrategies(prev => {
       if (prev.some(s => s.strategy.key === strategy.key)) return prev;
 
@@ -141,6 +171,8 @@ const CreatePortfolioView: React.FC = () => {
   };
 
   const handleRemoveStrategy = (strategy: BaseStrategy) => {
+    captureTablePosition();
+
     setSelectedStrategies(prev => {
       const index = prev.findIndex(s => s.strategy.key === strategy.key);
       if (index < 0) return prev;
@@ -154,6 +186,8 @@ const CreatePortfolioView: React.FC = () => {
     strategy: BaseStrategy,
     allocation: number,
   ) => {
+    captureTablePosition();
+
     setSelectedStrategies(prev => {
       const index = prev.findIndex(s => s.strategy.key === strategy.key);
       if (index < 0) return prev;
@@ -168,6 +202,8 @@ const CreatePortfolioView: React.FC = () => {
   };
 
   const handleLockToggle = (strategy: BaseStrategy, locked: boolean) => {
+    captureTablePosition();
+
     setSelectedStrategies(prev => {
       const index = prev.findIndex(s => s.strategy.key === strategy.key);
       if (index < 0) return prev;
@@ -182,10 +218,17 @@ const CreatePortfolioView: React.FC = () => {
   };
 
   const handleRebalance = () => {
+    captureTablePosition();
+
     setSelectedStrategies(prev => {
       modelRef.current.balanceUnlockedRows();
       return syncAllocationsFromModel(prev);
     });
+  };
+
+  const handleInitialFundingChange = (value: bigint) => {
+    captureTablePosition();
+    setInitialFunding(value);
   };
 
   const clickCreatePortfolio = () => {
@@ -395,7 +438,7 @@ const CreatePortfolioView: React.FC = () => {
                 <AmountInput
                   decimalPlaces={6}
                   value={initialFunding}
-                  onChange={(value: bigint) => setInitialFunding(value)}
+                  onChange={handleInitialFundingChange}
                   className="w-full bg-transparent border-0 text-white font-heading text-6xl md:text-7xl leading-none p-0 focus:ring-0 focus:outline-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield]"
                 />
               </div>
@@ -403,7 +446,9 @@ const CreatePortfolioView: React.FC = () => {
                 size="sm"
                 variant="ghost"
                 className="h-8 px-3 rounded-xl border border-borderCard text-white/90 hover:bg-white/5"
-                onClick={() => setInitialFunding(availableBalance ?? 0n)}
+                onClick={() =>
+                  handleInitialFundingChange(availableBalance ?? 0n)
+                }
               >
                 MAX
               </Button>
@@ -453,7 +498,7 @@ const CreatePortfolioView: React.FC = () => {
       </div>
 
       {/* Opportunities Card */}
-      <Card>
+      <Card ref={opportunitiesCardRef}>
         <CardContent className="p-2">
           <div className="flex items-start justify-start mb-6 gap-4">
             <Icon name="coin-line" size={32} color="white" />
@@ -539,15 +584,6 @@ const CreatePortfolioView: React.FC = () => {
                 amount: { brand: Brand; value: bigint };
               }>;
             } = { ...args };
-
-            // Add flow if there's a deposit
-            if (initialFunding && initialFunding > 0n) {
-              const USDCBrand = usdcPurse?.brand;
-              const usdcAmount = {
-                brand: USDCBrand as Brand<'nat'>,
-                value: initialFunding,
-              };
-            }
 
             // Make the offer with promise-based approach
             const offerPromise = new Promise<void>((resolve, reject) => {
