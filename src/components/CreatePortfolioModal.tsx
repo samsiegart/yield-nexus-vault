@@ -14,6 +14,7 @@ import GasFeesDisplay from './shared/GasFeesDisplay';
 import TermsOfService from './shared/TermsOfService';
 import type { SelectedStrategy } from '@/types/portfolio';
 import { formatUsd } from '@/lib/utils';
+import { useModalCoordination } from '@/stores/useModalCoordination';
 
 type CreatePortfolioState = 'form' | 'progress' | 'success';
 
@@ -33,25 +34,36 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
   onConfirm,
 }) => {
   const [state, setState] = useState<CreatePortfolioState>('form');
+  const { setPreventRedirect } = useModalCoordination();
 
   // Reset state when modal opens
   useEffect(() => {
     if (open) {
       setState('form');
+      setPreventRedirect(false);
     }
-  }, [open]);
+  }, [open, setPreventRedirect]);
 
   const handleConfirm = () => {
     setState('progress');
+    setPreventRedirect(true); // Prevent redirect while processing
     onConfirm(
-      () => setState('success'), // onSuccess
-      () => setState('form'), // onError - go back to form
+      () => setState('success'), // onSuccess - keep preventRedirect true
+      () => {
+        // onError - reset everything
+        setState('form');
+        setPreventRedirect(false);
+      },
     );
   };
 
-  const handleReturnToDashboard = () => {
-    onOpenChange(false);
-    setState('form');
+  const handleOpenChange = (newOpen: boolean) => {
+    // Always clean up when closing, regardless of how
+    if (!newOpen) {
+      setPreventRedirect(false);
+      setState('form');
+    }
+    onOpenChange(newOpen);
   };
 
   const renderContent = () => {
@@ -72,7 +84,7 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
             description={[
               "Your YMax portfolio is now live. We're orchestrating the bridges, transfers, and other operations needed to automatically move funds to your selected opportunities. This may take up to 30 minutes. You can track progress and view details on your dashboard anytime.",
             ]}
-            onReturnToDashboard={handleReturnToDashboard}
+            onReturnToDashboard={() => handleOpenChange(false)}
           />
         );
       default:
@@ -101,7 +113,10 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
 
             {/* Action Buttons */}
             <div className="flex space-x-3">
-              <Button variant="secondary" onClick={() => onOpenChange(false)}>
+              <Button
+                variant="secondary"
+                onClick={() => handleOpenChange(false)}
+              >
                 Back
               </Button>
               <Button onClick={handleConfirm} className="flex-1">
@@ -117,7 +132,7 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="pb-2 w-fit max-w-[95vw] overflow-y-visible max-h-[90vh] grid grid-rows-[auto_1fr]">
         <div className="overflow-y-auto min-h-0">{renderContent()}</div>
       </DialogContent>

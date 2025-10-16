@@ -15,6 +15,7 @@ import { useUIStore } from '@/store/ui';
 import { useWalletStore } from '@/store/wallet';
 import Icon from '@/components/ui/icon';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useModalCoordination } from '@/stores/useModalCoordination';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -27,6 +28,7 @@ const Layout = ({ children }: LayoutProps) => {
   const { chainName, setChainName } = useUIStore();
   const { hasRedirectedToDashboard, setHasRedirectedToDashboard } =
     useWalletStore();
+  const { preventRedirect } = useModalCoordination();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -37,14 +39,18 @@ const Layout = ({ children }: LayoutProps) => {
   const hasPortfolio = Boolean(portfolio?.portfolioOfferId);
 
   const shouldRedirectToDashboard =
-    portfolioKnown && hasPortfolio && location.pathname === '/create-portfolio';
+    portfolioKnown &&
+    hasPortfolio &&
+    location.pathname === '/create-portfolio' &&
+    !preventRedirect;
 
   const shouldRedirectToCreate =
     portfolioKnown &&
     !hasPortfolio &&
     !['/create-portfolio', '/generate-ymax-invite', '/claim-ymax'].includes(
       location.pathname,
-    );
+    ) &&
+    !preventRedirect;
 
   useEffect(() => {
     if (shouldRedirectToDashboard) {
@@ -73,6 +79,7 @@ const Layout = ({ children }: LayoutProps) => {
     location.pathname,
     navigate,
     setHasRedirectedToDashboard,
+    preventRedirect,
   ]);
 
   const isOnCreatePortfolio = location.pathname === '/create-portfolio';
