@@ -10,10 +10,9 @@ import {
 import ProgressView from '@/components/shared/ProgressView';
 import SuccessContent from '@/components/shared/SuccessContent';
 import PortfolioChangesSummary from './shared/PortfolioChangesSummary';
-import Divider from './ui/divider';
 import GasFeesDisplay from './shared/GasFeesDisplay';
+import TermsOfService from './shared/TermsOfService';
 import type { SelectedStrategy } from '@/types/portfolio';
-import { stringifyValue } from '@agoric/web-components';
 import { formatUsd } from '@/lib/utils';
 
 type CreatePortfolioState = 'form' | 'progress' | 'success';
@@ -60,18 +59,18 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
       case 'progress':
         return (
           <ProgressView
-            title="Deployment in Progress"
+            title="Portfolio Creation in Progress"
             description={[
-              'Your Ymax portfolio is currently under creation. It may take few minutes to complete.',
+              'Your portfolio creation request is being sent to your YMax portfolio. This may take a few moments.',
             ]}
           />
         );
       case 'success':
         return (
           <SuccessContent
-            title="Congratulations!"
+            title="Portfolio Creation Confirmed"
             description={[
-              'Your Ymax portfolio has been created and funds are being deployed to your positions. Head back to the dashboard to monitor progress and view details in Activity.',
+              "Your YMax portfolio is now live. We're orchestrating the bridges, transfers, and other operations needed to automatically move funds to your selected opportunities. This may take up to 30 minutes. You can track progress and view details on your dashboard anytime.",
             ]}
             onReturnToDashboard={handleReturnToDashboard}
           />
@@ -80,10 +79,8 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
         return (
           <div className="space-y-4">
             <DialogHeader>
-              <DialogTitle>Portfolio Summary</DialogTitle>
-              <DialogDescription>
-                Review your portfolio allocation before confirming
-              </DialogDescription>
+              <DialogTitle>Review New Portfolio</DialogTitle>
+              <DialogDescription>Selected Opportunities</DialogDescription>
             </DialogHeader>
 
             <PortfolioChangesSummary
@@ -94,7 +91,7 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
 
             {/* Summary Info */}
             <div className="flex items-center justify-between">
-              <span className="text-sublabel">Total Amount:</span>
+              <span className="text-sublabel">Deposit Amount:</span>
               <span className="text-white font-semibold">
                 {formatUsd(initialFunding)}
               </span>
@@ -108,9 +105,12 @@ const CreatePortfolioModal: React.FC<CreatePortfolioModalProps> = ({
                 Back
               </Button>
               <Button onClick={handleConfirm} className="flex-1">
-                Confirm Portfolio Creation
+                Confirm
               </Button>
             </div>
+
+            {/* Terms of Service */}
+            <TermsOfService />
           </div>
         );
     }

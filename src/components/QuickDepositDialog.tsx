@@ -24,7 +24,7 @@ import SuccessContent from '@/components/shared/SuccessContent';
 import GasFeesDisplay from '@/components/shared/GasFeesDisplay';
 import { usePortfolioPositions } from '@/hooks/usePortfolioPositions';
 import { usePortfolioBalance } from '@/hooks/usePortfolioBalance';
-import Divider from './ui/divider';
+import TermsOfService from './shared/TermsOfService';
 
 type DepositStep = 'input' | 'confirmation' | 'progress' | 'success';
 
@@ -330,21 +330,7 @@ export default function QuickDepositDialog() {
         </div>
 
         {/* Terms of Service */}
-        {/* TODO: Add Terms of Service link */}
-        <div className="bg-card-bg p-4 rounded-lg mt-4 max-w-2xl">
-          <div className="text-sublabel text-sm">
-            By confirming this transaction, you authorize YMax to execute the
-            transactions needed to complete your request and agree to the{' '}
-            <a
-              href="#"
-              className="text-textActivated underline hover:opacity-80"
-            >
-              Terms of Service
-            </a>
-            . All blockchain transactions carry risk, including the potential
-            loss of funds.
-          </div>
-        </div>
+        <TermsOfService />
       </div>
     );
   };

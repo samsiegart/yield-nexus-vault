@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import Icon from '@/components/ui/icon';
 import { Loader2 } from 'lucide-react';
 import { useWalletDialog } from '@/hooks/useWalletDialog';
+import TermsOfService from './shared/TermsOfService';
 
 export const WalletConnectionDialog: React.FC = () => {
   const {
@@ -31,21 +32,7 @@ export const WalletConnectionDialog: React.FC = () => {
             Connect wallet
           </DialogTitle>
           <DialogDescription className="text-sm text-center text-table-text">
-            By connecting your wallet, you agree to our{' '}
-            <a
-              href="#"
-              className="text-textActivated underline hover:opacity-80"
-            >
-              Terms of Service
-            </a>{' '}
-            and our{' '}
-            <a
-              href="#"
-              className="text-textActivated underline hover:opacity-80"
-            >
-              Privacy Policy
-            </a>
-            .
+            <TermsOfService variant="wallet-connect" />
           </DialogDescription>
         </DialogHeader>
 
